@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-09 18:59",
+ "refreshed_at": "2026-12-09 19:03",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -112,6 +112,13 @@
    "title": "[Bug]: ArrayList(Collection) 直接采用 toArray() 的结果，start 不为 0 时读、比较、迭代、写入错位（所有优化级别）",
    "url": "https://gitcode.com/Cangjie/cangjie_runtime/issues/1350",
    "updated_at": "2026-12-09T18:46:51+08:00",
+   "prs": []
+  },
+  "Cangjie/llvm-project#249": {
+   "state": "open",
+   "title": "[Bug]: cj-pea 栈分配并提升 CJ_MCC_NewObjArray 后，每轮循环不再清零，下一轮读到上一轮写入的对象",
+   "url": "https://gitcode.com/Cangjie/llvm-project/issues/249",
+   "updated_at": "2026-12-09T18:46:54+08:00",
    "prs": []
   },
   "Cangjie/cangjie_compiler#1448": {
