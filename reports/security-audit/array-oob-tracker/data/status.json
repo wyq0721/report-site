@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-09 18:50",
+ "refreshed_at": "2026-12-09 18:53",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -91,6 +91,13 @@
    "title": "[Bug]: GetRefToArrayElem 把数组元素的按值读取改成引用，字段读取被挪到后续写调用之后，O2/Os/Oz 静默读到新值",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1474",
    "updated_at": "2026-12-09T18:46:43+08:00",
+   "prs": []
+  },
+  "Cangjie/cangjie_compiler#1475": {
+   "state": "open",
+   "title": "[Bug]: GetRefToArrayElem 使闭包捕获数组元素的引用，ClosureConversion 生成的装箱对象未初始化，O2/Os/Oz 闭包读到 0",
+   "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1475",
+   "updated_at": "2026-12-09T18:46:18+08:00",
    "prs": []
   },
   "Cangjie/cangjie_compiler#1448": {
