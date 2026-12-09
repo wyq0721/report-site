@@ -594,11 +594,16 @@
    "repo": "Cangjie/cangjie_runtime",
    "number": 1191
   },
-  "related": [],
+  "related": [
+   {
+    "repo": "Cangjie/cangjie_runtime",
+    "number": 760
+   }
+  ],
   "prs": [],
   "observed": "skip(0) 返回 16 个元素；[0..=0] 不抛异常；自插入后出现 0。",
   "root_cause": "按容量而不是按大小拷贝；扩容时先替换了 myData。",
-  "remark": "intersperse 的同类问题已在 #1191；skip(0) 和 add(all: self) 未提过。",
+  "remark": "intersperse 的同类问题见 cangjie_runtime#1191；ArrayList.skip(0) 返回容量大小见 cangjie_runtime#760（审计会话查重发现）；闭区间切片与 add(all: self) 未提过。",
   "case": null,
   "found_by": "数组审计组"
  },

@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-09 17:40",
+ "refreshed_at": "2026-12-09 17:43",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -149,6 +149,28 @@
      "state": "open",
      "title": "test(std.collection): cover ArrayList intersperse and skip capacity leak",
      "url": "https://gitcode.com/Cangjie/cangjie_test/merge_requests/2678"
+    }
+   ]
+  },
+  "Cangjie/cangjie_runtime#760": {
+   "state": "open",
+   "title": "[Bug]: ArrayList:skip(0)与intersperse在边界场景下返回大小等于容量且含垃圾元素的新列表",
+   "url": "https://gitcode.com/Cangjie/cangjie_runtime/issues/760",
+   "updated_at": "2026-11-28T17:15:23+08:00",
+   "prs": [
+    {
+     "repo": "Cangjie/cangjie_runtime",
+     "number": 1667,
+     "state": "open",
+     "title": "「社区学习赛」fix(collection): 修复 ArrayList 边界操作泄露容量槽",
+     "url": "https://gitcode.com/Cangjie/cangjie_runtime/merge_requests/1667"
+    },
+    {
+     "repo": "Cangjie/cangjie_test",
+     "number": 1988,
+     "state": "open",
+     "title": "「社区学习赛」test(collection): 增加 ArrayList 逻辑大小边界测试",
+     "url": "https://gitcode.com/Cangjie/cangjie_test/merge_requests/1988"
     }
    ]
   },
