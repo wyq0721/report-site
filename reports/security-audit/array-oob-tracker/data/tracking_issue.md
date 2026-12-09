@@ -4,7 +4,7 @@
 
 **可筛选的完整报表（按严重性、责任田、修复状态筛选，含检视覆盖矩阵）：https://wyq0721.github.io/report-site/reports/security-audit/array-oob-tracker/**
 
-本正文由脚本生成：每天自动核对一次 issue / PR 状态，有变化时更新；提交新 issue 后立即更新。正文更新时间：2026-12-09 18:05（北京时间）。请不要手工编辑正文，修改意见请回复评论。
+本正文由脚本生成：每天自动核对一次 issue / PR 状态，有变化时更新；提交新 issue 后立即更新。正文更新时间：2026-12-09 18:25（北京时间）。请不要手工编辑正文，修改意见请回复评论。
 
 ### 期望行为是什么？ | What is the expected behavior?
 
@@ -84,20 +84,21 @@
 
 ### 检视覆盖
 
-按“检视单元（pass / 阶段）× 风险模式”记录已经检视过的范围，查过没问题的也保留，新增风险模式后所有适用单元自动变为“未检视”。当前 60 个单元、7 类风险模式：发现问题 39 格、存疑 21 格、检视无问题 25 格、**适用但未检视 43 格**。逐格明细见报表。
+按“检视单元（pass / 阶段）× 风险模式”记录已经检视过的范围，查过没问题的也保留，新增风险模式后所有适用单元自动变为“未检视”。当前 64 个单元、7 类风险模式：发现问题 39 格、存疑 21 格、检视无问题 25 格、**适用但未检视 56 格**。逐格明细见报表。
 
 | 风险模式 | 加入日期 | 未检视单元 |
 |---|---|---|
 | R1 分析未收敛就改写 IR | 2026-12-01 | 9：RedundantGetOrThrowElimination、RedundantLoadElimination（ReachingDefinitionAnalysis）、UselessAllocateElimination、GetRefToArrayElem、Devirtualization、cj-gcinstr-replace / restore 等 |
 | R2 删除安全机制的条件不保守 | 2026-12-01 | 3：ClosureConversion、MemCpyOpt / LoopIdiomRecognize（与 GC 写入的交互）、cj-object-reuse-opt |
-| R3 安全检查或异常边缺失、生成错误 | 2026-12-01 | 4：ClosureConversion、CPointer intrinsic（read / write）、cj-runtime-lowering（含 EscapeScope）、cj-simple-opt |
+| R3 安全检查或异常边缺失、生成错误 | 2026-12-01 | 6：ClosureConversion、CPointer intrinsic（read / write）、cj-runtime-lowering（含 EscapeScope）、cj-simple-opt、数组分配入口（CJ_MCC_NewArray* / NewObjArray / NewArrayGeneric / NewLocal*Array）、数组拷贝入口（CJ_MCC_ArrayCopyRef / Struct / Generic） |
 | R4 给下游的标注或别名信息错误 | 2026-12-01 | 3：TypeInfo 生成（字段数、尺寸）、cj-runtime-lowering（含 EscapeScope）、cj-pea |
-| R5 分析漏处理内存写入或别名 | 2026-12-09 | 8：ConstAnalysis、ConstPropagation、UselessAllocateElimination、ArrayListConstStartOpt、FunctionInline、编译期求值（BCHIRInterpreter / CHIR2BCHIR） 等 |
-| R6 对标准库、运行时的硬编码假设 | 2026-12-09 | 10：GetRefToArrayElem、Devirtualization、ArrayLambdaOpt、编译期求值（BCHIRInterpreter / CHIR2BCHIR）、下标、溢出检查 lowering、VArray 构造（VArrayBuilder） 等 |
-| R7 整数截断、尺寸回绕 | 2026-12-09 | 6：ValueRangeAnalysis / RangePropagation、下标、溢出检查 lowering、cj-barrier-split、cj-pea、cj-object-reuse-opt、cj-loop-float-opt |
+| R5 分析漏处理内存写入或别名 | 2026-12-09 | 11：ConstAnalysis、ConstPropagation、UselessAllocateElimination、ArrayListConstStartOpt、FunctionInline、编译期求值（BCHIRInterpreter / CHIR2BCHIR） 等 |
+| R6 对标准库、运行时的硬编码假设 | 2026-12-09 | 14：GetRefToArrayElem、Devirtualization、ArrayLambdaOpt、编译期求值（BCHIRInterpreter / CHIR2BCHIR）、下标、溢出检查 lowering、VArray 构造（VArrayBuilder） 等 |
+| R7 整数截断、尺寸回绕 | 2026-12-09 | 10：ValueRangeAnalysis / RangePropagation、下标、溢出检查 lowering、cj-barrier-split、cj-pea、cj-object-reuse-opt、cj-loop-float-opt 等 |
 
 测试维度中未完成的项：
 
+- 优化级别：按 pass 生效等级测试（优化等级 × pass 清单）（未覆盖）
 - 平台：aarch64（部分覆盖）
 - 数组类型：RawArray / ArrayDeque / 切片（部分覆盖）
 - 数组类型：CPointer<VArray> / @C struct 中的 VArray（部分覆盖）
@@ -120,6 +121,8 @@
 - 运行时环境：多线程并发（部分覆盖）
 - 差分手段：逐个关闭 pass 差分（部分覆盖）
 - 差分手段：编译期求值与运行时差分（未覆盖）
+- 差分手段：两两关闭 pass 差分（未覆盖）
+- 差分手段：自定义流水线（只开部分 pass）组合测试（未覆盖）
 
 ### 排查计划
 
@@ -135,6 +138,9 @@
 | P8 | 异常边核对表（R3） | 白盒检视组 | 未开始 |
 | P9 | 对方源码分析条目复现到 B 级以上 | 两组 | 未开始 |
 | P10 | 我方语料在 aarch64 上运行 | 数组审计组 | 未开始 |
+| P12 | 运行时数组 intrinsic 实现检视 | 白盒检视组 | 进行中 |
+| P13 | 优化等级 × pass 清单 | 白盒检视组 | 进行中 |
+| P14 | pass 组合差分 | 白盒检视组 | 进行中 |
 | P11 | r3.cj 大矩阵逐个关闭 pass 差分 | 白盒检视组 | 搁置 |
 
 ### 新提 issue 的要素
