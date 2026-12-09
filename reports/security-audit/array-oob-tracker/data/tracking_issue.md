@@ -4,7 +4,7 @@
 
 **可筛选的完整报表（按严重性、责任田、修复状态筛选，含检视覆盖矩阵）：https://wyq0721.github.io/report-site/reports/security-audit/array-oob-tracker/**
 
-本正文由脚本生成：每天自动核对一次 issue / PR 状态，有变化时更新；提交新 issue 后立即更新。正文更新时间：2026-12-09 17:46（北京时间）。请不要手工编辑正文，修改意见请回复评论。
+本正文由脚本生成：每天自动核对一次 issue / PR 状态，有变化时更新；提交新 issue 后立即更新。正文更新时间：2026-12-09 17:51（北京时间）。请不要手工编辑正文，修改意见请回复评论。
 
 ### 期望行为是什么？ | What is the expected behavior?
 
@@ -31,18 +31,18 @@
 
 ### 问题跟踪表
 
-共 40 项：严重 9、高 9、中 18、低 4。未提单 18、待修复 18、修复中 4、PR 已合入 0、已修复 0、已关闭 0。
+共 40 项：严重 9、高 9、中 18、低 4。未提单 17、待修复 19、修复中 4、PR 已合入 0、已修复 0、已关闭 0。
 
 | 严重性 | 问题 | 责任田 | 发现方 | issue | 修复状态 / PR | O0 O1 O2 Os Oz |
 |---|---|---|---|---|---|---|
 | 严重 | VArray<T, $0> 构造循环向 0 字节数组写入 | CodeGen | 数组审计组 | 未提单 | 未提单 | `✗ ✗ ✗ ✗ ✗` |
-| 严重 | cj-simple-opt 把数组中任意元素当作非负的长度 | LLVM 优化 | 数组审计组 | 未提单 | 未提单 | `✓ ✓ ✗ ✓ ✓` |
 | 严重 | cj-simple-opt 对加法、乘法不检查 nsw | LLVM 优化 | 数组审计组 | 未提单 | 未提单 | `✓ ✓ ✗ ✓ ✓` |
 | 严重 | cj-simple-opt ICmpOptimization 三处误判 | LLVM 优化 | 数组审计组 | 未提单 | 未提单 | `✓ ✓ ✗ ✓ ✓` |
 | 严重 | 按字符串前缀判断是否同包，依赖库升级后堆越界写 | CodeGen | 白盒检视组 | [cangjie_compiler#1444](https://gitcode.com/Cangjie/cangjie_compiler/issues/1444) | 待修复 | `✓ ✓ ✗ ✗ ✗` |
 | 严重 | cj-pea 把跨迭代存活的对象放进同一个 alloca | LLVM 优化 | 白盒检视组 | [llvm-project#231](https://gitcode.com/Cangjie/llvm-project/issues/231) | 修复中：[!723](https://gitcode.com/Cangjie/llvm-project/merge_requests/723) open、[!2717](https://gitcode.com/Cangjie/cangjie_test/merge_requests/2717) open | `✓ ✗ ✗ ✗ ✗` |
 | 严重 | 连续置 None 被合并成 memset，写屏障丢失，GC 漏标 | LLVM GC | 白盒检视组 | [llvm-project#242](https://gitcode.com/Cangjie/llvm-project/issues/242) | 待修复 | `✓ ✓ ✗ ✗ ✗` |
 | 严重 | cj-simple-range-analysis 漏处理 UGE / UGT，删掉 arr[x-1] 的边界检查 | LLVM 优化 | 数组审计组 | [llvm-project#245](https://gitcode.com/Cangjie/llvm-project/issues/245) | 待修复 | `✓ ✓ ✗ ✓ ✓` |
+| 严重 | cj-simple-opt 把数组中任意元素当作非负的长度 | LLVM 优化 | 数组审计组 | [llvm-project#246](https://gitcode.com/Cangjie/llvm-project/issues/246) | 待修复 | `✓ ✓ ✗ ✓ ✓` |
 | 严重 | Array.skip(0) 对切片保留旧 start，越界读写堆 | 标准库 | 数组审计组 | [cangjie_runtime#1349](https://gitcode.com/Cangjie/cangjie_runtime/issues/1349) | 待修复 | `✗ ✗ ✗ ✗ ✗` |
 | 高 | GetRefToArrayElem 把元素读取挪到写之后 | CHIR 优化 | 数组审计组 | 未提单 | 未提单 | `✓ ✓ ✗ ✗ ✗` |
 | 高 | GetRefToArrayElem 跨 lambda 改写，闭包读到未初始化内存 | CHIR 优化 | 数组审计组 | 未提单 | 未提单 | `✓ ✓ ✗ ✗ ✗` |
