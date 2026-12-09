@@ -682,6 +682,55 @@
    ]
   },
   {
+   "id": "rt.newarray",
+   "stage": "运行时",
+   "name": "数组分配入口（CJ_MCC_NewArray* / NewObjArray / NewArrayGeneric / NewLocal*Array）",
+   "levels": "全部",
+   "area": "运行时",
+   "applies": [
+    "R3",
+    "R6",
+    "R7"
+   ]
+  },
+  {
+   "id": "rt.arraycopy",
+   "stage": "运行时",
+   "name": "数组拷贝入口（CJ_MCC_ArrayCopyRef / Struct / Generic）",
+   "levels": "全部",
+   "area": "运行时",
+   "applies": [
+    "R3",
+    "R5",
+    "R6",
+    "R7"
+   ]
+  },
+  {
+   "id": "rt.fieldrw",
+   "stage": "运行时",
+   "name": "带屏障的字段与元素读写（Write/ReadStructField、WriteGeneric、CopyStructField、MaybeLocalWrite*）",
+   "levels": "全部",
+   "area": "运行时",
+   "applies": [
+    "R5",
+    "R6",
+    "R7"
+   ]
+  },
+  {
+   "id": "rt.rawdata",
+   "stage": "运行时",
+   "name": "AcquireRawData / ReleaseRawData（数组原始指针）",
+   "levels": "全部",
+   "area": "运行时",
+   "applies": [
+    "R5",
+    "R6",
+    "R7"
+   ]
+  },
+  {
    "id": "rt.reflect",
    "stage": "运行时约定",
    "name": "反射 FieldInfo（静态 VArray 字段）",
@@ -1728,6 +1777,12 @@
      "status": "done",
      "team": "ours",
      "note": "#1346 3.6 节起全部 5 级"
+    },
+    {
+     "value": "按 pass 生效等级测试（优化等级 × pass 清单）",
+     "status": "todo",
+     "team": "",
+     "note": "P13：确认每个检视单元在它生效的等级都测过"
     }
    ]
   },
@@ -2002,6 +2057,18 @@
      "status": "todo",
      "team": "",
      "note": ""
+    },
+    {
+     "value": "两两关闭 pass 差分",
+     "status": "todo",
+     "team": "",
+     "note": "P14 第一步：已复现用例"
+    },
+    {
+     "value": "自定义流水线（只开部分 pass）组合测试",
+     "status": "todo",
+     "team": "",
+     "note": "P14 第二步：需大内存机器"
     }
    ]
   }

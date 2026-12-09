@@ -70,6 +70,27 @@
   "status": "todo"
  },
  {
+  "id": "P12",
+  "title": "运行时数组 intrinsic 实现检视",
+  "detail": "CJ_MCC_NewArray*、ArrayCopy*、带屏障的字段读写、AcquireRawData：对照编译器生成的调用，查长度与偏移计算、溢出与截断、写屏障、零长度与超大长度",
+  "owner": "白盒检视组",
+  "status": "doing"
+ },
+ {
+  "id": "P13",
+  "title": "优化等级 × pass 清单",
+  "detail": "LLVM 侧从各等级实际流水线导出，CHIR 侧从各等级阶段导出确认；每个检视单元标注生效等级，未在这些等级测过的记为待办",
+  "owner": "白盒检视组",
+  "status": "doing"
+ },
+ {
+  "id": "P14",
+  "title": "pass 组合差分",
+  "detail": "第一步：已复现用例两两关闭 pass，找出必须同时出现的 pass 对；第二步：自定义流水线对生成式语料做组合测试（需大内存机器）",
+  "owner": "白盒检视组",
+  "status": "doing"
+ },
+ {
   "id": "P11",
   "title": "r3.cj 大矩阵逐个关闭 pass 差分",
   "detail": "需要约 12 GB 内存的机器，暂无资源",
