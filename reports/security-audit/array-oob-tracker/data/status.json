@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-09 18:41",
+ "refreshed_at": "2026-12-09 18:50",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -84,6 +84,13 @@
    "title": "O2 下连续把引用字段/数组元素置为 None 会被 MemCpyOpt / LoopIdiomRecognize 合并成 memset，cj-gcinstr-restore 无法恢复，写屏障（SATB 旧值记录）丢失",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/242",
    "updated_at": "2026-12-09T09:10:18+08:00",
+   "prs": []
+  },
+  "Cangjie/cangjie_compiler#1474": {
+   "state": "open",
+   "title": "[Bug]: GetRefToArrayElem 把数组元素的按值读取改成引用，字段读取被挪到后续写调用之后，O2/Os/Oz 静默读到新值",
+   "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1474",
+   "updated_at": "2026-12-09T18:46:43+08:00",
    "prs": []
   },
   "Cangjie/cangjie_compiler#1448": {

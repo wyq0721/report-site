@@ -227,7 +227,10 @@
   "levels": "oowww",
   "platform": "x86_64",
   "evidence": "A",
-  "issue": null,
+  "issue": {
+   "repo": "Cangjie/cangjie_compiler",
+   "number": 1474
+  },
   "related": [],
   "prs": [],
   "observed": "输出 999，应为 1。",
