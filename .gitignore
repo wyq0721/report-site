@@ -1,2 +1,3 @@
 reports/auto/.publish.lock
 .DS_Store
+__pycache__/
