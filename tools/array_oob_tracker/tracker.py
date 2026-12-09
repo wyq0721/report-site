@@ -27,6 +27,7 @@ import datetime as dt
 import html
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -229,7 +230,7 @@ def build_issue_body(findings, cov, plan, meta, status):
     L += ["### 发生了什么问题？ | Describe the issue that occurred.", "",
           f"本 issue 汇总 Array / VArray 越界与优化正确性排查（起因见 [cangjie_compiler#1346](https://gitcode.com/Cangjie/cangjie_compiler/issues/1346)）中两个团队发现的全部问题，跟踪各责任田的修复进度，并记录已经检视过的范围。",
           "", f"**可筛选的完整报表（按严重性、责任田、修复状态筛选，含检视覆盖矩阵）：{site}**", "",
-          f"本正文由脚本生成，每天自动刷新一次，提交新 issue 后也会立即刷新。最近刷新：{status.get('refreshed_at', now())}（北京时间）。请不要手工编辑正文，修改意见请回复评论。", ""]
+          f"本正文由脚本生成：每天自动核对一次 issue / PR 状态，有变化时更新；提交新 issue 后立即更新。正文更新时间：{status.get('refreshed_at', now())}（北京时间）。请不要手工编辑正文，修改意见请回复评论。", ""]
     L += ["### 期望行为是什么？ | What is the expected behavior?", "",
           "下表所列问题全部修复，并在修复 PR 中带上覆盖 O0 / O1 / O2 / Os / Oz 五个级别的回归用例。", ""]
     L += ["### 如何复现该缺陷 | How to reproduce the bug", "",
@@ -352,8 +353,9 @@ def update_tracking_issue(meta, body):
     t = meta["tracking_issue"]
     o, r = t["repo"].split("/")
     cur = api("GET", f"/repos/{o}/{r}/issues/{t['number']}")
-    if (cur.get("body") or "").strip() == body.strip():
-        print("跟踪 issue 正文无变化")
+    strip_ts = lambda b: re.sub(r"正文更新时间：[^（]*（北京时间）", "", b or "").strip()
+    if strip_ts(cur.get("body")) == strip_ts(body):
+        print("跟踪 issue 正文除时间外无变化，不更新（避免每天通知订阅者）")
         return
     api("PATCH", f"/repos/{o}/{r}/issues/{t['number']}", {"body": body})
     back = api("GET", f"/repos/{o}/{r}/issues/{t['number']}")
