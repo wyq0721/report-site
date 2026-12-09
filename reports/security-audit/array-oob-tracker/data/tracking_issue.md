@@ -4,7 +4,7 @@
 
 **可筛选的完整报表（按严重性、责任田、修复状态筛选，含检视覆盖矩阵）：https://wyq0721.github.io/report-site/reports/security-audit/array-oob-tracker/**
 
-本正文由脚本生成：每天自动核对一次 issue / PR 状态，有变化时更新；提交新 issue 后立即更新。正文更新时间：2026-12-09 17:56（北京时间）。请不要手工编辑正文，修改意见请回复评论。
+本正文由脚本生成：每天自动核对一次 issue / PR 状态，有变化时更新；提交新 issue 后立即更新。正文更新时间：2026-12-09 18:05（北京时间）。请不要手工编辑正文，修改意见请回复评论。
 
 ### 期望行为是什么？ | What is the expected behavior?
 
@@ -31,11 +31,10 @@
 
 ### 问题跟踪表
 
-共 40 项：严重 9、高 9、中 18、低 4。未提单 15、待修复 21、修复中 4、PR 已合入 0、已修复 0、已关闭 0。
+共 40 项：严重 8、高 10、中 18、低 4。未提单 14、待修复 22、修复中 4、PR 已合入 0、已修复 0、已关闭 0。
 
 | 严重性 | 问题 | 责任田 | 发现方 | issue | 修复状态 / PR | O0 O1 O2 Os Oz |
 |---|---|---|---|---|---|---|
-| 严重 | VArray<T, $0> 构造循环向 0 字节数组写入 | CodeGen | 数组审计组 | 未提单 | 未提单 | `✗ ✗ ✗ ✗ ✗` |
 | 严重 | 按字符串前缀判断是否同包，依赖库升级后堆越界写 | CodeGen | 白盒检视组 | [cangjie_compiler#1444](https://gitcode.com/Cangjie/cangjie_compiler/issues/1444) | 待修复 | `✓ ✓ ✗ ✗ ✗` |
 | 严重 | cj-pea 把跨迭代存活的对象放进同一个 alloca | LLVM 优化 | 白盒检视组 | [llvm-project#231](https://gitcode.com/Cangjie/llvm-project/issues/231) | 修复中：[!723](https://gitcode.com/Cangjie/llvm-project/merge_requests/723) open、[!2717](https://gitcode.com/Cangjie/cangjie_test/merge_requests/2717) open | `✓ ✗ ✗ ✗ ✗` |
 | 严重 | 连续置 None 被合并成 memset，写屏障丢失，GC 漏标 | LLVM GC | 白盒检视组 | [llvm-project#242](https://gitcode.com/Cangjie/llvm-project/issues/242) | 待修复 | `✓ ✓ ✗ ✗ ✗` |
@@ -53,6 +52,7 @@
 | 高 | cj-barrier-opt 对定长拷贝误删写屏障 | LLVM GC | 两组都有 | [llvm-project#230](https://gitcode.com/Cangjie/llvm-project/issues/230) | 修复中：[!720](https://gitcode.com/Cangjie/llvm-project/merge_requests/720) open | `· · · · ·` |
 | 高 | IRCE 在循环拆分失败时仍折叠范围检查 | LLVM 优化 | 两组都有 | [llvm-project#232](https://gitcode.com/Cangjie/llvm-project/issues/232) | 待修复 | `· · · · ·` |
 | 高 | TypeInfo 推断不检查被调者，写屏障被降级 | LLVM GC | 白盒检视组 | [llvm-project#235](https://gitcode.com/Cangjie/llvm-project/issues/235) | 待修复 | `· · · · ·` |
+| 高 | VArray<T, $0> 构造循环向 0 字节数组写入 | CodeGen | 数组审计组 | [cangjie_compiler#1473](https://gitcode.com/Cangjie/cangjie_compiler/issues/1473) | 待修复 | `✗ ✗ ✗ ✗ ✗` |
 | 中 | 编译期求值的 VArray 越界判断差 1，编译器崩溃 | CHIR 编译期求值 | 数组审计组 | 未提单 | 未提单 | `! ! ✓ ✓ ✓` |
 | 中 | 编译期求值不检查多维 VArray 的外层下标 | CHIR 编译期求值 | 数组审计组 | 未提单 | 未提单 | `! ! ! ! !` |
 | 中 | try 内 VArray 构造 lambda 抛出的异常 catch 不到 | CodeGen | 数组审计组 | 未提单 | 未提单 | `✗ ✗ ✗ ✗ ✗` |

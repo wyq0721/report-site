@@ -117,7 +117,7 @@
  {
   "id": "1-09",
   "title": "VArray<T, $0> 构造循环向 0 字节数组写入",
-  "sev": 4,
+  "sev": 3,
   "src": "their",
   "rel": "adj",
   "area": "CodeGen",
@@ -125,7 +125,10 @@
   "levels": "wwwww",
   "platform": "x86_64",
   "evidence": "A",
-  "issue": null,
+  "issue": {
+   "repo": "Cangjie/cangjie_compiler",
+   "number": 1473
+  },
   "related": [
    {
     "repo": "Cangjie/cangjie_compiler",

@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-09 17:56",
+ "refreshed_at": "2026-12-09 18:05",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -34,6 +34,13 @@
    "title": "[Bug]: cj-simple-opt 的 ICmpOptimization 三处误判（块支配代替边支配、V < (V | C)、len - 1 下溢），O2 下越界检查被删除",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/248",
    "updated_at": "2026-12-09T17:48:52+08:00",
+   "prs": []
+  },
+  "Cangjie/cangjie_compiler#1473": {
+   "state": "open",
+   "title": "[Bug]: 长度为 0 的 VArray 构造先执行一次初始化循环：回调被错误调用，并向 0 字节栈数组写入（O1+ 下 repeat: 形式编译失败）",
+   "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1473",
+   "updated_at": "2026-12-09T18:03:05+08:00",
    "prs": []
   },
   "Cangjie/cangjie_compiler#1465": {
