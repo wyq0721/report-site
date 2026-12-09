@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-09 18:53",
+ "refreshed_at": "2026-12-09 18:56",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -40,7 +40,7 @@
    "state": "open",
    "title": "[Bug]: 长度为 0 的 VArray 构造先执行一次初始化循环：回调被错误调用，并向 0 字节栈数组写入（O1+ 下 repeat: 形式编译失败）",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1473",
-   "updated_at": "2026-12-09T18:03:05+08:00",
+   "updated_at": "2026-12-09T18:53:39+08:00",
    "prs": []
   },
   "Cangjie/cangjie_compiler#1465": {
@@ -90,14 +90,21 @@
    "state": "open",
    "title": "[Bug]: GetRefToArrayElem 把数组元素的按值读取改成引用，字段读取被挪到后续写调用之后，O2/Os/Oz 静默读到新值",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1474",
-   "updated_at": "2026-12-09T18:46:43+08:00",
+   "updated_at": "2026-12-09T18:53:45+08:00",
    "prs": []
   },
   "Cangjie/cangjie_compiler#1475": {
    "state": "open",
    "title": "[Bug]: GetRefToArrayElem 使闭包捕获数组元素的引用，ClosureConversion 生成的装箱对象未初始化，O2/Os/Oz 闭包读到 0",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1475",
-   "updated_at": "2026-12-09T18:46:18+08:00",
+   "updated_at": "2026-12-09T18:53:52+08:00",
+   "prs": []
+  },
+  "Cangjie/cangjie_compiler#1476": {
+   "state": "open",
+   "title": "[Bug]: ReachingDefinitionAnalysis 不处理 VARRAY_SET，冗余加载消除复用了写入前的结构体值，O2/Os/Oz 静默读到旧值",
+   "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1476",
+   "updated_at": "2026-12-09T18:53:58+08:00",
    "prs": []
   },
   "Cangjie/cangjie_compiler#1448": {

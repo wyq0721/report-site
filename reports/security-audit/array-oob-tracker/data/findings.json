@@ -273,7 +273,10 @@
   "levels": "oowww",
   "platform": "x86_64",
   "evidence": "A",
-  "issue": null,
+  "issue": {
+   "repo": "Cangjie/cangjie_compiler",
+   "number": 1476
+  },
   "related": [],
   "prs": [],
   "observed": "snap0=10，应为 20。",
