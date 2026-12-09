@@ -4,7 +4,7 @@
 
 **可筛选的完整报表（按严重性、责任田、修复状态筛选，含检视覆盖矩阵）：https://wyq0721.github.io/report-site/reports/security-audit/array-oob-tracker/**
 
-本正文由脚本生成：每天自动核对一次 issue / PR 状态，有变化时更新；提交新 issue 后立即更新。正文更新时间：2026-12-09 18:56（北京时间）。请不要手工编辑正文，修改意见请回复评论。
+本正文由脚本生成：每天自动核对一次 issue / PR 状态，有变化时更新；提交新 issue 后立即更新。正文更新时间：2026-12-09 18:59（北京时间）。请不要手工编辑正文，修改意见请回复评论。
 
 ### 期望行为是什么？ | What is the expected behavior?
 
@@ -31,7 +31,7 @@
 
 ### 问题跟踪表
 
-共 40 项：严重 8、高 10、中 18、低 4。未提单 11、待修复 25、修复中 4、PR 已合入 0、已修复 0、已关闭 0。
+共 40 项：严重 8、高 10、中 18、低 4。未提单 10、待修复 26、修复中 4、PR 已合入 0、已修复 0、已关闭 0。
 
 | 严重性 | 问题 | 责任田 | 发现方 | issue | 修复状态 / PR | O0 O1 O2 Os Oz |
 |---|---|---|---|---|---|---|
@@ -43,7 +43,6 @@
 | 严重 | cj-simple-opt 对加法、乘法不检查 nsw | LLVM 优化 | 数组审计组 | [llvm-project#247](https://gitcode.com/Cangjie/llvm-project/issues/247) | 待修复 | `✓ ✓ ✗ ✓ ✓` |
 | 严重 | cj-simple-opt ICmpOptimization 三处误判 | LLVM 优化 | 数组审计组 | [llvm-project#248](https://gitcode.com/Cangjie/llvm-project/issues/248) | 待修复 | `✓ ✓ ✗ ✓ ✓` |
 | 严重 | Array.skip(0) 对切片保留旧 start，越界读写堆 | 标准库 | 数组审计组 | [cangjie_runtime#1349](https://gitcode.com/Cangjie/cangjie_runtime/issues/1349) | 待修复 | `✗ ✗ ✗ ✗ ✗` |
-| 高 | ArrayListConstStartOpt 假设底层数组 start 为 0 | CHIR 优化 | 数组审计组 | 未提单 | 未提单 | `✗ ✗ ✗ ✗ ✗` |
 | 高 | PEA 栈化 NewObjArray 后，循环内不再清零 | LLVM 优化 | 数组审计组 | 未提单 | 未提单 | `✓ ✓ ✗ ✗ ✗` |
 | 高 | Devirtualization 包关系方向反了，O2 调用父类实现 | CHIR 优化 | 白盒检视组 | [cangjie_compiler#1448](https://gitcode.com/Cangjie/cangjie_compiler/issues/1448) | 待修复 | `✓ ✓ ✗ ✗ ✗` |
 | 高 | cj-barrier-opt 对定长拷贝误删写屏障 | LLVM GC | 两组都有 | [llvm-project#230](https://gitcode.com/Cangjie/llvm-project/issues/230) | 修复中：[!720](https://gitcode.com/Cangjie/llvm-project/merge_requests/720) open | `· · · · ·` |
@@ -51,6 +50,7 @@
 | 高 | TypeInfo 推断不检查被调者，写屏障被降级 | LLVM GC | 白盒检视组 | [llvm-project#235](https://gitcode.com/Cangjie/llvm-project/issues/235) | 待修复 | `· · · · ·` |
 | 高 | GetRefToArrayElem 把元素读取挪到写之后 | CHIR 优化 | 数组审计组 | [cangjie_compiler#1474](https://gitcode.com/Cangjie/cangjie_compiler/issues/1474) | 待修复 | `✓ ✓ ✗ ✗ ✗` |
 | 高 | GetRefToArrayElem 跨 lambda 改写，闭包读到未初始化内存 | CHIR 优化 | 数组审计组 | [cangjie_compiler#1475](https://gitcode.com/Cangjie/cangjie_compiler/issues/1475) | 待修复 | `✓ ✓ ✗ ✗ ✗` |
+| 高 | ArrayListConstStartOpt 假设底层数组 start 为 0 | CHIR 优化 | 数组审计组 | [cangjie_runtime#1350](https://gitcode.com/Cangjie/cangjie_runtime/issues/1350) | 待修复 | `✗ ✗ ✗ ✗ ✗` |
 | 高 | RLE 不处理 VARRAY_SET，读到旧的结构体快照 | CHIR 优化 | 数组审计组 | [cangjie_compiler#1476](https://gitcode.com/Cangjie/cangjie_compiler/issues/1476) | 待修复 | `✓ ✓ ✗ ✗ ✗` |
 | 高 | VArray<T, $0> 构造循环向 0 字节数组写入 | CodeGen | 数组审计组 | [cangjie_compiler#1473](https://gitcode.com/Cangjie/cangjie_compiler/issues/1473) | 待修复 | `✗ ✗ ✗ ✗ ✗` |
 | 中 | 编译期求值的 VArray 越界判断差 1，编译器崩溃 | CHIR 编译期求值 | 数组审计组 | 未提单 | 未提单 | `! ! ✓ ✓ ✓` |
