@@ -1,11 +1,18 @@
 {
- "refreshed_at": "2026-12-09 17:43",
+ "refreshed_at": "2026-12-09 17:46",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
    "title": "[Bug]: std.core Array.skip(0) 对切片保留旧 start，返回值下标访问越界读写堆（safe 代码可触发）",
    "url": "https://gitcode.com/Cangjie/cangjie_runtime/issues/1349",
    "updated_at": "2026-12-09T17:33:29+08:00",
+   "prs": []
+  },
+  "Cangjie/llvm-project#245": {
+   "state": "open",
+   "title": "[Bug]: cj-simple-range-analysis 漏处理 UGT/UGE，O2 下删掉 arr[x - 1] 的边界检查",
+   "url": "https://gitcode.com/Cangjie/llvm-project/issues/245",
+   "updated_at": "2026-12-09T17:41:56+08:00",
    "prs": []
   },
   "Cangjie/cangjie_compiler#1465": {

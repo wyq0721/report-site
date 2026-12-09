@@ -33,7 +33,10 @@
   "levels": "oowoo",
   "platform": "x86_64",
   "evidence": "A",
-  "issue": null,
+  "issue": {
+   "repo": "Cangjie/llvm-project",
+   "number": 245
+  },
   "related": [],
   "prs": [],
   "observed": "越界读出 RawArray 的长度字段。",
