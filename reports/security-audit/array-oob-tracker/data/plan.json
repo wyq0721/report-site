@@ -9,7 +9,7 @@
  {
   "id": "P2",
   "title": "审计并提交尚未提单的问题",
-  "detail": "由 Sonnet 审计会话独立复现、查重、定级后提交，提交后立即更新本表",
+  "detail": "第一批 6 个已提交；第二批 14 个（高 5、中 8、低 1）已交审计会话，按严重性顺序提交，提交后立即更新本表",
   "owner": "白盒检视组（审计会话）",
   "status": "doing"
  },
@@ -72,21 +72,21 @@
  {
   "id": "P12",
   "title": "运行时数组 intrinsic 实现检视",
-  "detail": "CJ_MCC_NewArray*、ArrayCopy*、带屏障的字段读写、AcquireRawData：对照编译器生成的调用，查长度与偏移计算、溢出与截断、写屏障、零长度与超大长度",
+  "detail": "CJ_MCC_NewArray*、ArrayCopy*、带屏障的字段读写、AcquireRawData：对照编译器生成的调用，查长度与偏移计算、溢出与截断、写屏障、零长度与超大长度。已完成：数组拷贝、数组分配；待做：AcquireRawData、带屏障字段读写的动态测试",
   "owner": "白盒检视组",
   "status": "doing"
  },
  {
   "id": "P13",
   "title": "优化等级 × pass 清单",
-  "detail": "LLVM 侧从各等级实际流水线导出，CHIR 侧从各等级阶段导出确认；每个检视单元标注生效等级，未在这些等级测过的记为待办",
+  "detail": "LLVM 侧从各等级实际流水线导出，CHIR 侧从各等级阶段导出确认；每个检视单元标注生效等级，未在这些等级测过的记为待办。结论：CHIR 优化只在 O2/Os/Oz；5 个仓颉 LLVM pass 只在 O2；--fchir-* 可在 O0/O1 打开 CHIR 内联等，已补测",
   "owner": "白盒检视组",
-  "status": "doing"
+  "status": "done"
  },
  {
   "id": "P14",
   "title": "pass 组合差分",
-  "detail": "第一步：已复现用例两两关闭 pass，找出必须同时出现的 pass 对；第二步：自定义流水线对生成式语料做组合测试（需大内存机器）",
+  "detail": "第一步：已复现用例两两关闭 pass，找出必须同时出现的 pass 对；第二步：自定义流水线对生成式语料做组合测试（需大内存机器）。第一步已完成 6 例最小组合（见覆盖维度 D11）",
   "owner": "白盒检视组",
   "status": "doing"
  },

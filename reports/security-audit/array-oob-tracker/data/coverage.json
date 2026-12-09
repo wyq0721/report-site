@@ -1758,6 +1758,52 @@
     "2-08d"
    ],
    "note": ""
+  },
+  {
+   "team": "ours",
+   "findings": [],
+   "unit": "rt.arraycopy",
+   "patterns": [
+    "R3",
+    "R5",
+    "R7"
+   ],
+   "evidence": "D",
+   "result": "clean",
+   "note": "重叠区间 copyTo（正向、反向）× 8 种元素类型（Int64、UInt8、String、含引用 struct、class、Option、元组、VArray）× 直接与泛型两条路径，加 GC 压力；O0/O2 结果与逐元素参考一致。源码：拷贝长度以目标容量为界（memmove_s），零长度直接返回"
+  },
+  {
+   "team": "ours",
+   "findings": [],
+   "unit": "rt.arraycopy",
+   "patterns": [
+    "R6"
+   ],
+   "evidence": "C",
+   "result": "concern",
+   "note": "CJ_MCC_ArrayCopyGeneric 按源数组元素 TypeKind 分派，未列出的种类（GENERIC_TI / GENERIC_CUSTOM）走 default 什么都不做；目前只在反射中出现，未找到触发路径"
+  },
+  {
+   "team": "ours",
+   "findings": [],
+   "unit": "rt.newarray",
+   "patterns": [
+    "R7"
+   ],
+   "evidence": "D",
+   "result": "clean",
+   "note": "元素数 × 元素大小有溢出检查（超限抛 OutOfMemory）；零尺寸元素 VArray<$0>、空 struct、Unit 的数组分配和 2^20 元素均正常"
+  },
+  {
+   "team": "ours",
+   "findings": [],
+   "unit": "rt.fieldrw",
+   "patterns": [
+    "R6"
+   ],
+   "evidence": "C",
+   "result": "concern",
+   "note": "CJ_MCC_CopyStructField 函数体为空，LLVM 中有该名字；结构体字段整体拷贝、泛型字段交换的用例五级都未生成该调用，结果正确，暂未找到触发路径"
   }
  ],
  "dimensions": [
@@ -1780,9 +1826,9 @@
     },
     {
      "value": "按 pass 生效等级测试（优化等级 × pass 清单）",
-     "status": "todo",
-     "team": "",
-     "note": "P13：确认每个检视单元在它生效的等级都测过"
+     "status": "partial",
+     "team": "ours",
+     "note": "已导出清单：CHIR 优化只在 O2/Os/Oz 运行（O1 与 O0 相同）；cj-simple-range-analysis、cj-object-reuse-opt、cj-generic-intrinsic-opt、cj-devirtual-opt、cj-after-inline-simple-opt 只在 O2；Os/Oz 的 llc 用 -O2。待把每个检视单元的已测等级逐一标注"
     }
    ]
   },
@@ -2059,16 +2105,53 @@
      "note": ""
     },
     {
-     "value": "两两关闭 pass 差分",
-     "status": "todo",
-     "team": "",
-     "note": "P14 第一步：已复现用例"
+     "value": "最小触发 pass 组合（逐步删 pass）",
+     "status": "partial",
+     "team": "ours",
+     "note": "6 例：1-10 只需 cj-simple-range-analysis；1-11、2-02 需 cj-simple-opt + inline + instcombine + gvn；2-03 另加 sroa；2-04 需 cj-pea + sroa；2-08a 的 O2 表现只需 cj-pea"
     },
     {
      "value": "自定义流水线（只开部分 pass）组合测试",
      "status": "todo",
      "team": "",
      "note": "P14 第二步：需大内存机器"
+    }
+   ]
+  },
+  {
+   "id": "D12",
+   "name": "编译开关组合",
+   "added": "2026-12-09",
+   "values": [
+    {
+     "value": "O0/O1 打开 --fchir-function-inlining / constant-propagation / devirtualization",
+     "status": "done",
+     "team": "ours",
+     "note": "22 例无新问题；开关在 O0/O1 下确实启用对应 CHIR pass"
+    },
+    {
+     "value": "O2 关闭上述 CHIR 优化",
+     "status": "done",
+     "team": "ours",
+     "note": "1-06 的编译器崩溃在关闭 CHIR 内联后消失"
+    },
+    {
+     "value": "--lto=full / thin",
+     "status": "done",
+     "team": "ours",
+     "note": "只支持 O0~O2，Os/Oz 报选项错误；22 例无新问题"
+    },
+    {
+     "value": "--fast-math",
+     "status": "done",
+     "team": "ours",
+     "note": "22 例无新问题"
+    },
+    {
+     "value": "生成式语料 × 开关组合",
+     "status": "todo",
+     "team": "",
+     "note": "需大内存机器"
     }
    ]
   }
