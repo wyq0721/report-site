@@ -79,7 +79,10 @@
   "levels": "oowoo",
   "platform": "x86_64",
   "evidence": "A",
-  "issue": null,
+  "issue": {
+   "repo": "Cangjie/llvm-project",
+   "number": 247
+  },
   "related": [],
   "prs": [],
   "observed": "a.size + Int64.Max 回绕成负数后检查被删，越界读。",
