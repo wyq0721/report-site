@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Array / VArray 越界与优化正确性问题跟踪</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an engineering review doc two compiler teams read together, then file issues from
+   IDEA a living tracker: triage list + coverage heatmap + plan, regenerated from JSON data
+   PICTURE every finding carries a five-cell O0..Oz strip; the list of strips is the reproduction matrix
+   COLOUR white paper, near-black ink, grey rules; four severity hues; one link blue
+   TYPE IBM Plex Sans + Noto Sans SC for text, Plex Mono only for code and issue ids
+   LAYOUT sticky contents column left above 1080px; 760px reading column, the triage list runs wider; phone stacks */
+:root{color-scheme:light dark;
+--paper:light-dark(#ffffff,#16191d);--ink:light-dark(#1d2329,#e6e9ed);--mute:light-dark(#5b6570,#9ba5b0);--rule:light-dark(#e3e6ea,#2b3137);--soft:light-dark(#f5f6f8,#1d2126);
+--link:light-dark(#1f5fbf,#7fb0ff);
+--crit:light-dark(#b42318,#ff7b6e);--high:light-dark(#c2410c,#ffa066);--med:light-dark(#8a6a00,#e0c060);--low:light-dark(#5f6b78,#9ba5b0);
+--bad:light-dark(#c8321f,#ef6a5a);--cf:light-dark(#d4a106,#d9b23a);--ok:light-dark(#2f8a64,#4fb88a);--na:light-dark(#d5d9de,#3a4148)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.72 "IBM Plex Sans","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+a{color:var(--link);text-underline-offset:2px}
+code,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+.page{display:grid;grid-template-columns:minmax(0,1fr);max-width:1280px;margin:0 auto;padding:0 max(16px,4vw)}
+@media(min-width:1080px){.page{grid-template-columns:200px minmax(0,1fr);gap:56px}}
+.toc{padding-top:48px}
+.toc nav{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px}
+.toc a{color:var(--mute);text-decoration:none;padding:4px 0}
+.toc a:hover,.toc a:focus-visible{color:var(--ink)}
+@media(min-width:1080px){.toc nav{position:sticky;top:32px;flex-direction:column;gap:2px;border-left:1px solid var(--rule)}.toc a{padding:5px 0 5px 14px;margin-left:-1px;border-left:2px solid transparent}.toc a.on{color:var(--ink);border-left-color:var(--ink);font-weight:500}}
+main{padding:40px 0 96px}
+.read{max-width:760px}
+h1{font-size:clamp(28px,3.4vw,36px);line-height:1.2;font-weight:700;letter-spacing:-.01em;margin:0 0 20px;text-wrap:balance}
+h2{font-size:23px;line-height:1.3;font-weight:700;margin:56px 0 12px;text-wrap:balance}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px}
+p{margin:0 0 14px}
+ul{margin:0 0 14px;padding-left:1.25em}li{margin:6px 0}
+.small{font-size:14px;color:var(--mute)}
+.head{border:1px solid var(--rule);border-radius:6px;font-size:14.5px;margin-bottom:28px}
+.head div{display:grid;grid-template-columns:7em minmax(0,1fr);gap:12px;padding:8px 14px;border-top:1px solid var(--rule)}
+.head div:first-child{border-top:0}
+.head dt{color:var(--mute)}.head dd{margin:0}
+.draft{display:inline-block;font-size:13px;font-weight:600;color:var(--high);border:1px solid currentColor;border-radius:4px;padding:0 6px;margin-right:8px}
+.tldr{border-left:3px solid var(--ink);padding:2px 0 2px 18px;margin:0 0 18px}
+.tldr p:last-child{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+.num td{font-variant-numeric:tabular-nums}
+.glance{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-block:1px solid var(--rule);margin:8px 0 6px}
+.glance a{display:block;padding:12px 12px 12px 0;color:var(--ink);text-decoration:none}
+.glance a:hover b,.glance a:focus-visible b{text-decoration:underline}
+.glance b{display:block;font-size:26px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.glance span{font-size:13.5px;color:var(--mute)}
+@media(max-width:640px){.glance{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* triage */
+.filters{display:grid;gap:10px;margin:18px 0 14px;padding:14px 16px;background:var(--soft);border-radius:8px}
+.fg{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.fg>span{font-size:14px;color:var(--mute);width:4.5em;flex:none}
+.chip{font:500 14px "IBM Plex Sans","Noto Sans SC",sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:999px;padding:0 12px;min-height:34px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip:focus-visible,.tool:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:4px}
+.tool{font:500 14px "IBM Plex Sans","Noto Sans SC",sans-serif;color:var(--link);background:none;border:0;padding:8px 0;min-height:40px;cursor:pointer}
+.cols,.row>summary{display:grid;grid-template-columns:4.2rem minmax(0,1fr) 9.4rem 12rem 1rem;gap:14px;align-items:center}
+.cols{font-size:13.5px;color:var(--mute);padding:8px 0;border-bottom:1px solid var(--ink)}
+.cols .lv{display:flex;gap:3px}.cols .lv i{width:26px;text-align:center;font-style:normal}
+.row{border-bottom:1px solid var(--rule)}
+.row>summary{list-style:none;cursor:pointer;padding:12px 0}
+.row>summary::-webkit-details-marker{display:none}
+.row>summary:hover .t{text-decoration:underline;text-decoration-color:var(--rule)}
+.sev{font-size:13.5px;font-weight:600;white-space:nowrap}
+.sev::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
+.s4{color:var(--crit)}.s3{color:var(--high)}.s2{color:var(--med)}.s1{color:var(--low)}
+.t{font-weight:500;line-height:1.45}
+.m{display:block;font-size:13.5px;color:var(--mute);margin-top:2px}
+.who{font-size:12.5px;border:1px solid var(--rule);border-radius:4px;padding:0 5px;margin-right:6px;white-space:nowrap;color:var(--mute)}
+.lv{display:flex;gap:3px}
+.lv span{width:26px;height:22px;border-radius:3px;display:grid;place-items:center;font-size:13px;font-weight:600;line-height:1;color:#fff}
+.lv .w{background:var(--bad)}.lv .k{background:var(--cf);color:#1d2329}.lv .o{background:var(--ok)}.lv .n{background:var(--na);color:var(--mute)}.lv .u{background:none;border:1px dashed var(--rule);color:var(--mute)}
+.st{font-size:14px;line-height:1.4}
+.st.open{color:var(--crit)}
+.chev{color:var(--mute);transition:transform .15s}
+.row[open] .chev{transform:rotate(90deg)}
+.body{display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 16px;padding:0 0 18px 4.2rem;margin-left:14px;font-size:15px}
+.body dt{color:var(--mute)}.body dd{margin:0}
+.empty{padding:28px 0;color:var(--mute)}
+@media(max-width:760px){.cols{display:none}.row>summary{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}.row>summary .sev{grid-column:1/-1}.row>summary .t-wrap{grid-column:1/-1}.row>summary .chev{display:none}.body{grid-template-columns:minmax(0,1fr);padding-left:0;margin-left:0}.body dt{margin-top:6px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--mute);margin:10px 0 0}
+.legend .lv span{width:18px;height:16px;font-size:11px}
+.legend>span{display:inline-flex;align-items:center;gap:6px}
+pre{overflow-x:auto;background:var(--soft);border-radius:6px;padding:14px 16px;font:13px/1.6 "IBM Plex Mono",ui-monospace,monospace;margin:8px 0 0}
+.cmp th:first-child,.cmp td:first-child{width:6.5em;color:var(--mute);font-weight:500}
+.scroll{overflow-x:auto}
+.cap{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--rule)}.stack td{border:0;padding:2px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute)}.head div{grid-template-columns:minmax(0,1fr);gap:0}}
+@media(prefers-reduced-motion:reduce){.chev{transition:none}}
+@media print{.toc,.filters,.bar .tool,.cap button{display:none}.page{display:block}h2{break-after:avoid}.row{break-inside:avoid}}
+
+.fg>span{width:5.5em}
+.st b{display:block;font-weight:500}
+.st small{display:block;color:var(--mute);font-size:13px}
+.fx-unfiled{color:var(--crit)}.fx-open{color:var(--high)}.fx-fixing{color:var(--link)}.fx-merged,.fx-fixed{color:var(--ok)}.fx-closed{color:var(--mute)}
+/* coverage heatmap */
+.hm{border-collapse:separate;border-spacing:3px;width:auto;font-size:14px}
+.hm th,.hm td{border:0;padding:0}
+.hm thead th{font-size:13px;text-align:center;padding:0 0 4px;width:44px;cursor:help}
+.hm th.u{text-align:left;font-weight:400;color:var(--ink);padding:0 14px 0 0;min-width:16rem;max-width:26rem;font-size:14px;line-height:1.35}
+.hm th.u small{color:var(--mute);margin-left:6px;font-size:12.5px}
+.hm th.u{position:sticky;left:0;background:var(--paper);z-index:1}
+@media(max-width:600px){.hm th.u{min-width:9.5rem;font-size:13px}.hm th.u small{display:block;margin:0}}
+.hm tr.stage th{padding:14px 0 4px;font-size:13.5px;color:var(--mute);font-weight:600;text-align:left}
+.hm td button{width:44px;height:30px;border-radius:4px;border:0;font:600 12.5px "IBM Plex Mono",monospace;cursor:pointer;color:#fff}
+.hm .c-issue{background:var(--bad)}.hm .c-concern{background:var(--cf);color:#1d2329}.hm .c-clean{background:var(--ok)}
+.hm .c-todo{background:repeating-linear-gradient(135deg,transparent 0 5px,var(--soft) 5px 10px);border:1.5px dashed var(--mute);color:var(--mute)}
+.hm .c-na{background:none;cursor:default}
+.hm td button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.hm td button[aria-pressed=true]{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
+.legend i{display:inline-block;width:18px;height:14px;border-radius:3px}
+.cell-detail{margin:14px 0 0;padding:14px 16px;background:var(--soft);border-radius:8px;font-size:15px}
+.cell-detail h3{margin:0 0 6px}
+.cell-detail ul{margin:6px 0 0}
+.tag{display:inline-block;font-size:12.5px;border-radius:4px;padding:0 6px;margin-right:6px;border:1px solid var(--rule);color:var(--mute);white-space:nowrap}
+.t-done{color:var(--ok);border-color:currentColor}.t-partial{color:var(--high);border-color:currentColor}.t-todo{color:var(--crit);border-color:currentColor}.t-doing{color:var(--link);border-color:currentColor}.t-hold{color:var(--mute)}
+.pat{display:grid;grid-template-columns:3em minmax(0,1fr);gap:2px 10px;font-size:14.5px;margin:10px 0 0}
+.pat dt{font-family:"IBM Plex Mono",monospace;color:var(--mute)}.pat dd{margin:0}
+
+</style>
+</head>
+<body>
+<div class="page">
+<aside class="toc">
+<nav aria-label="目录">
+<a href="#summary">概览</a>
+<a href="#triage">问题清单</a>
+<a href="#coverage">检视覆盖</a>
+<a href="#dims">测试维度</a>
+<a href="#plan">排查计划</a>
+<a href="#rules">口径与流程</a>
+</nav>
+</aside>
+<main>
+<div class="read">
+<h1>Array / VArray 越界与优化正确性问题跟踪</h1>
+<dl class="head" id="head"></dl>
+<section id="summary">
+<h2 style="margin-top:0">概览</h2>
+<div class="tldr"><p>本页汇总两个团队在 Array / VArray 越界排查中发现的全部问题、各问题的修复进度，以及已经检视过的范围。数据每天凌晨自动刷新；提交新 issue 后也会立即刷新。修复进度以 issue 关联 PR 的状态为准。</p></div>
+<div class="glance" id="glance"></div>
+<p class="small">点击数字会筛选下方清单。</p>
+</section>
+</div>
+
+<section id="triage">
+<div class="read">
+<h2>问题清单</h2>
+<p>默认按严重性排序。右侧五格是 x86 上 O0 到 Oz 的结果；虚线格表示只有 IR 级复现或源码分析。严重性口径见 <a href="#rules">口径与流程</a>。</p>
+<div class="legend">
+<span><span class="lv"><span class="w">✕</span></span>运行结果错误</span>
+<span><span class="lv"><span class="k">!</span></span>编译期故障</span>
+<span><span class="lv"><span class="o">✓</span></span>正确</span>
+<span><span class="lv"><span class="n">–</span></span>本平台不适用</span>
+<span><span class="lv"><span class="u"></span></span>未端到端复现</span>
+</div>
+</div>
+<div class="filters" role="group" aria-label="筛选">
+<div class="fg" data-k="sev"><span>严重性</span><button class="chip" data-v="all">全部</button><button class="chip" data-v="4">严重</button><button class="chip" data-v="3">高</button><button class="chip" data-v="2">中</button><button class="chip" data-v="1">低</button></div>
+<div class="fg" data-k="fix"><span>修复状态</span><button class="chip" data-v="all">全部</button><button class="chip" data-v="unfiled">未提单</button><button class="chip" data-v="open">待修复</button><button class="chip" data-v="fixing">修复中</button><button class="chip" data-v="done">已合入或已修复</button></div>
+<div class="fg" data-k="area" id="fg-area"><span>责任田</span><button class="chip" data-v="all">全部</button></div>
+<div class="fg" data-k="src"><span>发现方</span><button class="chip" data-v="all">全部</button><button class="chip" data-v="ours">白盒检视组</button><button class="chip" data-v="their">数组审计组</button><button class="chip" data-v="both">两组都有</button></div>
+</div>
+<div class="bar"><span id="count" aria-live="polite"></span><span><button class="tool" id="exp" type="button">全部展开</button></span></div>
+<div class="cols" aria-hidden="true"><span>严重性</span><span>问题</span><span class="lv"><i>O0</i><i>O1</i><i>O2</i><i>Os</i><i>Oz</i></span><span>issue / 修复状态</span><span></span></div>
+<div id="list"></div>
+</section>
+
+<section id="coverage">
+<div class="read">
+<h2>检视覆盖</h2>
+<p>行是检视单元（CHIR pass、CodeGen 阶段、LLVM pass、运行时约定、标准库），列是风险模式。查过没有问题的格子同样保留；新增一类风险模式后，所有适用的单元会自动显示为“未检视”，下一轮在此基础上增量补齐。点击格子查看是谁、用什么证据、得出了什么结论。</p>
+<div class="legend">
+<span><i style="background:var(--bad)"></i>发现问题</span>
+<span><i style="background:var(--cf)"></i>存疑或待确认</span>
+<span><i style="background:var(--ok)"></i>检视无问题（格内为证据等级）</span>
+<span><i style="border:1.5px dashed var(--mute)"></i>适用但未检视</span>
+<span><i style="border:1px solid var(--rule)"></i>空白＝不适用</span>
+</div>
+<dl class="pat" id="pat"></dl>
+</div>
+<div class="filters" role="group" aria-label="覆盖筛选" style="margin-top:16px">
+<div class="fg" data-k="cov"><span>显示</span><button class="chip" data-v="all">全部单元</button><button class="chip" data-v="todo">有未检视格的单元</button><button class="chip" data-v="issue">发现过问题的单元</button></div>
+<div class="fg" data-k="stage" id="fg-stage"><span>阶段</span><button class="chip" data-v="all">全部</button></div>
+</div>
+<p class="small" id="covcount"></p>
+<div class="scroll"><table class="hm" id="hm"></table></div>
+<div class="cell-detail" id="cell" hidden></div>
+</section>
+
+<div class="read">
+<section id="dims">
+<h2>测试维度</h2>
+<p>动态验证用例覆盖的维度。“部分覆盖”指只有零散的针对性用例，还没有系统地纳入差分矩阵。新维度加入时标为未覆盖。</p>
+<div class="scroll"><table class="stack" id="dimtab"><thead><tr><th>维度</th><th>取值</th><th>状态</th><th>说明</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="plan">
+<h2>排查计划</h2>
+<div class="scroll"><table class="stack" id="plantab"><thead><tr><th>编号</th><th>事项</th><th>承担方</th><th>状态</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="rules">
+<h2>口径与流程</h2>
+<h3>严重性</h3>
+<p id="sevrule"></p>
+<h3>两个排查组</h3>
+<ul id="teams"></ul>
+<h3>证据等级</h3>
+<p>A＝仓颉源码在 nightly 上端到端复现；B＝IR 或单元级复现；C＝仅源码分析；D＝仅动态验证、未读源码。“检视无问题”只表示在所列风险模式和证据等级内没有发现问题，不等于该 pass 正确。</p>
+<h3>问题确认到提单</h3>
+<ul>
+<li>排查方确认问题（证据至少 B 级），整理复现、编译命令、各级别结果、关闭 pass 后的结果和源码位置。</li>
+<li>独立的审计会话重新下载 nightly 复现、查重、按上述口径定级，再按仓库 bug-report 模板提交 issue；模板之后增加影响与严重性、触发条件、受影响级别与平台、定位证据、关联 issue、证据等级、发现团队。</li>
+<li>提交后立即登记到本页和跟踪 issue；修复进度由每日刷新从 PR 状态读取。</li>
+</ul>
+</section>
+</div>
+</main>
+</div>
+<script>
+const D=/*__DATA__*/null;
+{
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const SEV={4:"严重",3:"高",2:"中",1:"低"},WHO={their:"数组审计组",ours:"白盒检视组",both:"两组都有"};
+const G={w:["✕","错误"],k:["!","编译期故障"],o:["✓","正确"],n:["–","不适用"],u:["","未端到端复现"]},LV=["O0","O1","O2","Os","Oz"];
+const F=D.findings,C=D.coverage,M=D.meta;
+const fixGroup=r=>r._fix==="merged"||r._fix==="fixed"?"done":r._fix==="closed"?"done":r._fix;
+// head
+const ti=M.tracking_issue;
+document.getElementById("head").innerHTML=[
+["状态","持续跟踪。最近刷新："+esc(D.refreshed_at)+"（北京时间）"],
+["跟踪 issue",ti?`<a href="https://gitcode.com/${esc(ti.repo)}/issues/${ti.number}">${esc(ti.repo.split("/")[1])}#${ti.number}</a>`:"尚未创建"],
+["起因",`<a href="https://gitcode.com/${esc(M.baseline.repo)}/issues/${M.baseline.number}">${esc(M.baseline.repo.split("/")[1])}#${M.baseline.number}</a>`],
+["编译器",`<span class="mono">${esc(M.compiler)}</span>`],
+["复现平台",esc(M.platform)]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+document.getElementById("sevrule").textContent=M.severity_rule;
+document.getElementById("teams").innerHTML=Object.values(M.teams||{}).map(t=>`<li>${esc(t)}</li>`).join("");
+// glance
+const cells={};const rank={issue:3,concern:2,clean:1};
+const evRank={"A":4,"B":3,"C+D":2,"C":1,"D":1};
+C.units.forEach(u=>C.patterns.forEach(p=>cells[u.id+"|"+p.id]={res:u.applies.includes(p.id)?"todo":"na",rv:[]}));
+C.reviews.forEach(r=>r.patterns.forEach(p=>{const c=cells[r.unit+"|"+p];c.rv.push(r);if(c.res==="todo"||c.res==="na"||rank[r.result]>(rank[c.res]||0))c.res=r.result}));
+const todoCells=Object.values(cells).filter(c=>c.res==="todo").length;
+const n=fn=>F.filter(fn).length;
+document.getElementById("glance").innerHTML=[
+["sev:4",n(r=>r.sev===4&&fixGroup(r)!=="done"),"严重问题未修复"],
+["fix:unfiled",n(r=>r._fix==="unfiled"),"尚未提单"],
+["fix:fixing",n(r=>r._fix==="fixing"),"修复中（PR 未合入）"],
+["fix:done",n(r=>fixGroup(r)==="done"),"已合入或已修复"],
+["cov:todo",todoCells,"覆盖矩阵中未检视的格"]].map(([g,v,l])=>`<a href="#${g.startsWith("cov")?"coverage":"triage"}" data-go="${g}"><b>${v}</b><span>${l}</span></a>`).join("");
+// triage
+const areas=[...new Set(F.map(r=>r.area))];
+document.getElementById("fg-area").insertAdjacentHTML("beforeend",areas.map(a=>`<button class="chip" data-v="${esc(a)}">${esc(a)}</button>`).join(""));
+const f={sev:"all",fix:"all",area:"all",src:"all"};
+const list=document.getElementById("list"),count=document.getElementById("count");
+const strip=s=>`<span class="lv" role="img" aria-label="${[...s].map((c,i)=>LV[i]+" "+G[c][1]).join("，")}">${[...s].map(c=>`<span class="${c}">${G[c][0]}</span>`).join("")}</span>`;
+const prList=r=>r._prs.length?r._prs.map(p=>`<a href="${esc(p.url)}">!${p.number}</a> ${esc({open:"评审中",opened:"评审中",merged:"已合入",closed:"已关闭"}[p.state]||p.state||"")}`).join("、"):"无关联 PR";
+const row=r=>`<details class="row"><summary><span class="sev s${r.sev}">${SEV[r.sev]}</span><span class="t-wrap"><span class="t">${esc(r.title)}</span><span class="m"><span class="who">${WHO[r.src]} ${esc(r.id)}</span>${esc(r.area)} · ${esc(r.module)}</span></span>${strip(r.levels)}<span class="st"><b class="fx-${r._fix}">${esc(r._fix_text)}</b><small>${r._issue_label?esc(r._issue_label):"—"}</small></span><span class="chev" aria-hidden="true">›</span></summary><dl class="body"><dt>现象</dt><dd>${esc(r.observed)}</dd><dt>根因与位置</dt><dd>${esc(r.root_cause)}</dd>${r.remark?`<dt>备注</dt><dd>${esc(r.remark)}</dd>`:""}<dt>证据等级</dt><dd>${esc(r.evidence)}，平台 ${esc(r.platform)}</dd>${r._issue_url?`<dt>issue</dt><dd><a href="${esc(r._issue_url)}">${esc(r._issue_label)}</a></dd><dt>PR</dt><dd>${prList(r)}</dd>`:""}${r._related.length?`<dt>关联</dt><dd>${r._related.map(x=>`<a href="${esc(x.url)}">${esc(x.label)}</a>`).join("、")}</dd>`:""}${r.case?`<dt>复现用例</dt><dd><a href="./${esc(r.case)}/">${esc(r.case)}</a></dd>`:""}</dl></details>`;
+const render=()=>{
+const rows=F.filter(r=>(f.sev==="all"||String(r.sev)===f.sev)&&(f.fix==="all"||fixGroup(r)===f.fix)&&(f.area==="all"||r.area===f.area)&&(f.src==="all"||r.src===f.src)).sort((a,b)=>b.sev-a.sev||(a._fix==="unfiled")-(b._fix==="unfiled"));
+list.innerHTML=rows.length?rows.map(row).join(""):`<p class="empty">没有符合这些条件的问题。点击“全部”清除某一组筛选。</p>`;
+count.textContent=`显示 ${rows.length} / ${F.length} 项`;
+document.querySelectorAll("#triage .fg").forEach(g=>g.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===f[g.dataset.k]))));
+document.getElementById("exp").textContent="全部展开";
+};
+document.querySelectorAll("#triage .fg").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;f[g.dataset.k]=b.dataset.v;render()}));
+const exp=document.getElementById("exp");
+exp.addEventListener("click",()=>{const d=[...list.querySelectorAll("details")];const open=d.some(x=>!x.open);d.forEach(x=>x.open=open);exp.textContent=open?"全部收起":"全部展开"});
+window.addEventListener("beforeprint",()=>list.querySelectorAll("details").forEach(x=>x.open=true));
+// coverage
+document.getElementById("pat").innerHTML=C.patterns.map(p=>`<dt>${p.id}</dt><dd>${esc(p.name)}<span class="small">　${esc(p.why)}；${esc(p.added)} 加入</span></dd>`).join("");
+const stages=[...new Set(C.units.map(u=>u.stage))];
+document.getElementById("fg-stage").insertAdjacentHTML("beforeend",stages.map(s=>`<button class="chip" data-v="${esc(s)}">${esc(s)}</button>`).join(""));
+const cf={cov:"all",stage:"all"};let sel=null;
+const hm=document.getElementById("hm"),cellBox=document.getElementById("cell");
+const cellLabel={issue:"问题",concern:"存疑",todo:"未检",na:""};
+const bestEv=c=>c.rv.filter(r=>r.result==="clean").map(r=>r.evidence).sort((a,b)=>(evRank[b]||0)-(evRank[a]||0))[0]||"";
+const renderHm=()=>{
+const us=C.units.filter(u=>(cf.stage==="all"||u.stage===cf.stage)&&(cf.cov==="all"||C.patterns.some(p=>cells[u.id+"|"+p.id].res===cf.cov)));
+let h=`<thead><tr><th></th>${C.patterns.map(p=>`<th scope="col" title="${esc(p.name)}">${p.id}</th>`).join("")}</tr></thead><tbody>`;
+let last="";
+us.forEach(u=>{if(u.stage!==last){h+=`<tr class="stage"><th colspan="${C.patterns.length+1}">${esc(u.stage)}</th></tr>`;last=u.stage}
+h+=`<tr><th class="u" scope="row">${esc(u.name)}<small>${esc(u.levels)}</small></th>${C.patterns.map(p=>{const c=cells[u.id+"|"+p.id];const k=u.id+"|"+p.id;const lab=c.res==="clean"?bestEv(c):cellLabel[c.res];return `<td>${c.res==="na"?`<button class="c-na" disabled aria-label="不适用"></button>`:`<button class="c-${c.res}" data-k="${k}" aria-pressed="${sel===k}" aria-label="${esc(u.name)} ${p.id}：${{issue:"发现问题",concern:"存疑",clean:"无问题",todo:"未检视"}[c.res]}">${esc(lab)}</button>`}</td>`}).join("")}</tr>`});
+hm.innerHTML=h+"</tbody>";
+document.getElementById("covcount").textContent=`显示 ${us.length} / ${C.units.length} 个单元；全部 ${C.units.length}×${C.patterns.length} 格中适用但未检视 ${todoCells} 格。`;
+document.querySelectorAll("#coverage .fg").forEach(g=>g.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===cf[g.dataset.k]))));
+};
+const fById=Object.fromEntries(F.map(r=>[r.id,r]));
+hm.addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b)return;sel=sel===b.dataset.k?null:b.dataset.k;renderHm();
+if(!sel){cellBox.hidden=true;return}
+const[uid,pid]=sel.split("|");const u=C.units.find(x=>x.id===uid),p=C.patterns.find(x=>x.id===pid),c=cells[sel];
+cellBox.hidden=false;
+cellBox.innerHTML=`<h3>${esc(u.name)} × ${p.id} ${esc(p.name)}</h3><p class="small">${esc(u.stage)} · 运行级别 ${esc(u.levels)} · 责任田 ${esc(u.area)}</p>`+(c.rv.length?`<ul>${c.rv.map(r=>`<li><span class="tag">${WHO[r.team]}</span><span class="tag">证据 ${esc(r.evidence)}</span>${esc({issue:"发现问题",concern:"存疑",clean:"未发现问题"}[r.result])}${r.note?"：":""}${esc(r.note)}${r.findings.length?`（${r.findings.map(id=>fById[id]?`<a href="#triage" data-find="${esc(id)}">${esc(id)}</a>`:esc(id)).join("、")}）`:""}</li>`).join("")}</ul>`:`<p>还没有人从这个角度检视过这个单元。</p>`);
+});
+cellBox.addEventListener("click",e=>{const a=e.target.closest("[data-find]");if(!a)return;const r=fById[a.dataset.find];f.sev=f.fix=f.area=f.src="all";f.sev=String(r.sev);render();setTimeout(()=>{[...list.querySelectorAll("details")].forEach(d=>{if(d.querySelector(".who").textContent.endsWith(" "+r.id))d.open=true})},0)});
+document.querySelectorAll("#coverage .fg").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cf[g.dataset.k]=b.dataset.v;renderHm()}));
+// glance links
+document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",()=>{const[k,v]=a.dataset.go.split(":");if(k==="cov"){cf.cov=v;cf.stage="all";renderHm();return}f.sev=f.fix=f.area=f.src="all";f[k]=v;render()}));
+// dims & plan
+const ST={done:"已覆盖",partial:"部分覆盖",todo:"未覆盖"};
+document.querySelector("#dimtab tbody").innerHTML=C.dimensions.flatMap(d=>d.values.map((v,i)=>`<tr><td data-l="维度">${i?"":`${esc(d.id)} ${esc(d.name)}`}</td><td data-l="取值">${esc(v.value)}</td><td data-l="状态"><span class="tag t-${v.status}">${ST[v.status]}</span>${v.team?`<span class="tag">${WHO[v.team]}</span>`:""}</td><td data-l="说明">${esc(v.note)}</td></tr>`)).join("");
+const PS={todo:"未开始",doing:"进行中",done:"已完成",hold:"搁置"};
+document.querySelector("#plantab tbody").innerHTML=D.plan.map(p=>`<tr><td data-l="编号" class="mono">${esc(p.id)}</td><td data-l="事项"><b style="font-weight:500">${esc(p.title)}</b><br><span class="small">${esc(p.detail)}</span></td><td data-l="承担方">${esc(p.owner)}</td><td data-l="状态"><span class="tag t-${p.status}">${PS[p.status]}</span></td></tr>`).join("");
+// toc
+const links=[...document.querySelectorAll(".toc a")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id))}),{rootMargin:"0px 0px -70% 0px"});
+links.forEach(a=>{const s=document.querySelector(a.getAttribute("href"));if(s)io.observe(s)});
+render();renderHm();
+}
+</script>
+<script src="../../../assets/site-nav.js"></script>
+</body>
+</html>

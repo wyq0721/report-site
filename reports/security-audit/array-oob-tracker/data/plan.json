@@ -1,0 +1,79 @@
+[
+ {
+  "id": "P1",
+  "title": "逐个关闭 pass，定位已复现问题的根因",
+  "detail": "1-10、1-11、2-02、2-03、1-02、1-03、1-05、2-04、2-08a、1-09",
+  "owner": "白盒检视组",
+  "status": "doing"
+ },
+ {
+  "id": "P2",
+  "title": "审计并提交尚未提单的问题",
+  "detail": "由 Sonnet 审计会话独立复现、查重、定级后提交，提交后立即更新本表",
+  "owner": "白盒检视组（审计会话）",
+  "status": "todo"
+ },
+ {
+  "id": "P3",
+  "title": "用例矩阵增加关联访问",
+  "detail": "覆盖 D5～D8 中的待办项，重点打 cj-simple-opt、cj-simple-range-analysis、IRCE",
+  "owner": "白盒检视组",
+  "status": "todo"
+ },
+ {
+  "id": "P4",
+  "title": "写操作 × 数据流分析核对表（R5）",
+  "detail": "VARRAY_SET、StoreElementRef、ARRAY_SET*、inout、Apply × 每个 CHIR 分析",
+  "owner": "白盒检视组",
+  "status": "todo"
+ },
+ {
+  "id": "P5",
+  "title": "编译器对标准库、运行时的硬编码假设（R6）",
+  "detail": "按名字匹配的 FuncInfo、写死的字段值，逐条对照 std 源码",
+  "owner": "白盒检视组",
+  "status": "todo"
+ },
+ {
+  "id": "P6",
+  "title": "整数截断与尺寸回绕（R7）",
+  "detail": "CodeGen 与仓颉自定义 LLVM pass 中的 i16、uint32_t、32 位计数器、size_t 转换",
+  "owner": "白盒检视组",
+  "status": "todo"
+ },
+ {
+  "id": "P7",
+  "title": "编译期求值与运行时差分",
+  "detail": "同一函数作为 const 求值和运行时执行，结果必须一致",
+  "owner": "白盒检视组",
+  "status": "todo"
+ },
+ {
+  "id": "P8",
+  "title": "异常边核对表（R3）",
+  "detail": "列出所有可能调用用户代码或抛异常的 CHIR 表达式，确认 try 内都有 Try* 形式",
+  "owner": "白盒检视组",
+  "status": "todo"
+ },
+ {
+  "id": "P9",
+  "title": "对方源码分析条目复现到 B 级以上",
+  "detail": "第 1 部分第 5 章、第 2 部分第 4 章，复现后再提单",
+  "owner": "两组",
+  "status": "todo"
+ },
+ {
+  "id": "P10",
+  "title": "我方语料在 aarch64 上运行",
+  "detail": "需要对方的 aarch64 环境；顺带复现 llvm-project#234",
+  "owner": "数组审计组",
+  "status": "todo"
+ },
+ {
+  "id": "P11",
+  "title": "r3.cj 大矩阵逐个关闭 pass 差分",
+  "detail": "需要约 12 GB 内存的机器，暂无资源",
+  "owner": "白盒检视组",
+  "status": "hold"
+ }
+]

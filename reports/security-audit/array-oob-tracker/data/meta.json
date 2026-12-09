@@ -1,0 +1,19 @@
+{
+ "title": "Array / VArray 越界与优化正确性问题跟踪",
+ "site_url": "https://wyq0721.github.io/report-site/reports/security-audit/array-oob-tracker/",
+ "tracking_issue": {
+  "repo": "Cangjie/cangjie_compiler",
+  "number": 1472
+ },
+ "baseline": {
+  "repo": "Cangjie/cangjie_compiler",
+  "number": 1346
+ },
+ "compiler": "1.3.0-alpha.20261208001013 (cjnative)",
+ "platform": "x86_64 Linux；数组审计组的原始结果在 aarch64 上取得",
+ "severity_rule": "在 #1346 汇总的高 / 中 / 低三级之上新增“严重”一级，口径参照 Rust 编译器对 I-unsound 的处理：safe 代码被编译出内存不安全行为，视为最严重的一类缺陷，优先处理。严重＝已复现的内存越界读写、悬挂引用或对象被覆盖；高＝静默算错，或安全机制被删除；中＝崩溃、挂死，或只在 unsafe、特定平台下出错；低＝误报，或当前触发不到。",
+ "teams": {
+  "ours": "白盒检视组：#1346 白盒检视，按风险模式逐个 pass 检视",
+  "their": "数组审计组：Array / VArray / RawArray 专项审计（报告第 1、2 部分）"
+ }
+}

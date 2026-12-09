@@ -1,0 +1,2009 @@
+{
+ "patterns": [
+  {
+   "id": "R1",
+   "name": "分析未收敛就改写 IR",
+   "why": "#1346 原始问题的成因",
+   "added": "2026-12-01"
+  },
+  {
+   "id": "R2",
+   "name": "删除安全机制的条件不保守",
+   "why": "删检查、删屏障、删异常边的前提有误",
+   "added": "2026-12-01"
+  },
+  {
+   "id": "R3",
+   "name": "安全检查或异常边缺失、生成错误",
+   "why": "包括 try 内表达式没有 Try* 形式",
+   "added": "2026-12-01"
+  },
+  {
+   "id": "R4",
+   "name": "给下游的标注或别名信息错误",
+   "why": "nsw / inbounds / noalias / TBAA / 大小标注",
+   "added": "2026-12-01"
+  },
+  {
+   "id": "R5",
+   "name": "分析漏处理内存写入或别名",
+   "why": "1-02、1-05 暴露：数据流分析没有处理某种写操作",
+   "added": "2026-12-09"
+  },
+  {
+   "id": "R6",
+   "name": "对标准库、运行时的硬编码假设",
+   "why": "1-01、1-04、#244 暴露：按名字匹配函数或写死字段值",
+   "added": "2026-12-09"
+  },
+  {
+   "id": "R7",
+   "name": "整数截断、尺寸回绕",
+   "why": "2-06、#239、#240 暴露：16/32 位计数、对齐后回绕",
+   "added": "2026-12-09"
+  }
+ ],
+ "units": [
+  {
+   "id": "chir.const",
+   "stage": "CHIR",
+   "name": "ConstAnalysis",
+   "levels": "全部",
+   "area": "CHIR 优化",
+   "applies": [
+    "R1",
+    "R2",
+    "R5",
+    "R6",
+    "R7"
+   ]
+  },
+  {
+   "id": "chir.constprop",
+   "stage": "CHIR",
+   "name": "ConstPropagation",
+   "levels": "全部",
+   "area": "CHIR 优化",
+   "applies": [
+    "R1",
+    "R2",
+    "R5"
+   ]
+  },
+  {
+   "id": "chir.dce",
+   "stage": "CHIR",
+   "name": "DCE 系列",
+   "levels": "全部 / O2",
+   "area": "CHIR 优化",
+   "applies": [
+    "R2",
+    "R3"
+   ]
+  },
+  {
+   "id": "chir.vra",
+   "stage": "CHIR",
+   "name": "ValueRangeAnalysis / RangePropagation",
+   "levels": "O2",
+   "area": "CHIR 优化",
+   "applies": [
+    "R1",
+    "R2",
+    "R7"
+   ]
+  },
+  {
+   "id": "chir.rgoe",
+   "stage": "CHIR",
+   "name": "RedundantGetOrThrowElimination",
+   "levels": "O2",
+   "area": "CHIR 优化",
+   "applies": [
+    "R1",
+    "R2"
+   ]
+  },
+  {
+   "id": "chir.rle",
+   "stage": "CHIR",
+   "name": "RedundantLoadElimination（ReachingDefinitionAnalysis）",
+   "levels": "O2",
+   "area": "CHIR 优化",
+   "applies": [
+    "R1",
+    "R2",
+    "R5"
+   ]
+  },
+  {
+   "id": "chir.uae",
+   "stage": "CHIR",
+   "name": "UselessAllocateElimination",
+   "levels": "O2",
+   "area": "CHIR 优化",
+   "applies": [
+    "R1",
+    "R2",
+    "R5"
+   ]
+  },
+  {
+   "id": "chir.getref",
+   "stage": "CHIR",
+   "name": "GetRefToArrayElem",
+   "levels": "O2",
+   "area": "CHIR 优化",
+   "applies": [
+    "R1",
+    "R2",
+    "R5",
+    "R6"
+   ]
+  },
+  {
+   "id": "chir.alcs",
+   "stage": "CHIR",
+   "name": "ArrayListConstStartOpt",
+   "levels": "O2",
+   "area": "CHIR 优化",
+   "applies": [
+    "R2",
+    "R5",
+    "R6"
+   ]
+  },
+  {
+   "id": "chir.inline",
+   "stage": "CHIR",
+   "name": "FunctionInline",
+   "levels": "O2",
+   "area": "CHIR 优化",
+   "applies": [
+    "R2",
+    "R3",
+    "R5"
+   ]
+  },
+  {
+   "id": "chir.devirt",
+   "stage": "CHIR",
+   "name": "Devirtualization",
+   "levels": "O2",
+   "area": "CHIR 优化",
+   "applies": [
+    "R1",
+    "R2",
+    "R6"
+   ]
+  },
+  {
+   "id": "chir.unreach",
+   "stage": "CHIR",
+   "name": "ClearBlocksMarkAsUnreachable",
+   "levels": "全部",
+   "area": "CHIR 优化",
+   "applies": [
+    "R2"
+   ]
+  },
+  {
+   "id": "chir.misc",
+   "stage": "CHIR",
+   "name": "MergeBlocks / UnitUnify / OptFuncRetType",
+   "levels": "全部 / O2",
+   "area": "CHIR 优化",
+   "applies": [
+    "R2",
+    "R3"
+   ]
+  },
+  {
+   "id": "chir.arrlambda",
+   "stage": "CHIR",
+   "name": "ArrayLambdaOpt",
+   "levels": "O2",
+   "area": "CHIR 优化",
+   "applies": [
+    "R2",
+    "R3",
+    "R6",
+    "R7"
+   ]
+  },
+  {
+   "id": "chir.future",
+   "stage": "CHIR",
+   "name": "RedundantFutureRemoval",
+   "levels": "O2",
+   "area": "CHIR 优化",
+   "applies": [
+    "R3"
+   ]
+  },
+  {
+   "id": "chir.closure",
+   "stage": "CHIR",
+   "name": "ClosureConversion",
+   "levels": "全部",
+   "area": "CHIR 优化",
+   "applies": [
+    "R2",
+    "R3",
+    "R5"
+   ]
+  },
+  {
+   "id": "chir.trans",
+   "stage": "CHIR",
+   "name": "AST→CHIR 翻译：检查与异常边",
+   "levels": "全部",
+   "area": "CodeGen",
+   "applies": [
+    "R3"
+   ]
+  },
+  {
+   "id": "chir.interp",
+   "stage": "CHIR",
+   "name": "编译期求值（BCHIRInterpreter / CHIR2BCHIR）",
+   "levels": "全部",
+   "area": "CHIR 编译期求值",
+   "applies": [
+    "R3",
+    "R5",
+    "R6",
+    "R7"
+   ]
+  },
+  {
+   "id": "chir.sancov",
+   "stage": "CHIR",
+   "name": "SanitizerCoverage（--sancov）",
+   "levels": "--sancov",
+   "area": "CHIR 优化",
+   "applies": [
+    "R3",
+    "R6"
+   ]
+  },
+  {
+   "id": "cg.check",
+   "stage": "CodeGen",
+   "name": "下标、溢出检查 lowering",
+   "levels": "全部",
+   "area": "CodeGen",
+   "applies": [
+    "R3",
+    "R6",
+    "R7"
+   ]
+  },
+  {
+   "id": "cg.varray",
+   "stage": "CodeGen",
+   "name": "VArray 构造（VArrayBuilder）",
+   "levels": "全部",
+   "area": "CodeGen",
+   "applies": [
+    "R3",
+    "R6",
+    "R7"
+   ]
+  },
+  {
+   "id": "cg.trusted",
+   "stage": "CodeGen",
+   "name": "!TrustedSize 分配大小标注",
+   "levels": "O2",
+   "area": "CodeGen",
+   "applies": [
+    "R4"
+   ]
+  },
+  {
+   "id": "cg.annot",
+   "stage": "CodeGen",
+   "name": "invariant.load / noalias / inbounds 标注",
+   "levels": "全部",
+   "area": "CodeGen",
+   "applies": [
+    "R4"
+   ]
+  },
+  {
+   "id": "cg.generic",
+   "stage": "CodeGen",
+   "name": "泛型元素数组 intrinsic（arrayGet/Set）",
+   "levels": "全部",
+   "area": "CodeGen",
+   "applies": [
+    "R3"
+   ]
+  },
+  {
+   "id": "cg.cpointer",
+   "stage": "CodeGen",
+   "name": "CPointer intrinsic（read / write）",
+   "levels": "全部",
+   "area": "CodeGen",
+   "applies": [
+    "R3",
+    "R4",
+    "R5"
+   ]
+  },
+  {
+   "id": "cg.ffi",
+   "stage": "CodeGen",
+   "name": "C FFI 传参（HFA、struct、VArray）",
+   "levels": "全部",
+   "area": "CodeGen",
+   "applies": [
+    "R4"
+   ]
+  },
+  {
+   "id": "cg.typeinfo",
+   "stage": "CodeGen",
+   "name": "TypeInfo 生成（字段数、尺寸）",
+   "levels": "全部",
+   "area": "CodeGen",
+   "applies": [
+    "R4",
+    "R7"
+   ]
+  },
+  {
+   "id": "cg.copy",
+   "stage": "CodeGen",
+   "name": "数组拷贝 intrinsic（copyTo）",
+   "levels": "全部",
+   "area": "CodeGen",
+   "applies": [
+    "R7"
+   ]
+  },
+  {
+   "id": "ll.allocsize",
+   "stage": "LLVM opt",
+   "name": "cj-allocation-size-check",
+   "levels": "全部",
+   "area": "LLVM GC",
+   "applies": [
+    "R7"
+   ]
+  },
+  {
+   "id": "ll.fillmeta",
+   "stage": "LLVM opt",
+   "name": "cj-fill-metadata（CJStructTypeGCInfo）",
+   "levels": "全部",
+   "area": "LLVM GC",
+   "applies": [
+    "R7"
+   ]
+  },
+  {
+   "id": "ll.rtlower",
+   "stage": "LLVM opt",
+   "name": "cj-runtime-lowering（含 EscapeScope）",
+   "levels": "全部",
+   "area": "LLVM 优化",
+   "applies": [
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6"
+   ]
+  },
+  {
+   "id": "ll.split",
+   "stage": "LLVM opt",
+   "name": "cj-barrier-split",
+   "levels": "全部",
+   "area": "LLVM GC",
+   "applies": [
+    "R2",
+    "R7"
+   ]
+  },
+  {
+   "id": "ll.barrieropt",
+   "stage": "LLVM opt",
+   "name": "cj-barrier-opt（含 BarriersCheck）",
+   "levels": "全部",
+   "area": "LLVM GC",
+   "applies": [
+    "R2",
+    "R5"
+   ]
+  },
+  {
+   "id": "ll.gcinstr",
+   "stage": "LLVM opt",
+   "name": "cj-gcinstr-replace / restore",
+   "levels": "O2 Os Oz",
+   "area": "LLVM GC",
+   "applies": [
+    "R1",
+    "R2",
+    "R5"
+   ]
+  },
+  {
+   "id": "ll.statepoint",
+   "stage": "LLVM opt",
+   "name": "cj-rewrite-statepoint",
+   "levels": "全部",
+   "area": "LLVM GC",
+   "applies": [
+    "R2"
+   ]
+  },
+  {
+   "id": "ll.specific",
+   "stage": "LLVM opt",
+   "name": "cj-specific-opt（栈检查）",
+   "levels": "全部",
+   "area": "LLVM 优化",
+   "applies": [
+    "R2"
+   ]
+  },
+  {
+   "id": "ll.localfin",
+   "stage": "LLVM opt",
+   "name": "cj-insert-remove-local-finalizer",
+   "levels": "local mode",
+   "area": "LLVM GC",
+   "applies": [
+    "R2"
+   ]
+  },
+  {
+   "id": "ll.safepoint",
+   "stage": "LLVM opt",
+   "name": "place-safepoints",
+   "levels": "全部",
+   "area": "LLVM GC",
+   "applies": [
+    "R7"
+   ]
+  },
+  {
+   "id": "ll.verifier",
+   "stage": "LLVM opt",
+   "name": "cj-ir-verifier",
+   "levels": "全部",
+   "area": "LLVM GC",
+   "applies": [
+    "R2"
+   ]
+  },
+  {
+   "id": "ll.strpool",
+   "stage": "LLVM opt",
+   "name": "cj-string-pool-merge / cj-annotation-outline",
+   "levels": "全部",
+   "area": "LLVM 优化",
+   "applies": [
+    "R2"
+   ]
+  },
+  {
+   "id": "ll.simpleopt",
+   "stage": "LLVM opt",
+   "name": "cj-simple-opt",
+   "levels": "O2 Os Oz",
+   "area": "LLVM 优化",
+   "applies": [
+    "R2",
+    "R3",
+    "R5",
+    "R6",
+    "R7"
+   ]
+  },
+  {
+   "id": "ll.range",
+   "stage": "LLVM opt",
+   "name": "cj-simple-range-analysis",
+   "levels": "O2",
+   "area": "LLVM 优化",
+   "applies": [
+    "R1",
+    "R2",
+    "R6",
+    "R7"
+   ]
+  },
+  {
+   "id": "ll.irce",
+   "stage": "LLVM opt",
+   "name": "IRCE（仓颉改动）",
+   "levels": "O1 及以上",
+   "area": "LLVM 优化",
+   "applies": [
+    "R2",
+    "R7"
+   ]
+  },
+  {
+   "id": "ll.pea",
+   "stage": "LLVM opt",
+   "name": "cj-pea",
+   "levels": "O1 及以上",
+   "area": "LLVM 优化",
+   "applies": [
+    "R1",
+    "R2",
+    "R4",
+    "R5",
+    "R7"
+   ]
+  },
+  {
+   "id": "ll.sroa",
+   "stage": "LLVM opt",
+   "name": "SROA（仓颉改动）",
+   "levels": "O1 及以上",
+   "area": "LLVM GC",
+   "applies": [
+    "R5"
+   ]
+  },
+  {
+   "id": "ll.memopt",
+   "stage": "LLVM opt",
+   "name": "MemCpyOpt / LoopIdiomRecognize（与 GC 写入的交互）",
+   "levels": "O1 及以上",
+   "area": "LLVM GC",
+   "applies": [
+    "R2",
+    "R5"
+   ]
+  },
+  {
+   "id": "ll.tbaa",
+   "stage": "LLVM opt",
+   "name": "insert-cj-tbaa / CJAliasAnalysis",
+   "levels": "O2",
+   "area": "LLVM 优化",
+   "applies": [
+    "R4",
+    "R5"
+   ]
+  },
+  {
+   "id": "ll.generic",
+   "stage": "LLVM opt",
+   "name": "cj-generic-intrinsic-opt（TypeInfo 推断）",
+   "levels": "O2",
+   "area": "LLVM GC",
+   "applies": [
+    "R4"
+   ]
+  },
+  {
+   "id": "ll.rssce",
+   "stage": "LLVM opt",
+   "name": "cj-rssce",
+   "levels": "O2",
+   "area": "LLVM 优化",
+   "applies": [
+    "R5"
+   ]
+  },
+  {
+   "id": "ll.reuse",
+   "stage": "LLVM opt",
+   "name": "cj-object-reuse-opt",
+   "levels": "O2",
+   "area": "LLVM 优化",
+   "applies": [
+    "R1",
+    "R2",
+    "R5",
+    "R7"
+   ]
+  },
+  {
+   "id": "ll.float",
+   "stage": "LLVM opt",
+   "name": "cj-loop-float-opt",
+   "levels": "O2 Os Oz",
+   "area": "LLVM 优化",
+   "applies": [
+    "R2",
+    "R7"
+   ]
+  },
+  {
+   "id": "ll.exc",
+   "stage": "LLVM opt",
+   "name": "cj-exception-tail-outline",
+   "levels": "O1 及以上",
+   "area": "LLVM 优化",
+   "applies": [
+    "R3"
+   ]
+  },
+  {
+   "id": "ll.devirt",
+   "stage": "LLVM opt",
+   "name": "cj-devirtual-opt / cj-after-inline-simple-opt",
+   "levels": "O2",
+   "area": "LLVM 优化",
+   "applies": [
+    "R2",
+    "R6"
+   ]
+  },
+  {
+   "id": "llc.barrier",
+   "stage": "LLVM llc",
+   "name": "cj-barrier-lowering",
+   "levels": "全部",
+   "area": "LLVM GC",
+   "applies": [
+    "R2"
+   ]
+  },
+  {
+   "id": "llc.stackptr",
+   "stage": "LLVM llc",
+   "name": "cangjie-stack-pointer-inserter",
+   "levels": "全部",
+   "area": "LLVM GC",
+   "applies": [
+    "R4"
+   ]
+  },
+  {
+   "id": "llc.misc",
+   "stage": "LLVM llc",
+   "name": "fixup-statepoint-caller-saved / stackmap / gc-lowering",
+   "levels": "全部",
+   "area": "LLVM GC",
+   "applies": [
+    "R2"
+   ]
+  },
+  {
+   "id": "rt.intrinsic",
+   "stage": "运行时约定",
+   "name": "运行时函数属性（speculatable / readnone / gc-leaf）",
+   "levels": "全部",
+   "area": "LLVM 运行时约定",
+   "applies": [
+    "R6"
+   ]
+  },
+  {
+   "id": "rt.reflect",
+   "stage": "运行时约定",
+   "name": "反射 FieldInfo（静态 VArray 字段）",
+   "levels": "全部",
+   "area": "运行时",
+   "applies": [
+    "R7"
+   ]
+  },
+  {
+   "id": "std.array",
+   "stage": "标准库",
+   "name": "std.core Array（skip / clone / slice）",
+   "levels": "全部",
+   "area": "标准库",
+   "applies": [
+    "R6",
+    "R7"
+   ]
+  },
+  {
+   "id": "std.coll",
+   "stage": "标准库",
+   "name": "std.collection ArrayList / ArrayDeque",
+   "levels": "全部",
+   "area": "标准库",
+   "applies": [
+    "R6"
+   ]
+  }
+ ],
+ "reviews": [
+  {
+   "unit": "chir.const",
+   "team": "ours",
+   "patterns": [
+    "R1",
+    "R2"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "#1429"
+   ],
+   "note": "修复点以外无问题；OR 折叠误写为 &&（当前触发不到）"
+  },
+  {
+   "unit": "chir.const",
+   "team": "their",
+   "patterns": [
+    "R6"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "1-01"
+   ],
+   "note": "把不抛异常的 Array.get 当作越界"
+  },
+  {
+   "unit": "chir.const",
+   "team": "their",
+   "patterns": [
+    "R7"
+   ],
+   "evidence": "C",
+   "result": "concern",
+   "findings": [],
+   "note": "32 位目标 size_t 截断；负数长度转 uint64 回绕（只有源码分析）"
+  },
+  {
+   "unit": "chir.constprop",
+   "team": "ours",
+   "patterns": [
+    "R1",
+    "R2"
+   ],
+   "evidence": "A",
+   "result": "clean",
+   "findings": [],
+   "note": "他人已提 cangjie_compiler#1252（循环回边上出错），未纳入 #1346 结论"
+  },
+  {
+   "unit": "chir.dce",
+   "team": "ours",
+   "patterns": [
+    "R2",
+    "R3"
+   ],
+   "evidence": "A",
+   "result": "clean",
+   "findings": [],
+   "note": ""
+  },
+  {
+   "unit": "chir.vra",
+   "team": "ours",
+   "patterns": [
+    "R1",
+    "R2"
+   ],
+   "evidence": "A",
+   "result": "clean",
+   "findings": [],
+   "note": ""
+  },
+  {
+   "unit": "chir.vra",
+   "team": "their",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "C",
+   "result": "concern",
+   "findings": [],
+   "note": "CheckVarrayIndex 外层下标为 Top 时提前 return；他人已提 cangjie_compiler#1439（isUnsigned 写死）"
+  },
+  {
+   "unit": "chir.rgoe",
+   "team": "ours",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "A",
+   "result": "clean",
+   "findings": [],
+   "note": ""
+  },
+  {
+   "unit": "chir.rle",
+   "team": "ours",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "C",
+   "result": "clean",
+   "findings": [],
+   "note": "当时判为“不涉及安全检查”，只读源码"
+  },
+  {
+   "unit": "chir.rle",
+   "team": "their",
+   "patterns": [
+    "R5"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "1-05"
+   ],
+   "note": "不处理 VARRAY_SET"
+  },
+  {
+   "unit": "chir.uae",
+   "team": "ours",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "C",
+   "result": "clean",
+   "findings": [],
+   "note": ""
+  },
+  {
+   "unit": "chir.getref",
+   "team": "ours",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "C",
+   "result": "clean",
+   "findings": [],
+   "note": ""
+  },
+  {
+   "unit": "chir.getref",
+   "team": "their",
+   "patterns": [
+    "R5"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "1-02",
+    "1-03"
+   ],
+   "note": "读取被挪到写之后；跨 lambda 改写"
+  },
+  {
+   "unit": "chir.alcs",
+   "team": "ours",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "C",
+   "result": "clean",
+   "findings": [],
+   "note": ""
+  },
+  {
+   "unit": "chir.alcs",
+   "team": "their",
+   "patterns": [
+    "R6"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "1-04"
+   ],
+   "note": "假设底层数组 start 为 0"
+  },
+  {
+   "unit": "chir.inline",
+   "team": "ours",
+   "patterns": [
+    "R2",
+    "R3"
+   ],
+   "evidence": "C+D",
+   "result": "clean",
+   "findings": [],
+   "note": "不内联 ApplyWithException"
+  },
+  {
+   "unit": "chir.devirt",
+   "team": "ours",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "#1448"
+   ],
+   "note": ""
+  },
+  {
+   "unit": "chir.unreach",
+   "team": "ours",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "A",
+   "result": "concern",
+   "findings": [],
+   "note": "依赖库给穷尽枚举加构造器而调用方不重编时，落入最后一个 case（待领域确认）"
+  },
+  {
+   "unit": "chir.misc",
+   "team": "ours",
+   "patterns": [
+    "R2",
+    "R3"
+   ],
+   "evidence": "C+D",
+   "result": "clean",
+   "findings": [],
+   "note": ""
+  },
+  {
+   "unit": "chir.arrlambda",
+   "team": "ours",
+   "patterns": [
+    "R2",
+    "R3"
+   ],
+   "evidence": "C+D",
+   "result": "clean",
+   "findings": [],
+   "note": ""
+  },
+  {
+   "unit": "chir.arrlambda",
+   "team": "their",
+   "patterns": [
+    "R3"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "2-01"
+   ],
+   "note": "删掉 zeroValue<Nothing> 应抛的异常（需要 unsafe）"
+  },
+  {
+   "unit": "chir.arrlambda",
+   "team": "their",
+   "patterns": [
+    "R7"
+   ],
+   "evidence": "C",
+   "result": "concern",
+   "findings": [],
+   "note": "未经检查的 StaticCast"
+  },
+  {
+   "unit": "chir.future",
+   "team": "ours",
+   "patterns": [
+    "R3"
+   ],
+   "evidence": "C+D",
+   "result": "clean",
+   "findings": [],
+   "note": ""
+  },
+  {
+   "unit": "chir.closure",
+   "team": "their",
+   "patterns": [
+    "R5"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "1-03"
+   ],
+   "note": "装箱时删掉取址指令"
+  },
+  {
+   "unit": "chir.trans",
+   "team": "ours",
+   "patterns": [
+    "R3"
+   ],
+   "evidence": "D",
+   "result": "clean",
+   "findings": [],
+   "note": "691 例生成式矩阵 + 70 个定向用例，只覆盖 13 类常见操作"
+  },
+  {
+   "unit": "chir.trans",
+   "team": "their",
+   "patterns": [
+    "R3"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "1-08"
+   ],
+   "note": "VArrayBuilder 没有 Try 形式"
+  },
+  {
+   "unit": "chir.interp",
+   "team": "their",
+   "patterns": [
+    "R3",
+    "R7"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "1-06",
+    "1-07"
+   ],
+   "note": "VArray 越界判断差 1；不检查外层下标"
+  },
+  {
+   "unit": "chir.sancov",
+   "team": "their",
+   "patterns": [
+    "R3",
+    "R6"
+   ],
+   "evidence": "C",
+   "result": "concern",
+   "findings": [],
+   "note": "Array.== 插桩按容量比较、ACQUIRE 不释放"
+  },
+  {
+   "unit": "cg.check",
+   "team": "ours",
+   "patterns": [
+    "R3"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "#1449"
+   ],
+   "note": "3.2 万组溢出差分只发现 checkedMod"
+  },
+  {
+   "unit": "cg.varray",
+   "team": "ours",
+   "patterns": [
+    "R3"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "#1465"
+   ],
+   "note": "repeat 初值为形参时调用空闭包"
+  },
+  {
+   "unit": "cg.varray",
+   "team": "their",
+   "patterns": [
+    "R3",
+    "R7"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "1-09",
+    "1-08"
+   ],
+   "note": "$0 时 do-while 先写一次"
+  },
+  {
+   "unit": "cg.trusted",
+   "team": "ours",
+   "patterns": [
+    "R4"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "#1444"
+   ],
+   "note": ""
+  },
+  {
+   "unit": "cg.annot",
+   "team": "ours",
+   "patterns": [
+    "R4"
+   ],
+   "evidence": "A",
+   "result": "clean",
+   "findings": [],
+   "note": "invariant.load、noalias、inbounds 均成立；依赖前提已注明"
+  },
+  {
+   "unit": "cg.generic",
+   "team": "ours",
+   "patterns": [
+    "R3"
+   ],
+   "evidence": "C",
+   "result": "concern",
+   "findings": [],
+   "note": "忽略 isChecked，当前不可达"
+  },
+  {
+   "unit": "cg.cpointer",
+   "team": "their",
+   "patterns": [
+    "R4"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "2-05"
+   ],
+   "note": "write 写入的是地址"
+  },
+  {
+   "unit": "cg.cpointer",
+   "team": "their",
+   "patterns": [
+    "R5"
+   ],
+   "evidence": "C",
+   "result": "concern",
+   "findings": [],
+   "note": "read 直接返回 GEP 指针，可能与后续 write 别名"
+  },
+  {
+   "unit": "cg.ffi",
+   "team": "their",
+   "patterns": [
+    "R4"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "2-07"
+   ],
+   "note": "ARM64 HFA 判断漏 ArrayType"
+  },
+  {
+   "unit": "cg.typeinfo",
+   "team": "their",
+   "patterns": [
+    "R7"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "2-06"
+   ],
+   "note": "元素数截断为 i16；GetSize_64 符号扩展（源码分析）"
+  },
+  {
+   "unit": "cg.copy",
+   "team": "their",
+   "patterns": [
+    "R7"
+   ],
+   "evidence": "C",
+   "result": "concern",
+   "findings": [],
+   "note": ">2GB 重叠拷贝正向分段覆盖"
+  },
+  {
+   "unit": "ll.allocsize",
+   "team": "ours",
+   "patterns": [
+    "R7"
+   ],
+   "evidence": "B",
+   "result": "issue",
+   "findings": [
+    "1-12"
+   ],
+   "note": "llvm-project#240：对齐填充后回绕为 0"
+  },
+  {
+   "unit": "ll.fillmeta",
+   "team": "ours",
+   "patterns": [
+    "R7"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "1-12"
+   ],
+   "note": "llvm-project#239：32 位循环计数"
+  },
+  {
+   "unit": "ll.rtlower",
+   "team": "ours",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "A",
+   "result": "clean",
+   "findings": [],
+   "note": "除零 lowering 正确"
+  },
+  {
+   "unit": "ll.rtlower",
+   "team": "ours",
+   "patterns": [
+    "R5"
+   ],
+   "evidence": "C+D",
+   "result": "concern",
+   "findings": [],
+   "note": "EscapeScope 很浅，依赖两个前提（待领域确认）"
+  },
+  {
+   "unit": "ll.rtlower",
+   "team": "their",
+   "patterns": [
+    "R5"
+   ],
+   "evidence": "C",
+   "result": "concern",
+   "findings": [],
+   "note": "EscapeScope 忽略写屏障 intrinsic、phi、select"
+  },
+  {
+   "unit": "ll.split",
+   "team": "ours",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "B",
+   "result": "issue",
+   "findings": [
+    "#233"
+   ],
+   "note": "当前触发不到"
+  },
+  {
+   "unit": "ll.barrieropt",
+   "team": "ours",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "B",
+   "result": "issue",
+   "findings": [
+    "#230"
+   ],
+   "note": "另有 3 个删除前提待确认"
+  },
+  {
+   "unit": "ll.barrieropt",
+   "team": "their",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "C",
+   "result": "concern",
+   "findings": [],
+   "note": "Offset 初值 -1（待核实）"
+  },
+  {
+   "unit": "ll.gcinstr",
+   "team": "ours",
+   "patterns": [
+    "R2",
+    "R5"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "#242"
+   ],
+   "note": "null store 被合并为 memset"
+  },
+  {
+   "unit": "ll.statepoint",
+   "team": "ours",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "C+D",
+   "result": "clean",
+   "findings": [],
+   "note": ""
+  },
+  {
+   "unit": "ll.specific",
+   "team": "ours",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "C",
+   "result": "concern",
+   "findings": [],
+   "note": "不插栈检查时依赖 4096 字节预留区（待确认）"
+  },
+  {
+   "unit": "ll.localfin",
+   "team": "ours",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "C",
+   "result": "concern",
+   "findings": [],
+   "note": "finalizer 可能提前执行（待确认）"
+  },
+  {
+   "unit": "ll.safepoint",
+   "team": "ours",
+   "patterns": [
+    "R7"
+   ],
+   "evidence": "B",
+   "result": "issue",
+   "findings": [
+    "#241"
+   ],
+   "note": ""
+  },
+  {
+   "unit": "ll.verifier",
+   "team": "ours",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "B",
+   "result": "concern",
+   "findings": [],
+   "note": "不检查 memset/memmove，看不到优化后的 IR"
+  },
+  {
+   "unit": "ll.strpool",
+   "team": "ours",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "C+D",
+   "result": "clean",
+   "findings": [],
+   "note": "annotation-outline 有不可达隐患"
+  },
+  {
+   "unit": "ll.simpleopt",
+   "team": "ours",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "B",
+   "result": "issue",
+   "findings": [
+    "#234"
+   ],
+   "note": "只看了 AArch64 fptosi 快速路径"
+  },
+  {
+   "unit": "ll.simpleopt",
+   "team": "their",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "1-11",
+    "2-02",
+    "2-03"
+   ],
+   "note": "isLoadFromArray、isPositiveOrZeroValue、ICmpOptimization"
+  },
+  {
+   "unit": "ll.simpleopt",
+   "team": "their",
+   "patterns": [
+    "R7"
+   ],
+   "evidence": "C",
+   "result": "concern",
+   "findings": [],
+   "note": "ArraySizeConstantFold 误折叠；CallRetState 跨异常 sret"
+  },
+  {
+   "unit": "ll.range",
+   "team": "ours",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "C+D",
+   "result": "concern",
+   "findings": [],
+   "note": "差值运算没有单元验证"
+  },
+  {
+   "unit": "ll.range",
+   "team": "their",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "1-10"
+   ],
+   "note": "漏处理 UGE / UGT"
+  },
+  {
+   "unit": "ll.range",
+   "team": "their",
+   "patterns": [
+    "R7"
+   ],
+   "evidence": "C",
+   "result": "concern",
+   "findings": [],
+   "note": "EmptySet 反转、64 位写死"
+  },
+  {
+   "unit": "ll.irce",
+   "team": "ours",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "B",
+   "result": "issue",
+   "findings": [
+    "#232"
+   ],
+   "note": ""
+  },
+  {
+   "unit": "ll.irce",
+   "team": "their",
+   "patterns": [
+    "R7"
+   ],
+   "evidence": "C",
+   "result": "concern",
+   "findings": [],
+   "note": "有符号比较、i64 写死"
+  },
+  {
+   "unit": "ll.pea",
+   "team": "ours",
+   "patterns": [
+    "R2",
+    "R5"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "#231"
+   ],
+   "note": ""
+  },
+  {
+   "unit": "ll.pea",
+   "team": "their",
+   "patterns": [
+    "R5"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "2-04"
+   ],
+   "note": "NewObjArray 外提后不清零；嵌套偏移按位计算（源码分析）"
+  },
+  {
+   "unit": "ll.sroa",
+   "team": "their",
+   "patterns": [
+    "R5"
+   ],
+   "evidence": "C",
+   "result": "concern",
+   "findings": [],
+   "note": "extractGCPtrOffsets 不递归 ArrayType"
+  },
+  {
+   "unit": "ll.memopt",
+   "team": "ours",
+   "patterns": [
+    "R5"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "#242"
+   ],
+   "note": ""
+  },
+  {
+   "unit": "ll.tbaa",
+   "team": "ours",
+   "patterns": [
+    "R4",
+    "R5"
+   ],
+   "evidence": "C+D",
+   "result": "clean",
+   "findings": [],
+   "note": "2026-12-09 补充 6 个常量/运行时下标交替读写用例，五级一致"
+  },
+  {
+   "unit": "ll.generic",
+   "team": "ours",
+   "patterns": [
+    "R4"
+   ],
+   "evidence": "B",
+   "result": "issue",
+   "findings": [
+    "#235"
+   ],
+   "note": ""
+  },
+  {
+   "unit": "ll.rssce",
+   "team": "ours",
+   "patterns": [
+    "R5"
+   ],
+   "evidence": "C+D",
+   "result": "clean",
+   "findings": [],
+   "note": "目的传播未逐行检视"
+  },
+  {
+   "unit": "ll.reuse",
+   "team": "ours",
+   "patterns": [
+    "R5"
+   ],
+   "evidence": "B",
+   "result": "issue",
+   "findings": [
+    "#237"
+   ],
+   "note": "当前触发不到"
+  },
+  {
+   "unit": "ll.reuse",
+   "team": "their",
+   "patterns": [
+    "R5"
+   ],
+   "evidence": "C",
+   "result": "concern",
+   "findings": [],
+   "note": "TypeInfo 不重置、static 缓存跨函数"
+  },
+  {
+   "unit": "ll.float",
+   "team": "ours",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "#236"
+   ],
+   "note": ""
+  },
+  {
+   "unit": "ll.float",
+   "team": "their",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "C",
+   "result": "concern",
+   "findings": [],
+   "note": "按 MaxTrips 折叠 +Inf"
+  },
+  {
+   "unit": "ll.exc",
+   "team": "ours",
+   "patterns": [
+    "R3"
+   ],
+   "evidence": "C+D",
+   "result": "clean",
+   "findings": [],
+   "note": ""
+  },
+  {
+   "unit": "ll.devirt",
+   "team": "ours",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "C+D",
+   "result": "concern",
+   "findings": [],
+   "note": "after-inline-simple-opt 未检查异常对象来源（建议加固）"
+  },
+  {
+   "unit": "llc.barrier",
+   "team": "ours",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "C+D",
+   "result": "concern",
+   "findings": [],
+   "note": "null base 写屏障无条件改为普通 store（待确认）"
+  },
+  {
+   "unit": "llc.stackptr",
+   "team": "ours",
+   "patterns": [
+    "R4"
+   ],
+   "evidence": "A",
+   "result": "concern",
+   "findings": [],
+   "note": "3 条可能的漏报路径（待确认）"
+  },
+  {
+   "unit": "llc.misc",
+   "team": "ours",
+   "patterns": [
+    "R2"
+   ],
+   "evidence": "C+D",
+   "result": "clean",
+   "findings": [],
+   "note": ""
+  },
+  {
+   "unit": "rt.intrinsic",
+   "team": "ours",
+   "patterns": [
+    "R6"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "#244",
+    "#1321"
+   ],
+   "note": "speculatable 不成立；gc-leaf 中等待挂起 GC"
+  },
+  {
+   "unit": "rt.reflect",
+   "team": "their",
+   "patterns": [
+    "R7"
+   ],
+   "evidence": "C",
+   "result": "concern",
+   "findings": [],
+   "note": "1~4 字节静态 VArray 字段越界拷贝"
+  },
+  {
+   "unit": "std.array",
+   "team": "their",
+   "patterns": [
+    "R6",
+    "R7"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "2-08a",
+    "2-08b"
+   ],
+   "note": "skip(0) 保留旧 start；clone 步长回绕"
+  },
+  {
+   "unit": "std.coll",
+   "team": "their",
+   "patterns": [
+    "R6"
+   ],
+   "evidence": "A",
+   "result": "issue",
+   "findings": [
+    "2-08c",
+    "2-08d"
+   ],
+   "note": ""
+  }
+ ],
+ "dimensions": [
+  {
+   "id": "D1",
+   "name": "优化级别",
+   "added": "2026-12-01",
+   "values": [
+    {
+     "value": "O0 / O2",
+     "status": "done",
+     "team": "ours",
+     "note": ""
+    },
+    {
+     "value": "O1 / Os / Oz",
+     "status": "done",
+     "team": "ours",
+     "note": "#1346 3.6 节起全部 5 级"
+    }
+   ]
+  },
+  {
+   "id": "D2",
+   "name": "平台",
+   "added": "2026-12-01",
+   "values": [
+    {
+     "value": "x86_64",
+     "status": "done",
+     "team": "ours",
+     "note": ""
+    },
+    {
+     "value": "aarch64",
+     "status": "partial",
+     "team": "their",
+     "note": "只跑了数组审计组自己的 20 组用例"
+    }
+   ]
+  },
+  {
+   "id": "D3",
+   "name": "数组类型",
+   "added": "2026-12-01",
+   "values": [
+    {
+     "value": "Array / VArray / ArrayList / String",
+     "status": "done",
+     "team": "ours",
+     "note": "691 例生成式矩阵"
+    },
+    {
+     "value": "RawArray / ArrayDeque / 切片",
+     "status": "partial",
+     "team": "their",
+     "note": "2-08 系列"
+    },
+    {
+     "value": "CPointer<VArray> / @C struct 中的 VArray",
+     "status": "partial",
+     "team": "their",
+     "note": "2-05、2-07"
+    }
+   ]
+  },
+  {
+   "id": "D4",
+   "name": "访问上下文",
+   "added": "2026-12-01",
+   "values": [
+    {
+     "value": "普通函数、循环、lambda、泛型、局部 var 常量",
+     "status": "done",
+     "team": "ours",
+     "note": ""
+    },
+    {
+     "value": "try 块内",
+     "status": "partial",
+     "team": "their",
+     "note": "只覆盖 VArray 构造"
+    },
+    {
+     "value": "const 编译期求值",
+     "status": "partial",
+     "team": "their",
+     "note": "1-06、1-07"
+    },
+    {
+     "value": "闭包捕获后访问",
+     "status": "partial",
+     "team": "their",
+     "note": "1-03"
+    },
+    {
+     "value": "跨包、依赖库升级不重编",
+     "status": "partial",
+     "team": "ours",
+     "note": "#1444"
+    }
+   ]
+  },
+  {
+   "id": "D5",
+   "name": "下标形式",
+   "added": "2026-12-09",
+   "values": [
+    {
+     "value": "常量、变量",
+     "status": "done",
+     "team": "ours",
+     "note": ""
+    },
+    {
+     "value": "x±c、x|c、a.size+K",
+     "status": "partial",
+     "team": "their",
+     "note": "1-10、2-02、2-03 的单个用例"
+    },
+    {
+     "value": "从数组读出的值",
+     "status": "partial",
+     "team": "their",
+     "note": "1-11"
+    },
+    {
+     "value": "有符号判断之后的值",
+     "status": "todo",
+     "team": "",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "D6",
+   "name": "访问之间的关系",
+   "added": "2026-12-09",
+   "values": [
+    {
+     "value": "单次访问",
+     "status": "done",
+     "team": "ours",
+     "note": ""
+    },
+    {
+     "value": "同一函数两次关联访问（先判断或访问，再访问）",
+     "status": "todo",
+     "team": "",
+     "note": "误删边界检查都需要这一形态"
+    },
+    {
+     "value": "常量下标与运行时下标交替读写",
+     "status": "partial",
+     "team": "ours",
+     "note": "Rust #160525 对照：6 个用例五级一致"
+    },
+    {
+     "value": "下标表达式带副作用（替换数组、触发 GC）",
+     "status": "done",
+     "team": "ours",
+     "note": "6 个用例五级一致"
+    }
+   ]
+  },
+  {
+   "id": "D7",
+   "name": "溢出策略",
+   "added": "2026-12-09",
+   "values": [
+    {
+     "value": "默认（throwing）",
+     "status": "done",
+     "team": "ours",
+     "note": ""
+    },
+    {
+     "value": "std.overflow 全系列",
+     "status": "done",
+     "team": "ours",
+     "note": "3.2 万组"
+    },
+    {
+     "value": "@OverflowWrapping",
+     "status": "partial",
+     "team": "their",
+     "note": "只在 1-10、1-11、2-02 中出现"
+    },
+    {
+     "value": "--int-overflow=wrapping",
+     "status": "todo",
+     "team": "",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "D8",
+   "name": "整数宽度",
+   "added": "2026-12-09",
+   "values": [
+    {
+     "value": "8 种整数类型的算术",
+     "status": "done",
+     "team": "ours",
+     "note": ""
+    },
+    {
+     "value": "Int32 / UInt32 作下标",
+     "status": "todo",
+     "team": "",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "D9",
+   "name": "尺寸边界",
+   "added": "2026-12-09",
+   "values": [
+    {
+     "value": "空数组、长度 1",
+     "status": "partial",
+     "team": "their",
+     "note": "2-03 的空数组子用例"
+    },
+    {
+     "value": "VArray $0",
+     "status": "partial",
+     "team": "their",
+     "note": "1-09"
+    },
+    {
+     "value": "2^16 元素",
+     "status": "partial",
+     "team": "their",
+     "note": "2-06"
+    },
+    {
+     "value": "2^32 元素、对齐后回绕",
+     "status": "done",
+     "team": "ours",
+     "note": "#239、#240、1-12"
+    },
+    {
+     "value": "2GB~4GB 类型",
+     "status": "todo",
+     "team": "",
+     "note": "数组审计组的源码分析提到 GetSize_64 符号扩展"
+    }
+   ]
+  },
+  {
+   "id": "D10",
+   "name": "运行时环境",
+   "added": "2026-12-01",
+   "values": [
+    {
+     "value": "GC 压力、heap verify",
+     "status": "done",
+     "team": "ours",
+     "note": "栈根压力、#242"
+    },
+    {
+     "value": "多线程并发",
+     "status": "partial",
+     "team": "ours",
+     "note": "#1321"
+    }
+   ]
+  },
+  {
+   "id": "D11",
+   "name": "差分手段",
+   "added": "2026-12-01",
+   "values": [
+    {
+     "value": "五级结果差分",
+     "status": "done",
+     "team": "ours",
+     "note": ""
+    },
+    {
+     "value": "逐个关闭 pass 差分",
+     "status": "partial",
+     "team": "ours",
+     "note": "18 个程序；r3.cj 大矩阵因内存不足搁置"
+    },
+    {
+     "value": "编译期求值与运行时差分",
+     "status": "todo",
+     "team": "",
+     "note": ""
+    }
+   ]
+  }
+ ]
+}
