@@ -279,76 +279,112 @@ def git(*args, check=True):
     return subprocess.run(["git", "-C", str(ROOT), *args], check=check, text=True, capture_output=True)
 
 
-def commit_and_push(message):
+def sync():
+    """推送前与 origin/main 对齐：只允许快进或 rebase 自己尚未推送的提交。"""
+    git("fetch", "--depth=50", "origin", "main")
+    r = git("rebase", "origin/main", check=False)
+    if r.returncode:
+        git("rebase", "--abort", check=False)
+        raise SystemExit("与 origin/main 同步失败，请检查本地未推送的提交：\n" + r.stderr)
+
+
+def commit(message):
     name, email = os.environ.get("GC_NAME"), os.environ.get("GC_EMAIL")
     if not name or not email:
         raise SystemExit("GC_NAME / GC_EMAIL 未设置")
     paths = [str(REPORT.relative_to(ROOT)), "tools/array_oob_tracker", "reports/security-audit/index.html"]
     git("add", "--", *paths)
     if not git("diff", "--cached", "--quiet", check=False).returncode:
-        print("没有变化，不提交")
         return False
     assisted = os.environ.get("TRACKER_ASSISTED_BY", "Claude")
     msg = f"{message}\n\nAssisted-by: {assisted}\nSigned-off-by: {name} <{email}>"
     git("-c", f"user.name={name}", "-c", f"user.email={email}", "commit", "-q", "-m", msg)
-    for attempt in range(4):
-        r = git("-c", "push.negotiate=true", "push", "origin", "HEAD:main", check=False)
-        if r.returncode == 0:
-            print("已推送到 origin/main")
-            return True
-        git("fetch", "--depth=50", "origin", "main", check=False)
-        rb = git("-c", f"user.name={name}", "-c", f"user.email={email}", "rebase", "origin/main", check=False)
-        if rb.returncode != 0:
-            git("rebase", "--abort", check=False)
-            raise SystemExit("rebase 冲突，请手工处理：\n" + rb.stderr)
-        time.sleep(2 * (attempt + 1))
-    raise SystemExit("推送失败：\n" + r.stderr)
+    return True
+
+
+def push():
+    r = git("-c", "push.negotiate=true", "push", "origin", "HEAD:main", check=False)
+    return r.returncode == 0, r.stderr
 
 
 # ---------------------------------------------------------------- commands
-def refresh(args, message="array-oob-tracker: 刷新 issue / PR 状态与报表"):
-    findings, cov, plan, meta = load("findings.json"), load("coverage.json"), load("plan.json"), load("meta.json")
-    if args.offline:
-        status = load("status.json") if (DATA / "status.json").exists() else {"refreshed_at": now(), "issues": {}, "prs": {}}
-    else:
-        status = fetch_status(findings)
-        save("status.json", status)
-    build_page(findings, cov, plan, meta, status)
-    body = build_issue_body(findings, cov, plan, meta, status)
-    (DATA / "tracking_issue.md").write_text(body, encoding="utf-8")
-    print(f"页面已生成：{REPORT / 'index.html'}")
-    if not args.offline and not args.no_issue and meta.get("tracking_issue"):
-        t = meta["tracking_issue"]
-        o, r = t["repo"].split("/")
-        cur = api("GET", f"/repos/{o}/{r}/issues/{t['number']}")
-        if (cur.get("body") or "").strip() != body.strip():
-            api("PATCH", f"/repos/{o}/{r}/issues/{t['number']}", {"body": body})
-            back = api("GET", f"/repos/{o}/{r}/issues/{t['number']}")
-            if (back.get("body") or "").strip() != body.strip():
-                raise SystemExit("跟踪 issue 正文读回不一致")
-            print(f"跟踪 issue 已更新：{issue_url(t)}")
+def refresh(args, message="array-oob-tracker: 刷新 issue / PR 状态与报表", mutate=None):
+    """mutate(findings, cov, plan, meta) 在每次尝试时对最新数据重新执行，避免并发推送时丢失修改。"""
+    online = not args.offline
+    pushing = online and not args.no_push
+    for attempt in range(4):
+        if pushing:
+            sync()
+        findings, cov, plan, meta = load("findings.json"), load("coverage.json"), load("plan.json"), load("meta.json")
+        if mutate:
+            mutate(findings, cov, plan, meta)
+            save("findings.json", findings)
+            save("coverage.json", cov)
+            save("plan.json", plan)
+            save("meta.json", meta)
+        if online:
+            status = fetch_status(findings)
+            save("status.json", status)
         else:
-            print("跟踪 issue 正文无变化")
-    if not args.offline and not args.no_push:
-        commit_and_push(message)
+            status = load("status.json") if (DATA / "status.json").exists() else {"refreshed_at": now(), "issues": {}, "prs": {}}
+        build_page(findings, cov, plan, meta, status)
+        body = build_issue_body(findings, cov, plan, meta, status)
+        (DATA / "tracking_issue.md").write_text(body, encoding="utf-8")
+        print(f"页面已生成：{REPORT / 'index.html'}")
+        if online and not args.no_issue and meta.get("tracking_issue"):
+            update_tracking_issue(meta, body)
+        if not pushing:
+            return
+        if not commit(message):
+            print("没有变化，不提交")
+            return
+        ok, err = push()
+        if ok:
+            print("已推送到 origin/main")
+            return
+        print(f"推送被拒绝（第 {attempt + 1} 次），撤回本地提交，同步后重新生成：{err.strip()[-200:]}")
+        git("reset", "--hard", "HEAD~1")
+        time.sleep(3 * (attempt + 1))
+    raise SystemExit("多次推送失败，请人工检查")
+
+
+def update_tracking_issue(meta, body):
+    t = meta["tracking_issue"]
+    o, r = t["repo"].split("/")
+    cur = api("GET", f"/repos/{o}/{r}/issues/{t['number']}")
+    if (cur.get("body") or "").strip() == body.strip():
+        print("跟踪 issue 正文无变化")
+        return
+    api("PATCH", f"/repos/{o}/{r}/issues/{t['number']}", {"body": body})
+    back = api("GET", f"/repos/{o}/{r}/issues/{t['number']}")
+    if (back.get("body") or "").strip() != body.strip():
+        raise SystemExit("跟踪 issue 正文读回不一致")
+    print(f"跟踪 issue 已更新：{issue_url(t)}")
+
+
+def find(findings, fid):
+    f = next((x for x in findings if x["id"] == fid), None)
+    if not f:
+        raise SystemExit(f"没有编号为 {fid} 的发现")
+    return f
 
 
 def cmd_set_issue(args):
-    findings = load("findings.json")
-    f = next((x for x in findings if x["id"] == args.id), None)
-    if not f:
-        raise SystemExit(f"没有编号为 {args.id} 的发现")
-    f["issue"] = parse_ref(args.ref)
-    if args.sev:
-        f["sev"] = args.sev
-    if args.levels:
-        f["levels"] = args.levels
-    if args.evidence:
-        f["evidence"] = args.evidence
-    if args.remark:
-        f["remark"] = args.remark
-    save("findings.json", findings)
-    refresh(args, f"array-oob-tracker: {args.id} 登记 {args.ref}")
+    ref = parse_ref(args.ref)
+
+    def mutate(findings, cov, plan, meta):
+        f = find(findings, args.id)
+        f["issue"] = ref
+        if args.sev:
+            f["sev"] = args.sev
+        if args.levels:
+            f["levels"] = args.levels
+        if args.evidence:
+            f["evidence"] = args.evidence
+        if args.remark:
+            f["remark"] = args.remark
+    find(load("findings.json"), args.id)
+    refresh(args, f"array-oob-tracker: {args.id} 登记 {args.ref}", mutate)
 
 
 def cmd_add_finding(args):
@@ -357,28 +393,23 @@ def cmd_add_finding(args):
     miss = need - set(new)
     if miss:
         raise SystemExit("缺少字段：" + "、".join(sorted(miss)))
-    findings = load("findings.json")
-    if any(x["id"] == new["id"] for x in findings):
-        raise SystemExit(f"编号 {new['id']} 已存在")
-    new.setdefault("issue", None)
-    new.setdefault("related", [])
-    new.setdefault("prs", [])
-    new.setdefault("remark", "")
-    new.setdefault("case", None)
-    new.setdefault("platform", "x86_64")
-    findings.append(new)
-    save("findings.json", findings)
-    refresh(args, f"array-oob-tracker: 新增发现 {new['id']}")
+    for k, v in {"issue": None, "related": [], "prs": [], "remark": "", "case": None, "platform": "x86_64"}.items():
+        new.setdefault(k, v)
+
+    def mutate(findings, cov, plan, meta):
+        if any(x["id"] == new["id"] for x in findings):
+            raise SystemExit(f"编号 {new['id']} 已存在")
+        findings.append(new)
+    refresh(args, f"array-oob-tracker: 新增发现 {new['id']}", mutate)
 
 
 def cmd_set_plan(args):
-    plan = load("plan.json")
-    p = next((x for x in plan if x["id"] == args.id), None)
-    if not p:
-        raise SystemExit(f"没有编号为 {args.id} 的计划项")
-    p["status"] = args.status
-    save("plan.json", plan)
-    refresh(args, f"array-oob-tracker: 计划 {args.id} 状态改为 {args.status}")
+    def mutate(findings, cov, plan, meta):
+        p = next((x for x in plan if x["id"] == args.id), None)
+        if not p:
+            raise SystemExit(f"没有编号为 {args.id} 的计划项")
+        p["status"] = args.status
+    refresh(args, f"array-oob-tracker: 计划 {args.id} 状态改为 {args.status}", mutate)
 
 
 def cmd_create_tracking_issue(args):
