@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-09 17:32",
+ "refreshed_at": "2026-12-09 17:35",
  "issues": {
   "Cangjie/cangjie_compiler#1465": {
    "state": "open",
@@ -20,6 +20,13 @@
      "state": "open",
      "title": "fix(pea): keep loop-carried objects allocated in the loop on the heap",
      "url": "https://gitcode.com/Cangjie/llvm-project/merge_requests/723"
+    },
+    {
+     "repo": "Cangjie/cangjie_test",
+     "number": 2717,
+     "state": "open",
+     "title": "test: cover loop-carried objects staying on the heap",
+     "url": "https://gitcode.com/Cangjie/cangjie_test/merge_requests/2717"
     }
    ]
   },

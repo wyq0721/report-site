@@ -4,7 +4,7 @@
 
 **可筛选的完整报表（按严重性、责任田、修复状态筛选，含检视覆盖矩阵）：https://wyq0721.github.io/report-site/reports/security-audit/array-oob-tracker/**
 
-本正文由脚本生成，每天自动刷新一次，提交新 issue 后也会立即刷新。最近刷新：2026-12-09 17:32（北京时间）。请不要手工编辑正文，修改意见请回复评论。
+本正文由脚本生成，每天自动刷新一次，提交新 issue 后也会立即刷新。最近刷新：2026-12-09 17:35（北京时间）。请不要手工编辑正文，修改意见请回复评论。
 
 ### 期望行为是什么？ | What is the expected behavior?
 
@@ -42,7 +42,7 @@
 | 严重 | cj-simple-opt ICmpOptimization 三处误判 | LLVM 优化 | 数组审计组 | 未提单 | 未提单 | `✓ ✓ ✗ ✓ ✓` |
 | 严重 | Array.skip(0) 对切片保留旧 start，越界读写堆 | 标准库 | 数组审计组 | 未提单 | 未提单 | `✗ ✗ ✗ ✗ ✗` |
 | 严重 | 按字符串前缀判断是否同包，依赖库升级后堆越界写 | CodeGen | 白盒检视组 | [cangjie_compiler#1444](https://gitcode.com/Cangjie/cangjie_compiler/issues/1444) | 待修复 | `✓ ✓ ✗ ✗ ✗` |
-| 严重 | cj-pea 把跨迭代存活的对象放进同一个 alloca | LLVM 优化 | 白盒检视组 | [llvm-project#231](https://gitcode.com/Cangjie/llvm-project/issues/231) | 修复中：[!723](https://gitcode.com/Cangjie/llvm-project/merge_requests/723) open | `✓ ✗ ✗ ✗ ✗` |
+| 严重 | cj-pea 把跨迭代存活的对象放进同一个 alloca | LLVM 优化 | 白盒检视组 | [llvm-project#231](https://gitcode.com/Cangjie/llvm-project/issues/231) | 修复中：[!723](https://gitcode.com/Cangjie/llvm-project/merge_requests/723) open、[!2717](https://gitcode.com/Cangjie/cangjie_test/merge_requests/2717) open | `✓ ✗ ✗ ✗ ✗` |
 | 严重 | 连续置 None 被合并成 memset，写屏障丢失，GC 漏标 | LLVM GC | 白盒检视组 | [llvm-project#242](https://gitcode.com/Cangjie/llvm-project/issues/242) | 待修复 | `✓ ✓ ✗ ✗ ✗` |
 | 高 | GetRefToArrayElem 把元素读取挪到写之后 | CHIR 优化 | 数组审计组 | 未提单 | 未提单 | `✓ ✓ ✗ ✗ ✗` |
 | 高 | GetRefToArrayElem 跨 lambda 改写，闭包读到未初始化内存 | CHIR 优化 | 数组审计组 | 未提单 | 未提单 | `✓ ✓ ✗ ✗ ✗` |
@@ -126,7 +126,7 @@
 | 编号 | 事项 | 承担方 | 状态 |
 |---|---|---|---|
 | P1 | 逐个关闭 pass，定位已复现问题的根因 | 白盒检视组 | 进行中 |
-| P2 | 审计并提交尚未提单的问题 | 白盒检视组（审计会话） | 未开始 |
+| P2 | 审计并提交尚未提单的问题 | 白盒检视组（审计会话） | 进行中 |
 | P3 | 用例矩阵增加关联访问 | 白盒检视组 | 未开始 |
 | P4 | 写操作 × 数据流分析核对表（R5） | 白盒检视组 | 未开始 |
 | P5 | 编译器对标准库、运行时的硬编码假设（R6） | 白盒检视组 | 未开始 |

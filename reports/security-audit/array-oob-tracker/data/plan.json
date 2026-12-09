@@ -11,7 +11,7 @@
   "title": "审计并提交尚未提单的问题",
   "detail": "由 Sonnet 审计会话独立复现、查重、定级后提交，提交后立即更新本表",
   "owner": "白盒检视组（审计会话）",
-  "status": "todo"
+  "status": "doing"
  },
  {
   "id": "P3",
