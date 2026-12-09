@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-09 17:53",
+ "refreshed_at": "2026-12-09 17:56",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -27,6 +27,13 @@
    "title": "[Bug]: cj-simple-opt 的 isPositiveOrZeroValue 对 add、mul 不检查 nsw，@OverflowWrapping 回绕为负的下标越过 O2 的越界检查",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/247",
    "updated_at": "2026-12-09T17:48:47+08:00",
+   "prs": []
+  },
+  "Cangjie/llvm-project#248": {
+   "state": "open",
+   "title": "[Bug]: cj-simple-opt 的 ICmpOptimization 三处误判（块支配代替边支配、V < (V | C)、len - 1 下溢），O2 下越界检查被删除",
+   "url": "https://gitcode.com/Cangjie/llvm-project/issues/248",
+   "updated_at": "2026-12-09T17:48:52+08:00",
    "prs": []
   },
   "Cangjie/cangjie_compiler#1465": {

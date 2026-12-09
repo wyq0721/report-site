@@ -102,7 +102,10 @@
   "levels": "oowoo",
   "platform": "x86_64",
   "evidence": "A",
-  "issue": null,
+  "issue": {
+   "repo": "Cangjie/llvm-project",
+   "number": 248
+  },
   "related": [],
   "prs": [],
   "observed": "三个子用例都不抛异常；空数组上读出一个像指针的值。",
