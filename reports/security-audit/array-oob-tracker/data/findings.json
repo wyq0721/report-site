@@ -483,7 +483,7 @@
  {
   "id": "2-01",
   "title": "ArrayLambdaOpt 去掉了 zeroValue<Nothing> 应抛的异常",
-  "sev": 2,
+  "sev": 1,
   "src": "their",
   "rel": "new",
   "area": "CHIR 优化",
@@ -491,7 +491,10 @@
   "levels": "oowww",
   "platform": "x86_64",
   "evidence": "A",
-  "issue": null,
+  "issue": {
+   "repo": "Cangjie/cangjie_compiler",
+   "number": 1484
+  },
   "related": [],
   "prs": [],
   "observed": "O2 起不再抛异常。",
