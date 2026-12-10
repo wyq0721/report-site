@@ -244,10 +244,10 @@
   "prs": [],
   "observed": "输出 999，应为 1。",
   "root_cause": "GetRefToArrayElem.cpp 只检查使用者都是 Field，不检查中间是否有写入或调用。",
-  "remark": "数组审计组只测了 O2，Os / Oz 同样出错。",
+  "remark": "数组审计组只测了 O2，Os / Oz 同样出错。 安全分类复核（12-10）：读的是数组元素自身的存储，Array 数据在 GC 堆上不会被回收或移动，不会越界也不会悬挂，只是读到调用后的新值，定为功能缺陷。",
   "case": null,
   "found_by": "数组审计组",
-  "security": "suspect"
+  "security": "func"
  },
  {
   "id": "1-03",
@@ -268,10 +268,10 @@
   "prs": [],
   "observed": "输出 0，应为 100。",
   "root_cause": "改写后闭包捕获了引用；ClosureConversion 装箱时删掉了取址指令。",
-  "remark": "",
+  "remark": "安全分类复核（12-10）：装箱对象由 llvm.cj.malloc.object 在 GC 堆上分配，运行时清零；堆上反复分配其他对象后仍稳定读到 0，不会读到残留数据，定为功能缺陷。",
   "case": null,
   "found_by": "数组审计组",
-  "security": "suspect"
+  "security": "func"
  },
  {
   "id": "1-05",
@@ -292,10 +292,10 @@
   "prs": [],
   "observed": "snap0=10，应为 20。",
   "root_cause": "HandleIntrinsicExpr 只处理 INOUT_PARAM。",
-  "remark": "",
+  "remark": "安全分类复核（12-10）：复用的是写入前的结构体快照，读的仍是合法对象，只是值旧了，定为功能缺陷。",
   "case": null,
   "found_by": "数组审计组",
-  "security": "suspect"
+  "security": "func"
  },
  {
   "id": "1-04",
@@ -648,7 +648,7 @@
   "prs": [],
   "observed": "扩容后取到 0，应为 222。",
   "root_cause": "_head 与 0 两个参数位置写反。",
-  "remark": "2026-10 已由他人提单，仍未修复。",
+  "remark": "2026-10 已由他人提单，仍未修复。 安全分类复核（12-10）：元素类型为 class 时扩容后取到 None，不暴露 null 引用，保留功能缺陷。",
   "case": null,
   "found_by": "数组审计组",
   "security": "func"
@@ -685,7 +685,7 @@
   "prs": [],
   "observed": "skip(0) 返回 16 个元素；[0..=0] 不抛异常；自插入后出现 0。",
   "root_cause": "按容量而不是按大小拷贝；扩容时先替换了 myData。",
-  "remark": "四个子问题均已有 issue：intersperse 空表 → #1191、#760；ArrayList.skip(0) → #760；add(all: self) → #755；闭区间切片越界 → #1087。cangjie_runtime PR #1946（11-09 合入 main）曾顺带修正这些行为，但 PR #1977 的提交 deda5a028e（11-11 合入 main）为兼容已发布 SDK，把普通（非 local mode）路径有意恢复成旧行为，所以 main 和 nightly 上仍可复现；修正只保留在 local mode 路径。",
+  "remark": "四个子问题均已有 issue：intersperse 空表 → #1191、#760；ArrayList.skip(0) → #760；add(all: self) → #755；闭区间切片越界 → #1087。cangjie_runtime PR #1946（11-09 合入 main）曾顺带修正这些行为，但 PR #1977 的提交 deda5a028e（11-11 合入 main）为兼容已发布 SDK，把普通（非 local mode）路径有意恢复成旧行为，所以 main 和 nightly 上仍可复现；修正只保留在 local mode 路径。 安全分类复核（12-10）：元素类型为 class 时，ArrayList<Junk>.skip(0) 返回的多余槽位是类型为非空 Junk 的 null 引用，safe 代码访问即 SIGSEGV（addr 0x8，O0/O2），保留疑似安全。",
   "case": null,
   "found_by": "数组审计组",
   "security": "suspect"
