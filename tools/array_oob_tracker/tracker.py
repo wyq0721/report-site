@@ -43,6 +43,8 @@ TEMPLATE = Path(__file__).with_name("template.html")
 API = "https://api.gitcode.com/api/v5"
 TZ = dt.timezone(dt.timedelta(hours=8))
 SEV = {4: "严重", 3: "高", 2: "中", 1: "低"}
+SECCLS = {"sec": "安全问题", "suspect": "疑似安全", "func": "功能缺陷"}
+SEC_RANK = {"sec": 0, "suspect": 1, "func": 2}
 LV = ["O0", "O1", "O2", "Os", "Oz"]
 LV_MARK = {"w": "✗", "k": "!", "o": "✓", "n": "–", "u": "·"}
 
@@ -214,7 +216,9 @@ def md_escape(s):
 
 def build_issue_body(findings, cov, plan, meta, status):
     site = meta["site_url"]
-    order = sorted(findings, key=lambda f: (-f["sev"], f["_fix"] != "unfiled", f["id"]))
+    order = sorted(findings, key=lambda f: (SEC_RANK[f.get("security", "func")], -f["sev"], f["_fix"] != "unfiled", f["id"]))
+    secc = {k: sum(1 for f in findings if f.get("security", "func") == k) for k in SECCLS}
+    secopen = {k: sum(1 for f in findings if f.get("security", "func") == k and f["_fix"] not in ("merged", "fixed", "closed")) for k in SECCLS}
     tot = {}
     for f in findings:
         tot.setdefault(f["_fix"], 0)
@@ -240,17 +244,21 @@ def build_issue_body(findings, cov, plan, meta, status):
     L += ["### 分支版本信息 | Branch version information", "", "- [x] dev", "- [ ] main", "- [ ] release/1.0", "- [ ] release/OpenHarmony-release-6.0", ""]
 
     L += ["### 问题跟踪表", "",
-          f"共 {len(findings)} 项：严重 {sevc[4]}、高 {sevc[3]}、中 {sevc[2]}、低 {sevc[1]}。"
+          f"共 {len(findings)} 项。**安全问题 {secc['sec']}（未修复 {secopen['sec']}）、疑似安全 {secc['suspect']}（未修复 {secopen['suspect']}）**、功能缺陷 {secc['func']}；"
+          f"按严重性：严重 {sevc[4]}、高 {sevc[3]}、中 {sevc[2]}、低 {sevc[1]}。表格按安全分类、再按严重性排序。"
           f"未提单 {tot.get('unfiled', 0)}、待修复 {tot.get('open', 0)}、修复中 {tot.get('fixing', 0)}、"
           f"PR 已合入 {tot.get('merged', 0)}、已修复 {tot.get('fixed', 0)}、已关闭 {tot.get('closed', 0)}。", "",
-          "| 严重性 | 问题 | 责任田 | 发现方 | issue | 修复状态 / PR | O0 O1 O2 Os Oz |",
-          "|---|---|---|---|---|---|---|"]
+          "| 安全分类 | 严重性 | 问题 | 责任田 | 发现方 | issue | 修复状态 / PR | O0 O1 O2 Os Oz |",
+          "|---|---|---|---|---|---|---|---|"]
     for f in order:
         iss = f"[{f['_issue_label']}]({f['_issue_url']})" if f.get("issue") else "未提单"
         prs = "、".join(f"[!{p['number']}]({p['url']}) {p.get('state', '')}" for p in f["_prs"])
         lv = " ".join(LV_MARK[c] for c in f["levels"])
-        L.append(f"| {SEV[f['sev']]} | {md_escape(f['title'])} | {f['area']} | {f['found_by']} | {iss} | {f['_fix_text']}{('：' + prs) if prs else ''} | `{lv}` |")
+        sc = SECCLS[f.get("security", "func")]
+        sc = f"**{sc}**" if f.get("security") == "sec" else sc
+        L.append(f"| {sc} | {SEV[f['sev']]} | {md_escape(f['title'])} | {f['area']} | {f['found_by']} | {iss} | {f['_fix_text']}{('：' + prs) if prs else ''} | `{lv}` |")
     L += ["", "五级结果：✗ 运行错误，! 编译期故障，✓ 正确，– 不适用，· 未用仓颉源码端到端复现（只有 IR 级或源码分析）。", ""]
+    L += ["### 安全分类口径", "", meta.get("security_rule", ""), ""]
     L += ["### 严重性口径", "", meta["severity_rule"], ""]
 
     L += ["### 检视覆盖", "",
@@ -385,13 +393,15 @@ def cmd_set_issue(args):
             f["evidence"] = args.evidence
         if args.remark:
             f["remark"] = args.remark
+        if args.security:
+            f["security"] = args.security
     find(load("findings.json"), args.id)
     refresh(args, f"array-oob-tracker: {args.id} 登记 {args.ref}", mutate)
 
 
 def cmd_add_finding(args):
     new = json.loads(Path(args.file).read_text(encoding="utf-8"))
-    need = {"id", "title", "sev", "src", "rel", "area", "module", "levels", "evidence", "observed", "root_cause", "found_by"}
+    need = {"id", "title", "sev", "security", "src", "rel", "area", "module", "levels", "evidence", "observed", "root_cause", "found_by"}
     miss = need - set(new)
     if miss:
         raise SystemExit("缺少字段：" + "、".join(sorted(miss)))
@@ -446,6 +456,7 @@ def main():
     s.add_argument("--levels", help="五个字符，w/k/o/n/u，依次对应 O0 O1 O2 Os Oz")
     s.add_argument("--evidence", choices=["A", "B", "C", "D"])
     s.add_argument("--remark")
+    s.add_argument("--security", choices=["sec", "suspect", "func"], help="安全分类：sec 安全问题 / suspect 疑似安全 / func 功能缺陷")
     a = sub.add_parser("add-finding")
     a.add_argument("file")
     p = sub.add_parser("set-plan")

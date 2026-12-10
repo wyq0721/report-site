@@ -51,7 +51,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}
 th{font-weight:600;font-size:14px;color:var(--mute)}
 .num td{font-variant-numeric:tabular-nums}
-.glance{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-block:1px solid var(--rule);margin:8px 0 6px}
+.glance{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-block:1px solid var(--rule);margin:8px 0 6px}
 .glance a{display:block;padding:12px 12px 12px 0;color:var(--ink);text-decoration:none}
 .glance a:hover b,.glance a:focus-visible b{text-decoration:underline}
 .glance b{display:block;font-size:26px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -75,6 +75,7 @@ th{font-weight:600;font-size:14px;color:var(--mute)}
 .row>summary:hover .t{text-decoration:underline;text-decoration-color:var(--rule)}
 .sev{font-size:13.5px;font-weight:600;white-space:nowrap}
 .sev::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
+.sc{display:inline-block;font-size:12px;font-weight:600;border-radius:4px;padding:0 6px;margin-right:6px;white-space:nowrap;vertical-align:1px}.sc-sec{color:#fff;background:var(--crit)}.sc-suspect{color:var(--crit);border:1px solid currentColor}.sc-func{color:var(--mute);border:1px solid var(--rule)}
 .s4{color:var(--crit)}.s3{color:var(--high)}.s2{color:var(--med)}.s1{color:var(--low)}
 .t{font-weight:500;line-height:1.45}
 .m{display:block;font-size:13.5px;color:var(--mute);margin-top:2px}
@@ -158,7 +159,7 @@ pre{overflow-x:auto;background:var(--soft);border-radius:6px;padding:14px 16px;f
 <section id="triage">
 <div class="read">
 <h2>问题清单</h2>
-<p>默认按严重性排序。右侧五格是 x86 上 O0 到 Oz 的结果；虚线格表示只有 IR 级复现或源码分析。严重性口径见 <a href="#rules">口径与流程</a>。</p>
+<p>默认先按安全分类（安全问题 → 疑似安全 → 功能缺陷）、再按严重性排序，安全问题优先响应。右侧五格是 x86 上 O0 到 Oz 的结果；虚线格表示只有 IR 级复现或源码分析。安全分类和严重性的口径见 <a href="#rules">口径与流程</a>。</p>
 <div class="legend">
 <span><span class="lv"><span class="w">✕</span></span>运行结果错误</span>
 <span><span class="lv"><span class="k">!</span></span>编译期故障</span>
@@ -168,13 +169,14 @@ pre{overflow-x:auto;background:var(--soft);border-radius:6px;padding:14px 16px;f
 </div>
 </div>
 <div class="filters" role="group" aria-label="筛选">
+<div class="fg" data-k="security"><span>安全分类</span><button class="chip" data-v="all">全部</button><button class="chip" data-v="sec">安全问题</button><button class="chip" data-v="suspect">疑似安全</button><button class="chip" data-v="func">功能缺陷</button></div>
 <div class="fg" data-k="sev"><span>严重性</span><button class="chip" data-v="all">全部</button><button class="chip" data-v="4">严重</button><button class="chip" data-v="3">高</button><button class="chip" data-v="2">中</button><button class="chip" data-v="1">低</button></div>
 <div class="fg" data-k="fix"><span>修复状态</span><button class="chip" data-v="all">全部</button><button class="chip" data-v="unfiled">未提单</button><button class="chip" data-v="open">待修复</button><button class="chip" data-v="fixing">修复中</button><button class="chip" data-v="done">已合入或已修复</button></div>
 <div class="fg" data-k="area" id="fg-area"><span>责任田</span><button class="chip" data-v="all">全部</button></div>
 <div class="fg" data-k="src"><span>发现方</span><button class="chip" data-v="all">全部</button><button class="chip" data-v="ours">白盒检视组</button><button class="chip" data-v="their">数组审计组</button><button class="chip" data-v="both">两组都有</button></div>
 </div>
 <div class="bar"><span id="count" aria-live="polite"></span><span><button class="tool" id="exp" type="button">全部展开</button></span></div>
-<div class="cols" aria-hidden="true"><span>严重性</span><span>问题</span><span class="lv"><i>O0</i><i>O1</i><i>O2</i><i>Os</i><i>Oz</i></span><span>issue / 修复状态</span><span></span></div>
+<div class="cols" aria-hidden="true"><span>分类 / 严重性</span><span>问题</span><span class="lv"><i>O0</i><i>O1</i><i>O2</i><i>Os</i><i>Oz</i></span><span>issue / 修复状态</span><span></span></div>
 <div id="list"></div>
 </section>
 
@@ -214,6 +216,8 @@ pre{overflow-x:auto;background:var(--soft);border-radius:6px;padding:14px 16px;f
 
 <section id="rules">
 <h2>口径与流程</h2>
+<h3>安全分类</h3>
+<p id="secrule"></p>
 <h3>严重性</h3>
 <p id="sevrule"></p>
 <h3>两个排查组</h3>
@@ -234,7 +238,7 @@ pre{overflow-x:auto;background:var(--soft);border-radius:6px;padding:14px 16px;f
 const D=/*__DATA__*/null;
 {
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
-const SEV={4:"严重",3:"高",2:"中",1:"低"},WHO={their:"数组审计组",ours:"白盒检视组",both:"两组都有"};
+const SEV={4:"严重",3:"高",2:"中",1:"低"},SC={sec:"安全问题",suspect:"疑似安全",func:"功能缺陷"},SR={sec:0,suspect:1,func:2},WHO={their:"数组审计组",ours:"白盒检视组",both:"两组都有"};
 const G={w:["✕","错误"],k:["!","编译期故障"],o:["✓","正确"],n:["–","不适用"],u:["","未端到端复现"]},LV=["O0","O1","O2","Os","Oz"];
 const F=D.findings,C=D.coverage,M=D.meta;
 const fixGroup=r=>r._fix==="merged"||r._fix==="fixed"?"done":r._fix==="closed"?"done":r._fix;
@@ -246,7 +250,7 @@ document.getElementById("head").innerHTML=[
 ["起因",`<a href="https://gitcode.com/${esc(M.baseline.repo)}/issues/${M.baseline.number}">${esc(M.baseline.repo.split("/")[1])}#${M.baseline.number}</a>`],
 ["编译器",`<span class="mono">${esc(M.compiler)}</span>`],
 ["复现平台",esc(M.platform)]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
-document.getElementById("sevrule").textContent=M.severity_rule;
+document.getElementById("sevrule").textContent=M.severity_rule;document.getElementById("secrule").textContent=M.security_rule||"";
 document.getElementById("teams").innerHTML=Object.values(M.teams||{}).map(t=>`<li>${esc(t)}</li>`).join("");
 // glance
 const cells={};const rank={issue:3,concern:2,clean:1};
@@ -256,7 +260,8 @@ C.reviews.forEach(r=>r.patterns.forEach(p=>{const c=cells[r.unit+"|"+p];c.rv.pus
 const todoCells=Object.values(cells).filter(c=>c.res==="todo").length;
 const n=fn=>F.filter(fn).length;
 document.getElementById("glance").innerHTML=[
-["sev:4",n(r=>r.sev===4&&fixGroup(r)!=="done"),"严重问题未修复"],
+["security:sec",n(r=>r.security==="sec"&&fixGroup(r)!=="done"),"安全问题未修复"],
+["security:suspect",n(r=>r.security==="suspect"&&fixGroup(r)!=="done"),"疑似安全未修复"],
 ["fix:unfiled",n(r=>r._fix==="unfiled"),"尚未提单"],
 ["fix:fixing",n(r=>r._fix==="fixing"),"修复中（PR 未合入）"],
 ["fix:done",n(r=>fixGroup(r)==="done"),"已合入或已修复"],
@@ -264,13 +269,13 @@ document.getElementById("glance").innerHTML=[
 // triage
 const areas=[...new Set(F.map(r=>r.area))];
 document.getElementById("fg-area").insertAdjacentHTML("beforeend",areas.map(a=>`<button class="chip" data-v="${esc(a)}">${esc(a)}</button>`).join(""));
-const f={sev:"all",fix:"all",area:"all",src:"all"};
+const f={security:"all",sev:"all",fix:"all",area:"all",src:"all"};
 const list=document.getElementById("list"),count=document.getElementById("count");
 const strip=s=>`<span class="lv" role="img" aria-label="${[...s].map((c,i)=>LV[i]+" "+G[c][1]).join("，")}">${[...s].map(c=>`<span class="${c}">${G[c][0]}</span>`).join("")}</span>`;
 const prList=r=>r._prs.length?r._prs.map(p=>`<a href="${esc(p.url)}">!${p.number}</a> ${esc({open:"评审中",opened:"评审中",merged:"已合入",closed:"已关闭"}[p.state]||p.state||"")}`).join("、"):"无关联 PR";
-const row=r=>`<details class="row"><summary><span class="sev s${r.sev}">${SEV[r.sev]}</span><span class="t-wrap"><span class="t">${esc(r.title)}</span><span class="m"><span class="who">${WHO[r.src]} ${esc(r.id)}</span>${esc(r.area)} · ${esc(r.module)}</span></span>${strip(r.levels)}<span class="st"><b class="fx-${r._fix}">${esc(r._fix_text)}</b><small>${r._issue_label?esc(r._issue_label):"—"}</small></span><span class="chev" aria-hidden="true">›</span></summary><dl class="body"><dt>现象</dt><dd>${esc(r.observed)}</dd><dt>根因与位置</dt><dd>${esc(r.root_cause)}</dd>${r.remark?`<dt>备注</dt><dd>${esc(r.remark)}</dd>`:""}<dt>证据等级</dt><dd>${esc(r.evidence)}，平台 ${esc(r.platform)}</dd>${r._issue_url?`<dt>issue</dt><dd><a href="${esc(r._issue_url)}">${esc(r._issue_label)}</a></dd><dt>PR</dt><dd>${prList(r)}</dd>`:""}${r._related.length?`<dt>关联</dt><dd>${r._related.map(x=>`<a href="${esc(x.url)}">${esc(x.label)}</a>`).join("、")}</dd>`:""}${r.case?`<dt>复现用例</dt><dd><a href="./${esc(r.case)}/">${esc(r.case)}</a></dd>`:""}</dl></details>`;
+const row=r=>`<details class="row"><summary><span><span class="sc sc-${r.security||"func"}">${SC[r.security||"func"]}</span><span class="sev s${r.sev}">${SEV[r.sev]}</span></span><span class="t-wrap"><span class="t">${esc(r.title)}</span><span class="m"><span class="who">${WHO[r.src]} ${esc(r.id)}</span>${esc(r.area)} · ${esc(r.module)}</span></span>${strip(r.levels)}<span class="st"><b class="fx-${r._fix}">${esc(r._fix_text)}</b><small>${r._issue_label?esc(r._issue_label):"—"}</small></span><span class="chev" aria-hidden="true">›</span></summary><dl class="body"><dt>现象</dt><dd>${esc(r.observed)}</dd><dt>根因与位置</dt><dd>${esc(r.root_cause)}</dd>${r.remark?`<dt>备注</dt><dd>${esc(r.remark)}</dd>`:""}<dt>证据等级</dt><dd>${esc(r.evidence)}，平台 ${esc(r.platform)}</dd>${r._issue_url?`<dt>issue</dt><dd><a href="${esc(r._issue_url)}">${esc(r._issue_label)}</a></dd><dt>PR</dt><dd>${prList(r)}</dd>`:""}${r._related.length?`<dt>关联</dt><dd>${r._related.map(x=>`<a href="${esc(x.url)}">${esc(x.label)}</a>`).join("、")}</dd>`:""}${r.case?`<dt>复现用例</dt><dd><a href="./${esc(r.case)}/">${esc(r.case)}</a></dd>`:""}</dl></details>`;
 const render=()=>{
-const rows=F.filter(r=>(f.sev==="all"||String(r.sev)===f.sev)&&(f.fix==="all"||fixGroup(r)===f.fix)&&(f.area==="all"||r.area===f.area)&&(f.src==="all"||r.src===f.src)).sort((a,b)=>b.sev-a.sev||(a._fix==="unfiled")-(b._fix==="unfiled"));
+const rows=F.filter(r=>(f.security==="all"||(r.security||"func")===f.security)&&(f.sev==="all"||String(r.sev)===f.sev)&&(f.fix==="all"||fixGroup(r)===f.fix)&&(f.area==="all"||r.area===f.area)&&(f.src==="all"||r.src===f.src)).sort((a,b)=>SR[a.security||"func"]-SR[b.security||"func"]||b.sev-a.sev||(a._fix==="unfiled")-(b._fix==="unfiled"));
 list.innerHTML=rows.length?rows.map(row).join(""):`<p class="empty">没有符合这些条件的问题。点击“全部”清除某一组筛选。</p>`;
 count.textContent=`显示 ${rows.length} / ${F.length} 项`;
 document.querySelectorAll("#triage .fg").forEach(g=>g.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===f[g.dataset.k]))));
@@ -305,10 +310,10 @@ const[uid,pid]=sel.split("|");const u=C.units.find(x=>x.id===uid),p=C.patterns.f
 cellBox.hidden=false;
 cellBox.innerHTML=`<h3>${esc(u.name)} × ${p.id} ${esc(p.name)}</h3><p class="small">${esc(u.stage)} · 运行级别 ${esc(u.levels)} · 责任田 ${esc(u.area)}</p>`+(c.rv.length?`<ul>${c.rv.map(r=>`<li><span class="tag">${WHO[r.team]}</span><span class="tag">证据 ${esc(r.evidence)}</span>${esc({issue:"发现问题",concern:"存疑",clean:"未发现问题"}[r.result])}${r.note?"：":""}${esc(r.note)}${r.findings.length?`（${r.findings.map(id=>fById[id]?`<a href="#triage" data-find="${esc(id)}">${esc(id)}</a>`:esc(id)).join("、")}）`:""}</li>`).join("")}</ul>`:`<p>还没有人从这个角度检视过这个单元。</p>`);
 });
-cellBox.addEventListener("click",e=>{const a=e.target.closest("[data-find]");if(!a)return;const r=fById[a.dataset.find];f.sev=f.fix=f.area=f.src="all";f.sev=String(r.sev);render();setTimeout(()=>{[...list.querySelectorAll("details")].forEach(d=>{if(d.querySelector(".who").textContent.endsWith(" "+r.id))d.open=true})},0)});
+cellBox.addEventListener("click",e=>{const a=e.target.closest("[data-find]");if(!a)return;const r=fById[a.dataset.find];f.security=f.sev=f.fix=f.area=f.src="all";f.security=r.security||"func";render();setTimeout(()=>{[...list.querySelectorAll("details")].forEach(d=>{if(d.querySelector(".who").textContent.endsWith(" "+r.id))d.open=true})},0)});
 document.querySelectorAll("#coverage .fg").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cf[g.dataset.k]=b.dataset.v;renderHm()}));
 // glance links
-document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",()=>{const[k,v]=a.dataset.go.split(":");if(k==="cov"){cf.cov=v;cf.stage="all";renderHm();return}f.sev=f.fix=f.area=f.src="all";f[k]=v;render()}));
+document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",()=>{const[k,v]=a.dataset.go.split(":");if(k==="cov"){cf.cov=v;cf.stage="all";renderHm();return}f.security=f.sev=f.fix=f.area=f.src="all";f[k]=v;render()}));
 // dims & plan
 const ST={done:"已覆盖",partial:"部分覆盖",todo:"未覆盖"};
 document.querySelector("#dimtab tbody").innerHTML=C.dimensions.flatMap(d=>d.values.map((v,i)=>`<tr><td data-l="维度">${i?"":`${esc(d.id)} ${esc(d.name)}`}</td><td data-l="取值">${esc(v.value)}</td><td data-l="状态"><span class="tag t-${v.status}">${ST[v.status]}</span>${v.team?`<span class="tag">${WHO[v.team]}</span>`:""}</td><td data-l="说明">${esc(v.note)}</td></tr>`)).join("");
