@@ -122,7 +122,7 @@
  {
   "id": "1-09",
   "title": "VArray<T, $0> 构造循环向 0 字节数组写入",
-  "sev": 3,
+  "sev": 4,
   "src": "their",
   "rel": "adj",
   "area": "CodeGen",
@@ -141,7 +141,7 @@
    }
   ],
   "prs": [],
-  "observed": "回调被错误执行；O0 的 IR 中向 alloca [0 x i64] 的下标 0 写入 8 字节。aarch64 上 O2 llc 崩溃，x86 不崩溃。",
+  "observed": "回调被错误执行；O0 下零长度数组的初始化写入覆盖了相邻局部变量（guardBefore 6→999），O1 起本例正确。aarch64 上 O2 llc 崩溃，x86 不崩溃。",
   "root_cause": "VArrayInitedByLambda / ByItem 生成 do-while 循环，执行前没有判断长度。",
   "remark": "与 cangjie_compiler#1465 是同一段代码，建议一起修。",
   "case": null,
