@@ -1110,7 +1110,10 @@
   "module": "CHIR SanitizerCoverage",
   "platform": "x86_64",
   "evidence": "A",
-  "issue": null,
+  "issue": {
+   "repo": "Cangjie/cangjie_compiler",
+   "number": 1491
+  },
   "related": [],
   "prs": [],
   "case": null,
@@ -1119,7 +1122,7 @@
   "title": "trace-pc-guard 插桩使 try/catch 捕获不到异常",
   "sev": 2,
   "security": "func",
-  "levels": "wwwnn",
+  "levels": "wwwww",
   "observed": "开启 --sanitizer-coverage-trace-pc-guard 后最简单的 try/catch 也捕获不到异常（O0/O1/O2）。",
   "root_cause": "InsertCoverageAheadBlock 把对 __sanitizer_cov_trace_pc_guard 的调用插在异常落地块的 GetException() 之前。",
   "remark": "只在插桩构建中出现。"

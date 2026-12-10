@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-10 18:08",
+ "refreshed_at": "2026-12-10 18:23",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -542,6 +542,13 @@
      "url": "https://gitcode.com/Cangjie/cangjie_test/merge_requests/2741"
     }
    ]
+  },
+  "Cangjie/cangjie_compiler#1491": {
+   "state": "open",
+   "title": "[Bug]: --sanitizer-coverage-trace-pc-guard 在异常落地块的 GetException 之前插入函数调用，try/catch 捕获不到异常",
+   "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1491",
+   "updated_at": "2026-12-10T18:18:32+08:00",
+   "prs": []
   }
  },
  "prs": {
