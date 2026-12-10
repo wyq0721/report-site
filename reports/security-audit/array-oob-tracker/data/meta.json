@@ -1,10 +1,6 @@
 {
  "title": "Array / VArray 越界与优化正确性问题跟踪",
  "site_url": "https://wyq0721.github.io/report-site/reports/security-audit/array-oob-tracker/",
- "tracking_issue": {
-  "repo": "Cangjie/cangjie_compiler",
-  "number": 1472
- },
  "baseline": {
   "repo": "Cangjie/cangjie_compiler",
   "number": 1346
