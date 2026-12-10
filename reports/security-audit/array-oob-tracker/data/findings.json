@@ -396,7 +396,7 @@
   "remark": "数组审计组报告 5.1 节与此重复；其中有符号比较、i64 写死一点，#1346 只在源码分析中提过。",
   "case": null,
   "found_by": "两组都有",
-  "security": "sec"
+  "security": "suspect"
  },
  {
   "id": "#230",
@@ -420,12 +420,12 @@
     "number": 720
    }
   ],
-  "observed": "单元级复现。",
+  "observed": "IR 级复现（nightly opt，cj-barrier-opt 把 gcwrite.struct 换成 memcpy）；VArray 不能含引用，暂无仓颉源码触发路径。",
   "root_cause": "containsRefInStruct / containsRefInArray 的区间过滤。",
   "remark": "数组审计组报告 5.6 节与此重复；另提出“Offset 初值为 -1”，待核实。",
   "case": null,
   "found_by": "两组都有",
-  "security": "sec"
+  "security": "suspect"
  },
  {
   "id": "#235",
@@ -449,7 +449,7 @@
   "remark": "",
   "case": null,
   "found_by": "白盒检视组",
-  "security": "sec"
+  "security": "suspect"
  },
  {
   "id": "1-12",
@@ -672,12 +672,20 @@
    {
     "repo": "Cangjie/cangjie_runtime",
     "number": 760
+   },
+   {
+    "repo": "Cangjie/cangjie_runtime",
+    "number": 755
+   },
+   {
+    "repo": "Cangjie/cangjie_runtime",
+    "number": 1087
    }
   ],
   "prs": [],
   "observed": "skip(0) 返回 16 个元素；[0..=0] 不抛异常；自插入后出现 0。",
   "root_cause": "按容量而不是按大小拷贝；扩容时先替换了 myData。",
-  "remark": "intersperse 的同类问题见 cangjie_runtime#1191；ArrayList.skip(0) 返回容量大小见 cangjie_runtime#760（审计会话查重发现）；闭区间切片与 add(all: self) 未提过。",
+  "remark": "四个子问题均已有 issue：intersperse 空表 → #1191、#760；ArrayList.skip(0) → #760；add(all: self) → #755；闭区间切片越界 → #1087（#1087 同时汇总了以上全部，并称 PR #1946、#1977 在 1.2.0-beta.rc3 上已改变这些行为，nightly 1.3 上仍复现，待核实）。",
   "case": null,
   "found_by": "数组审计组",
   "security": "suspect"
@@ -975,7 +983,7 @@
   "title": "ConstAnalysis 中 OR 常量折叠误写为 &&",
   "sev": 1,
   "src": "ours",
-  "rel": "new",
+  "rel": "dup",
   "area": "CHIR 优化",
   "module": "CHIR ConstAnalysis",
   "levels": "uuuuu",
@@ -983,13 +991,18 @@
   "evidence": "C",
   "issue": {
    "repo": "Cangjie/cangjie_compiler",
-   "number": 1429
+   "number": 1421
   },
-  "related": [],
+  "related": [
+   {
+    "repo": "Cangjie/cangjie_compiler",
+    "number": 1429
+   }
+  ],
   "prs": [],
   "observed": "当前触发不到。",
   "root_cause": "HandleLogicalOp。",
-  "remark": "",
+  "remark": "与 cangjie_compiler#1421 重复（对方先提），我方 #1429 已关闭。",
   "case": null,
   "found_by": "白盒检视组",
   "security": "func"
