@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-10 10:11",
+ "refreshed_at": "2026-12-10 10:16",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -390,6 +390,13 @@
      "url": "https://gitcode.com/Cangjie/cangjie_test/merge_requests/2729"
     }
    ]
+  },
+  "Cangjie/cangjie_compiler#1482": {
+   "state": "open",
+   "title": "[Bug]: ConstAnalysis 把不抛异常的 Array.get(常量下标) 当作越界报错，合法代码无法编译",
+   "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1482",
+   "updated_at": "2026-12-10T09:39:23+08:00",
+   "prs": []
   },
   "Cangjie/llvm-project#241": {
    "state": "open",

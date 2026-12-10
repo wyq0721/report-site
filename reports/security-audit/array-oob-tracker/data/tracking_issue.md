@@ -4,7 +4,7 @@
 
 **可筛选的完整报表（按严重性、责任田、修复状态筛选，含检视覆盖矩阵）：https://wyq0721.github.io/report-site/reports/security-audit/array-oob-tracker/**
 
-本正文由脚本生成：每天自动核对一次 issue / PR 状态，有变化时更新；提交新 issue 后立即更新。正文更新时间：2026-12-10 10:11（北京时间）。请不要手工编辑正文，修改意见请回复评论。
+本正文由脚本生成：每天自动核对一次 issue / PR 状态，有变化时更新；提交新 issue 后立即更新。正文更新时间：2026-12-10 10:16（北京时间）。请不要手工编辑正文，修改意见请回复评论。
 
 ### 期望行为是什么？ | What is the expected behavior?
 
@@ -31,7 +31,7 @@
 
 ### 问题跟踪表
 
-共 40 项。**安全问题 12（未修复 12）、疑似安全 10（未修复 10）**、功能缺陷 18；按严重性：严重 8、高 10、中 18、低 4。表格按安全分类、再按严重性排序。未提单 3、待修复 27、修复中 10、PR 已合入 0、已修复 0、已关闭 0。
+共 40 项。**安全问题 12（未修复 12）、疑似安全 10（未修复 10）**、功能缺陷 18；按严重性：严重 8、高 10、中 18、低 4。表格按安全分类、再按严重性排序。未提单 2、待修复 28、修复中 10、PR 已合入 0、已修复 0、已关闭 0。
 
 | 安全分类 | 严重性 | 问题 | 责任田 | 发现方 | issue | 修复状态 / PR | O0 O1 O2 Os Oz |
 |---|---|---|---|---|---|---|---|
@@ -71,10 +71,10 @@
 | 功能缺陷 | 中 | CPointer<VArray>.write 写入的是栈地址 | CodeGen | 数组审计组 | [cangjie_compiler#1479](https://gitcode.com/Cangjie/cangjie_compiler/issues/1479) | 待修复 | `✗ ✗ ✗ ✗ ✗` |
 | 功能缺陷 | 中 | Array.clone(range) 步长为 Int64.Min 时尺寸回绕为 0 | 标准库 | 数组审计组 | [cangjie_runtime#1377](https://gitcode.com/Cangjie/cangjie_runtime/issues/1377) | 待修复 | `✗ ✗ ✗ ✗ ✗` |
 | 功能缺陷 | 中 | ArrayDeque.grow 的 copyTo 参数写反，元素丢失 | 标准库 | 数组审计组 | [cangjie_runtime#914](https://gitcode.com/Cangjie/cangjie_runtime/issues/914) | 修复中：[!1961](https://gitcode.com/Cangjie/cangjie_test/merge_requests/1961) open、[!1817](https://gitcode.com/Cangjie/cangjie_runtime/merge_requests/1817) closed、[!39](https://gitcode.com/Cangjie/proposal/merge_requests/39) open | `✗ ✗ ✗ ✗ ✗` |
-| 功能缺陷 | 低 | ConstAnalysis 把不抛异常的 Array.get 当作越界报错 | CHIR 优化 | 数组审计组 | 未提单 | 未提单 | `! ! ! ! !` |
 | 功能缺陷 | 低 | ConstAnalysis 中 OR 常量折叠误写为 && | CHIR 优化 | 白盒检视组 | [cangjie_compiler#1429](https://gitcode.com/Cangjie/cangjie_compiler/issues/1429) | 待修复 | `· · · · ·` |
 | 功能缺陷 | 低 | checkedMod 对 Int64.Min % -1 返回 None | CodeGen | 白盒检视组 | [cangjie_compiler#1449](https://gitcode.com/Cangjie/cangjie_compiler/issues/1449) | 修复中：[!2495](https://gitcode.com/Cangjie/cangjie_compiler/merge_requests/2495) open、[!2729](https://gitcode.com/Cangjie/cangjie_test/merge_requests/2729) open | `✗ ✗ ✗ ✗ ✗` |
 | 功能缺陷 | 低 | place-safepoints 嵌套循环计数回绕后不插 poll | LLVM GC | 白盒检视组 | [llvm-project#241](https://gitcode.com/Cangjie/llvm-project/issues/241) | 待修复 | `· · · · ·` |
+| 功能缺陷 | 低 | ConstAnalysis 把不抛异常的 Array.get 当作越界报错 | CHIR 优化 | 数组审计组 | [cangjie_compiler#1482](https://gitcode.com/Cangjie/cangjie_compiler/issues/1482) | 待修复 | `! ! ! ! !` |
 
 五级结果：✗ 运行错误，! 编译期故障，✓ 正确，– 不适用，· 未用仓颉源码端到端复现（只有 IR 级或源码分析）。
 

@@ -927,7 +927,10 @@
   "levels": "kkkkk",
   "platform": "x86_64",
   "evidence": "A",
-  "issue": null,
+  "issue": {
+   "repo": "Cangjie/cangjie_compiler",
+   "number": 1482
+  },
   "related": [],
   "prs": [],
   "observed": "合法代码无法通过编译。",
