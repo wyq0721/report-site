@@ -540,7 +540,10 @@
   "levels": "wwwww",
   "platform": "x86_64",
   "evidence": "A",
-  "issue": null,
+  "issue": {
+   "repo": "Cangjie/cangjie_compiler",
+   "number": 1479
+  },
   "related": [],
   "prs": [],
   "observed": "读回的是栈地址，不是 11、22。",

@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-10 09:43",
+ "refreshed_at": "2026-12-10 09:47",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -224,6 +224,13 @@
    "title": "[Bug]: try 块内 VArray 初始化 lambda 抛出的异常无法被 catch 捕获（VArrayBuilder 没有带异常出口的形式）",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1478",
    "updated_at": "2026-12-10T09:38:07+08:00",
+   "prs": []
+  },
+  "Cangjie/cangjie_compiler#1479": {
+   "state": "open",
+   "title": "[Bug]: CPointer<VArray<T, $N>>.write 只写入 VArray 的地址（8 字节），没有拷贝内容",
+   "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1479",
+   "updated_at": "2026-12-10T09:38:09+08:00",
    "prs": []
   },
   "Cangjie/cangjie_runtime#914": {
