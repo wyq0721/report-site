@@ -1187,7 +1187,10 @@
   "module": "CHIR SanitizerCoverage",
   "platform": "x86_64",
   "evidence": "A",
-  "issue": null,
+  "issue": {
+   "repo": "Cangjie/cangjie_compiler",
+   "number": 1494
+  },
   "related": [
    {
     "repo": "Cangjie/cangjie_compiler",
@@ -1201,7 +1204,7 @@
   "title": "CString.startsWith / endsWith 插桩使用左侧长度",
   "sev": 2,
   "security": "suspect",
-  "levels": "wnnnn",
+  "levels": "wwwww",
   "observed": "CString(\"abcdefgh\").startsWith(CString(\"ab\")) 传给 memcmp hook 的 n=8，needle 只有 3 字节。",
   "root_cause": "GenerateCStringMemCmp 的长度只取 oper1.size。",
   "remark": "String 路径即 cangjie_compiler#1487 第 15 项；CString 路径代码独立，未被覆盖。"
