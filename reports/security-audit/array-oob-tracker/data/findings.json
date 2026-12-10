@@ -685,7 +685,7 @@
   "prs": [],
   "observed": "skip(0) 返回 16 个元素；[0..=0] 不抛异常；自插入后出现 0。",
   "root_cause": "按容量而不是按大小拷贝；扩容时先替换了 myData。",
-  "remark": "四个子问题均已有 issue：intersperse 空表 → #1191、#760；ArrayList.skip(0) → #760；add(all: self) → #755；闭区间切片越界 → #1087（#1087 同时汇总了以上全部，并称 PR #1946、#1977 在 1.2.0-beta.rc3 上已改变这些行为，nightly 1.3 上仍复现，待核实）。",
+  "remark": "四个子问题均已有 issue：intersperse 空表 → #1191、#760；ArrayList.skip(0) → #760；add(all: self) → #755；闭区间切片越界 → #1087。cangjie_runtime PR #1946（11-09 合入 main）曾顺带修正这些行为，但 PR #1977 的提交 deda5a028e（11-11 合入 main）为兼容已发布 SDK，把普通（非 local mode）路径有意恢复成旧行为，所以 main 和 nightly 上仍可复现；修正只保留在 local mode 路径。",
   "case": null,
   "found_by": "数组审计组",
   "security": "suspect"
