@@ -1073,9 +1073,9 @@
   "found_by": "cangjie_compiler#1487 提交者",
   "id": "#1487-14",
   "title": "数组比较插桩 acquireRawData 后没有 releaseRawData",
-  "sev": 1,
+  "sev": 2,
   "security": "func",
-  "observed": "--dump-chir 的 Sanitizer_Coverage 阶段 main 中 acquireRawData 2 次、releaseRawData 0 次。",
+  "observed": "--dump-chir 的 Sanitizer_Coverage 阶段 main 中 acquireRawData 2 次、releaseRawData 0 次。 循环中反复比较时 rawPointer pinned 区域占满堆，OutOfMemory 退出（白盒检视组实测，O0/O2）。",
   "root_cause": "插桩只生成 acquire，没有在 hook 调用后配对 release。",
   "remark": "只在插桩构建中出现；反复比较会累积未释放的 pin。"
  },
@@ -1102,5 +1102,99 @@
   "observed": "\"test\".indexOf(\"12\") 传给 hook 的长度为 4，needle 只有 2 字节，实测 TRACE:4。",
   "root_cause": "SanitizerCoverage::GenerateStringMemCmp 没有取两侧较小长度。",
   "remark": "只在插桩构建中出现；hook 若按该长度读取，会越界读 needle。"
+ },
+ {
+  "src": "ours",
+  "rel": "new",
+  "area": "CHIR 插桩",
+  "module": "CHIR SanitizerCoverage",
+  "platform": "x86_64",
+  "evidence": "A",
+  "issue": null,
+  "related": [],
+  "prs": [],
+  "case": null,
+  "found_by": "白盒检视组",
+  "id": "P15-1",
+  "title": "trace-pc-guard 插桩使 try/catch 捕获不到异常",
+  "sev": 2,
+  "security": "func",
+  "levels": "wwwnn",
+  "observed": "开启 --sanitizer-coverage-trace-pc-guard 后最简单的 try/catch 也捕获不到异常（O0/O1/O2）。",
+  "root_cause": "InsertCoverageAheadBlock 把对 __sanitizer_cov_trace_pc_guard 的调用插在异常落地块的 GetException() 之前。",
+  "remark": "只在插桩构建中出现。"
+ },
+ {
+  "src": "ours",
+  "rel": "new",
+  "area": "CHIR 插桩",
+  "module": "CHIR SanitizerCoverage",
+  "platform": "x86_64",
+  "evidence": "A",
+  "issue": null,
+  "related": [
+   {
+    "repo": "Cangjie/cangjie_compiler",
+    "number": 1487
+   }
+  ],
+  "prs": [],
+  "case": null,
+  "found_by": "白盒检视组",
+  "id": "P15-2",
+  "title": "插桩 acquireRawData 不释放：String 比较、整数 match 在循环中 OutOfMemory",
+  "sev": 2,
+  "security": "func",
+  "levels": "wnwnn",
+  "observed": "trace-memcmp 下 String.startsWith、Array ==，trace-compares 下整数 match，循环 2×10^7 次后 rawPointer pinned 区域占满 256MB 堆，OutOfMemory 退出。",
+  "root_cause": "CreateOneCPointFromList 与 InjectTraceForSwitch 的 acquireRawData 没有配对 releaseRawData。",
+  "remark": "Array 路径即 cangjie_compiler#1487 第 14 项，本条补充其实际后果和 String、switch 两条路径。"
+ },
+ {
+  "src": "ours",
+  "rel": "new",
+  "area": "CHIR 插桩",
+  "module": "CHIR SanitizerCoverage",
+  "platform": "x86_64",
+  "evidence": "A",
+  "issue": null,
+  "related": [],
+  "prs": [],
+  "case": null,
+  "found_by": "白盒检视组",
+  "id": "P15-3",
+  "title": "switch 插桩传给 hook 的 case 表全为 0",
+  "sev": 1,
+  "security": "func",
+  "levels": "onwnn",
+  "observed": "O2 下 __sanitizer_cov_trace_switch 收到的 Cases 数组全为 0。",
+  "root_cause": "CreateArrayForSwitchCaseList 构造了 case 值列表但没有生成 RawArrayLiteralInit 写入数组。",
+  "remark": "只在插桩构建中出现；fuzzer 拿不到 case 值。"
+ },
+ {
+  "src": "ours",
+  "rel": "new",
+  "area": "CHIR 插桩",
+  "module": "CHIR SanitizerCoverage",
+  "platform": "x86_64",
+  "evidence": "A",
+  "issue": null,
+  "related": [
+   {
+    "repo": "Cangjie/cangjie_compiler",
+    "number": 1487
+   }
+  ],
+  "prs": [],
+  "case": null,
+  "found_by": "白盒检视组",
+  "id": "P15-4",
+  "title": "CString.startsWith / endsWith 插桩使用左侧长度",
+  "sev": 2,
+  "security": "suspect",
+  "levels": "wnnnn",
+  "observed": "CString(\"abcdefgh\").startsWith(CString(\"ab\")) 传给 memcmp hook 的 n=8，needle 只有 3 字节。",
+  "root_cause": "GenerateCStringMemCmp 的长度只取 oper1.size。",
+  "remark": "String 路径即 cangjie_compiler#1487 第 15 项；CString 路径代码独立，未被覆盖。"
  }
 ]

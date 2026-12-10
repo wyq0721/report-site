@@ -2161,8 +2161,14 @@
     },
     {
      "value": "其余 --sanitizer-coverage-* 与 --sanitizer 开关",
-     "status": "doing",
+     "status": "done",
      "team": "ours",
+     "note": "18 个已有用例 × 全部 sanitizer-coverage 开关（O0/O2），以及数组/字符串/CString/switch 定向用例：发现 P15-1～P15-4；--sanitizer（ASan 等）未测"
+    },
+    {
+     "value": "--sanitizer（address/thread 等）",
+     "status": "todo",
+     "team": "",
      "note": "见计划 P15"
     }
    ]
