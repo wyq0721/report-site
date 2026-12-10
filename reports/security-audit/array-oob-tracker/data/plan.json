@@ -91,6 +91,20 @@
   "status": "doing"
  },
  {
+  "id": "P15",
+  "title": "插桩开关组合",
+  "detail": "--sanitizer-coverage-*（trace-memcmp、trace-cmp、trace-div、pc-guard 等）、--sanitizer 系列 × 已有用例与数组/字符串比较、切片、ArrayList；同时检视 SanitizerCoverage.cpp 对 Array、VArray、ArrayList、String 的处理",
+  "owner": "白盒检视组",
+  "status": "doing"
+ },
+ {
+  "id": "P16",
+  "title": "Debug 编译器（断言开启）跑全部用例",
+  "detail": "release nightly 断言关闭，编译器内部状态出错但结果碰巧正确的问题看不到（如 #1487 第 11 项）。需要 Debug 构建的 SDK：自行构建或向 #1487 作者借用",
+  "owner": "白盒检视组",
+  "status": "todo"
+ },
+ {
   "id": "P11",
   "title": "r3.cj 大矩阵逐个关闭 pass 差分",
   "detail": "需要约 12 GB 内存的机器，暂无资源",

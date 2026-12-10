@@ -1006,5 +1006,101 @@
   "case": null,
   "found_by": "白盒检视组",
   "security": "func"
+ },
+ {
+  "src": "their",
+  "rel": "new",
+  "area": "CHIR 插桩",
+  "module": "CHIR SanitizerCoverage",
+  "levels": "wwwww",
+  "platform": "x86_64",
+  "evidence": "A",
+  "issue": {
+   "repo": "Cangjie/cangjie_compiler",
+   "number": 1487
+  },
+  "related": [],
+  "prs": [],
+  "case": null,
+  "found_by": "cangjie_compiler#1487 提交者",
+  "id": "#1487-12",
+  "title": "Array 比较插桩按较长一侧长度传给 hook",
+  "sev": 2,
+  "security": "suspect",
+  "observed": "--sanitizer-coverage-trace-memcmp 下 [10,20,30]==[10] 传给 memcmp hook 的长度为 24，短数组只有 8 字节（官方 nightly 20261208 x86_64 实测 TRACE:24）。",
+  "root_cause": "SanitizerCoverage::GenerateArrayCmp 只取左侧长度，没有取两侧较小值。",
+  "remark": "只在插桩构建中出现；hook 若按该长度读取，会越界读短数组。"
+ },
+ {
+  "src": "their",
+  "rel": "new",
+  "area": "CHIR 插桩",
+  "module": "CHIR SanitizerCoverage",
+  "levels": "wwwww",
+  "platform": "x86_64",
+  "evidence": "A",
+  "issue": {
+   "repo": "Cangjie/cangjie_compiler",
+   "number": 1487
+  },
+  "related": [],
+  "prs": [],
+  "case": null,
+  "found_by": "cangjie_compiler#1487 提交者",
+  "id": "#1487-13",
+  "title": "ArrayList 比较插桩用容量代替逻辑大小",
+  "sev": 2,
+  "security": "suspect",
+  "observed": "两个只含 1 个元素的 ArrayList<Int64> 比较时传给 hook 的长度为 128（容量 16 × 8 字节），实测 TRACE:128。",
+  "root_cause": "插桩读取 backing Array 的长度，没有读 ArrayList 的 mySize。",
+  "remark": "只在插桩构建中出现；hook 会读到未初始化的容量槽位。"
+ },
+ {
+  "src": "their",
+  "rel": "new",
+  "area": "CHIR 插桩",
+  "module": "CHIR SanitizerCoverage",
+  "levels": "wwwww",
+  "platform": "x86_64",
+  "evidence": "A",
+  "issue": {
+   "repo": "Cangjie/cangjie_compiler",
+   "number": 1487
+  },
+  "related": [],
+  "prs": [],
+  "case": null,
+  "found_by": "cangjie_compiler#1487 提交者",
+  "id": "#1487-14",
+  "title": "数组比较插桩 acquireRawData 后没有 releaseRawData",
+  "sev": 1,
+  "security": "func",
+  "observed": "--dump-chir 的 Sanitizer_Coverage 阶段 main 中 acquireRawData 2 次、releaseRawData 0 次。",
+  "root_cause": "插桩只生成 acquire，没有在 hook 调用后配对 release。",
+  "remark": "只在插桩构建中出现；反复比较会累积未释放的 pin。"
+ },
+ {
+  "src": "their",
+  "rel": "new",
+  "area": "CHIR 插桩",
+  "module": "CHIR SanitizerCoverage",
+  "levels": "wwwww",
+  "platform": "x86_64",
+  "evidence": "A",
+  "issue": {
+   "repo": "Cangjie/cangjie_compiler",
+   "number": 1487
+  },
+  "related": [],
+  "prs": [],
+  "case": null,
+  "found_by": "cangjie_compiler#1487 提交者",
+  "id": "#1487-15",
+  "title": "String 比较插桩使用左侧长度",
+  "sev": 2,
+  "security": "suspect",
+  "observed": "\"test\".indexOf(\"12\") 传给 hook 的长度为 4，needle 只有 2 字节，实测 TRACE:4。",
+  "root_cause": "SanitizerCoverage::GenerateStringMemCmp 没有取两侧较小长度。",
+  "remark": "只在插桩构建中出现；hook 若按该长度读取，会越界读 needle。"
  }
 ]

@@ -2152,6 +2152,37 @@
      "status": "todo",
      "team": "",
      "note": "需大内存机器"
+    },
+    {
+     "value": "--sanitizer-coverage-trace-memcmp",
+     "status": "done",
+     "team": "their",
+     "note": "#1487 第 12–15 项，官方 nightly 实测复现"
+    },
+    {
+     "value": "其余 --sanitizer-coverage-* 与 --sanitizer 开关",
+     "status": "doing",
+     "team": "ours",
+     "note": "见计划 P15"
+    }
+   ]
+  },
+  {
+   "id": "D13",
+   "name": "编译器构建类型",
+   "added": "2026-12-10",
+   "values": [
+    {
+     "value": "官方 nightly（release，断言关闭）",
+     "status": "done",
+     "team": "两组",
+     "note": "目前所有用例都在这类构建上跑"
+    },
+    {
+     "value": "Debug 构建（断言开启）",
+     "status": "todo",
+     "team": "",
+     "note": "#1487 第 11 项只在此类构建上可见；见计划 P16"
     }
    ]
   }
