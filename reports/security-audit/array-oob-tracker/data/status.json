@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-10 09:50",
+ "refreshed_at": "2026-12-10 09:53",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -238,6 +238,13 @@
    "title": "[Bug]: CPointer<VArray<T, $N>>.write 只写入 VArray 的地址（8 字节），没有拷贝内容",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1479",
    "updated_at": "2026-12-10T09:38:09+08:00",
+   "prs": []
+  },
+  "Cangjie/cangjie_runtime#1377": {
+   "state": "open",
+   "title": "[Bug]: Array.clone(range) 步长接近 Int64.Min/Max 时元素个数计算回绕，返回空数组或抛 NegativeArraySizeException",
+   "url": "https://gitcode.com/Cangjie/cangjie_runtime/issues/1377",
+   "updated_at": "2026-12-10T09:38:16+08:00",
    "prs": []
   },
   "Cangjie/cangjie_runtime#914": {

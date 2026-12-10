@@ -586,7 +586,10 @@
   "levels": "wwwww",
   "platform": "x86_64",
   "evidence": "A",
-  "issue": null,
+  "issue": {
+   "repo": "Cangjie/cangjie_runtime",
+   "number": 1377
+  },
   "related": [],
   "prs": [],
   "observed": "返回空数组，应为 1 个元素。",
