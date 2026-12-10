@@ -586,10 +586,13 @@
   "rel": "new",
   "area": "CodeGen",
   "module": "CodeGen C FFI",
-  "levels": "nnnnn",
+  "levels": "uuuuu",
   "platform": "x86_64",
-  "evidence": "A",
-  "issue": null,
+  "evidence": "B",
+  "issue": {
+   "repo": "Cangjie/cangjie_compiler",
+   "number": 1483
+  },
   "related": [],
   "prs": [],
   "observed": "x86 正确；aarch64 上 sum=1.5，应为 7.5。",

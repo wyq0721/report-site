@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-10 10:16",
+ "refreshed_at": "2026-12-10 10:20",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -238,6 +238,13 @@
    "title": "[Bug]: CPointer<VArray<T, $N>>.write 只写入 VArray 的地址（8 字节），没有拷贝内容",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1479",
    "updated_at": "2026-12-10T09:38:09+08:00",
+   "prs": []
+  },
+  "Cangjie/cangjie_compiler#1483": {
+   "state": "open",
+   "title": "[Bug]: aarch64 上含 VArray 的 @C struct 不被识别为 HFA，C 调用的参数传递错误",
+   "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1483",
+   "updated_at": "2026-12-10T09:39:26+08:00",
    "prs": []
   },
   "Cangjie/cangjie_runtime#1377": {
