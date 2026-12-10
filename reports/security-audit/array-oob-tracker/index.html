@@ -243,10 +243,8 @@ const G={w:["✕","错误"],k:["!","编译期故障"],o:["✓","正确"],n:["–
 const F=D.findings,C=D.coverage,M=D.meta;
 const fixGroup=r=>r._fix==="merged"||r._fix==="fixed"?"done":r._fix==="closed"?"done":r._fix;
 // head
-const ti=M.tracking_issue;
 document.getElementById("head").innerHTML=[
 ["状态","持续跟踪。最近刷新："+esc(D.refreshed_at)+"（北京时间）"],
-["跟踪 issue",ti?`<a href="https://gitcode.com/${esc(ti.repo)}/issues/${ti.number}">${esc(ti.repo.split("/")[1])}#${ti.number}</a>`:"尚未创建"],
 ["起因",`<a href="https://gitcode.com/${esc(M.baseline.repo)}/issues/${M.baseline.number}">${esc(M.baseline.repo.split("/")[1])}#${M.baseline.number}</a>`],
 ["编译器",`<span class="mono">${esc(M.compiler)}</span>`],
 ["复现平台",esc(M.platform)]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
