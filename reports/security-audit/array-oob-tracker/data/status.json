@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-10 14:14",
+ "refreshed_at": "2026-12-10 17:57",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -94,7 +94,22 @@
    "title": "[Bug]: 长度为 0 的 VArray 构造先执行一次初始化循环：回调被错误调用，并向 0 字节栈数组写入（O1+ 下 repeat: 形式编译失败）",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1473",
    "updated_at": "2026-12-10T11:25:48+08:00",
-   "prs": []
+   "prs": [
+    {
+     "repo": "Cangjie/cangjie_compiler",
+     "number": 2500,
+     "state": "open",
+     "title": "fix(codegen): 零长 VArray 构造不进入初始化循环，回调不再被调用",
+     "url": "https://gitcode.com/Cangjie/cangjie_compiler/merge_requests/2500"
+    },
+    {
+     "repo": "Cangjie/cangjie_test",
+     "number": 2740,
+     "state": "open",
+     "title": "test(codegen): 覆盖零长 VArray 构造（回调不应被调用）",
+     "url": "https://gitcode.com/Cangjie/cangjie_test/merge_requests/2740"
+    }
+   ]
   },
   "Cangjie/cangjie_compiler#1465": {
    "state": "open",
@@ -231,7 +246,15 @@
    "title": "cj-generic-intrinsic-opt：RefValue::getTypeInfoGVParam 不检查被调者，函数地址作为实参时会推断出错误的 TypeInfo，泛型屏障被降级为 memcpy",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/235",
    "updated_at": "2026-12-10T12:33:41+08:00",
-   "prs": []
+   "prs": [
+    {
+     "repo": "Cangjie/llvm-project",
+     "number": 732,
+     "state": "open",
+     "title": "fix(gc): 推断形参 TypeInfo 时要求 user 真的调用该函数",
+     "url": "https://gitcode.com/Cangjie/llvm-project/merge_requests/732"
+    }
+   ]
   },
   "Cangjie/llvm-project#239": {
    "state": "open",
@@ -489,6 +512,28 @@
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1429",
    "updated_at": "2026-12-10T12:33:05+08:00",
    "prs": []
+  },
+  "Cangjie/cangjie_compiler#1487": {
+   "state": "open",
+   "title": "[Bug]: CHIR Array / VArray 多项正确性问题集中跟踪（逐条独立复现）",
+   "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1487",
+   "updated_at": "2026-12-10T16:49:12+08:00",
+   "prs": [
+    {
+     "repo": "Cangjie/cangjie_compiler",
+     "number": 2501,
+     "state": "open",
+     "title": "bugfix_ai_review_1",
+     "url": "https://gitcode.com/Cangjie/cangjie_compiler/merge_requests/2501"
+    },
+    {
+     "repo": "Cangjie/cangjie_test",
+     "number": 2741,
+     "state": "open",
+     "title": "bugfix_ai_review_1",
+     "url": "https://gitcode.com/Cangjie/cangjie_test/merge_requests/2741"
+    }
+   ]
   }
  },
  "prs": {
