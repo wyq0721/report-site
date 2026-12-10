@@ -13,6 +13,10 @@
   set-issue ID REPO#N   给某条发现登记 issue（例如 set-issue 1-10 Cangjie/llvm-project#245），然后 refresh
   add-finding FILE      追加一条发现（JSON 对象），然后 refresh
   set-plan ID STATUS    修改排查计划状态（todo / doing / done / hold），然后 refresh
+  triage-filed BATCH ID REPO#N  待确认批次中某项已提交社区 issue，然后 refresh
+
+待确认批次（meta.json 的 triage_batches）：明文清单和访问密码只在 GitCode 私有暂存仓；refresh 时读取
+清单和确认指令，生成加密的 <path>/index.html 子页。确认方式见 triage.py。
 
 通用选项：--offline（不访问 API）、--no-push。
 环境变量：GC_TOKEN（GitCode API）、GC_NAME / GC_EMAIL（提交作者与 Signed-off-by）、
@@ -38,6 +42,7 @@ ROOT = Path(__file__).resolve().parents[2]
 REPORT = ROOT / "reports/security-audit/array-oob-tracker"
 DATA = REPORT / "data"
 TEMPLATE = Path(__file__).with_name("template.html")
+TRIAGE_TEMPLATE = Path(__file__).with_name("triage_template.html")
 API = "https://api.gitcode.com/api/v5"
 TZ = dt.timezone(dt.timedelta(hours=8))
 SEV = {4: "严重", 3: "高", 2: "中", 1: "低"}
@@ -208,6 +213,20 @@ def build_page(findings, cov, plan, meta, status):
     (REPORT / "index.html").write_text(page, encoding="utf-8")
 
 
+def build_triage(online, refreshed_at):
+    """待确认批次子页：明文数据和密码从私有暂存仓读取，站点只写加密页面。离线时不重新生成。"""
+    if not online:
+        return
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import triage
+    for cfg in load("meta.json").get("triage_batches", []):
+        batch, _, password = triage.load_batch(api, cfg)
+        status = triage.fetch(api, cfg["staging_repo"], batch)
+        out = REPORT / cfg["path"] / "index.html"
+        triage.build(TRIAGE_TEMPLATE, out, cfg, batch, status, password, refreshed_at)
+        print(f"子页已生成（加密）：{out}")
+
+
 # ---------------------------------------------------------------- git
 def git(*args, check=True):
     return subprocess.run(["git", "-C", str(ROOT), *args], check=check, text=True, capture_output=True)
@@ -263,6 +282,7 @@ def refresh(args, message="array-oob-tracker: 刷新 issue / PR 状态与报表"
             status = load("status.json") if (DATA / "status.json").exists() else {"refreshed_at": now(), "issues": {}, "prs": {}}
         build_page(findings, cov, plan, meta, status)
         print(f"页面已生成：{REPORT / 'index.html'}")
+        build_triage(online, status.get("refreshed_at", now()))
         if not pushing:
             return
         if not commit(message):
@@ -330,6 +350,24 @@ def cmd_set_plan(args):
     refresh(args, f"array-oob-tracker: 计划 {args.id} 状态改为 {args.status}", mutate)
 
 
+def cmd_triage_filed(args):
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import triage
+    ref = parse_ref(args.ref)
+    cfg = next((c for c in load("meta.json").get("triage_batches", []) if c["batch"] == args.batch), None)
+    if not cfg:
+        raise SystemExit(f"meta.json 中没有批次 {args.batch}")
+    batch, sha, _ = triage.load_batch(api, cfg)
+    it = next((x for x in batch["items"] if x["id"] == args.id), None)
+    if not it:
+        raise SystemExit(f"批次 {args.batch} 中没有 {args.id}")
+    it["community"] = f"{ref['repo']}#{ref['number']}"
+    assisted = os.environ.get("TRACKER_ASSISTED_BY", "Claude")
+    triage.save_batch(api, cfg, batch, sha, f"{args.id} 已提交社区 issue {it['community']}\n\nAssisted-by: {assisted}\n"
+                      f"Signed-off-by: {os.environ['GC_NAME']} <{os.environ['GC_EMAIL']}>")
+    refresh(args, f"array-oob-tracker: 待确认批次 {args.batch} 的 {args.id} 已提交社区 issue")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--offline", action="store_true")
@@ -349,9 +387,13 @@ def main():
     p = sub.add_parser("set-plan")
     p.add_argument("id")
     p.add_argument("status", choices=["todo", "doing", "done", "hold"])
+    t = sub.add_parser("triage-filed")
+    t.add_argument("batch")
+    t.add_argument("id")
+    t.add_argument("ref")
     args = ap.parse_args()
     {"refresh": refresh, "set-issue": cmd_set_issue, "add-finding": cmd_add_finding,
-     "set-plan": cmd_set_plan}[args.cmd](args)
+     "set-plan": cmd_set_plan, "triage-filed": cmd_triage_filed}[args.cmd](args)
 
 
 if __name__ == "__main__":
