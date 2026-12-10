@@ -1163,7 +1163,10 @@
   "module": "CHIR SanitizerCoverage",
   "platform": "x86_64",
   "evidence": "A",
-  "issue": null,
+  "issue": {
+   "repo": "Cangjie/cangjie_compiler",
+   "number": 1493
+  },
   "related": [],
   "prs": [],
   "case": null,
@@ -1172,7 +1175,7 @@
   "title": "switch 插桩传给 hook 的 case 表全为 0",
   "sev": 1,
   "security": "func",
-  "levels": "onwnn",
+  "levels": "nnwww",
   "observed": "O2 下 __sanitizer_cov_trace_switch 收到的 Cases 数组全为 0。",
   "root_cause": "CreateArrayForSwitchCaseList 构造了 case 值列表但没有生成 RawArrayLiteralInit 写入数组。",
   "remark": "只在插桩构建中出现；fuzzer 拿不到 case 值。"

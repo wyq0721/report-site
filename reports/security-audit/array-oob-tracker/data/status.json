@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-10 18:28",
+ "refreshed_at": "2026-12-10 18:33",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -555,6 +555,13 @@
    "title": "[Bug]: 覆盖率插桩 acquireRawData 后不释放，循环中比较大量不同对象（String/Array/整数 match）导致 Out of memory",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1492",
    "updated_at": "2026-12-10T18:18:36+08:00",
+   "prs": []
+  },
+  "Cangjie/cangjie_compiler#1493": {
+   "state": "open",
+   "title": "[Bug]: --sanitizer-coverage-trace-compares 传给 __sanitizer_cov_trace_switch 的 case 列表全是 0",
+   "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1493",
+   "updated_at": "2026-12-10T18:18:39+08:00",
    "prs": []
   }
  },
