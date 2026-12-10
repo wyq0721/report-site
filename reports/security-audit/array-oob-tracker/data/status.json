@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-10 12:38",
+ "refreshed_at": "2026-12-10 14:14",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -32,9 +32,16 @@
     {
      "repo": "Cangjie/llvm-project",
      "number": 726,
-     "state": "open",
+     "state": "closed",
      "title": "fix(cj-simple-opt): 补齐 ICmpOptimization 的三处健全性缺口，避免误删数组越界检查",
      "url": "https://gitcode.com/Cangjie/llvm-project/merge_requests/726"
+    },
+    {
+     "repo": "Cangjie/llvm-project",
+     "number": 729,
+     "state": "open",
+     "title": "fix(cj-simple-opt): only treat an array's length field as a length",
+     "url": "https://gitcode.com/Cangjie/llvm-project/merge_requests/729"
     }
    ]
   },
@@ -47,9 +54,16 @@
     {
      "repo": "Cangjie/llvm-project",
      "number": 726,
-     "state": "open",
+     "state": "closed",
      "title": "fix(cj-simple-opt): 补齐 ICmpOptimization 的三处健全性缺口，避免误删数组越界检查",
      "url": "https://gitcode.com/Cangjie/llvm-project/merge_requests/726"
+    },
+    {
+     "repo": "Cangjie/llvm-project",
+     "number": 730,
+     "state": "open",
+     "title": "fix(cj-simple-opt): require nsw before trusting a sum as non-negative",
+     "url": "https://gitcode.com/Cangjie/llvm-project/merge_requests/730"
     }
    ]
   },
@@ -62,9 +76,16 @@
     {
      "repo": "Cangjie/llvm-project",
      "number": 726,
-     "state": "open",
+     "state": "closed",
      "title": "fix(cj-simple-opt): 补齐 ICmpOptimization 的三处健全性缺口，避免误删数组越界检查",
      "url": "https://gitcode.com/Cangjie/llvm-project/merge_requests/726"
+    },
+    {
+     "repo": "Cangjie/llvm-project",
+     "number": 731,
+     "state": "open",
+     "title": "fix(cj-simple-opt): tighten the icmp relation used to drop bounds checks",
+     "url": "https://gitcode.com/Cangjie/llvm-project/merge_requests/731"
     }
    ]
   },
