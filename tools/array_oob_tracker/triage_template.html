@@ -219,6 +219,7 @@ pre{overflow-x:auto;background:var(--soft);border-radius:6px;padding:14px 16px;f
 <li><code>/owner 姓名</code> 认领</li>
 </ul>
 <p style="margin:0">有仓库权限的同事也可以直接打标签「已确认」「不是问题」「重复」「已修复」，标签优先于评论。看不到暂存仓的同事请联系本页维护人加入仓库成员。</p>
+<p id="invite" style="margin:8px 0 0" hidden></p>
 </div>
 <p>确认为问题后，由我方按社区 bug-report 模板改写成正式 issue 提交，并在本页标为“已提社区”，之后转入<a href="../">已提单问题</a>页跟踪修复进度。</p>
 </section>
@@ -255,12 +256,14 @@ const GN={semachir:"Sema / CHIR",codegen:"CodeGen",llvm:"LLVM 后端",macroparse
 const I=D.items,M=D.meta;
 const cls=r=>r._c.cls||r.security;
 document.getElementById("tabn").textContent=I.length;
+if(M.invite){const iv=document.getElementById("invite");iv.hidden=false;iv.innerHTML=`还没加入暂存仓？用<a href="${esc(M.invite.url)}">邀请链接</a>加入（${esc(M.invite.expires)} 过期，无需审核，请勿外传）。`}
 const ghref=r=>{const m=/^(?:Cangjie\/)?([\w-]+)#(\d+)$/.exec(r||"");return m?`<a href="https://gitcode.com/Cangjie/${m[1]}/issues/${m[2]}">${esc(m[1])}#${m[2]}</a>`:esc(r)};
 document.getElementById("head").innerHTML=[
 ["状态","待开发同事确认。最近刷新："+esc(D.refreshed_at)+"（北京时间）"],
 ["来源",esc(M.source)],
 ["范围",esc(M.scope)],
 ["暂存仓",`<a href="https://gitcode.com/${esc(M.staging_repo)}/issues">${esc(M.staging_repo)}</a>（私有）`],
+...(M.invite?[["加入暂存仓",`<a href="${esc(M.invite.url)}">邀请链接</a>（${esc(M.invite.expires)} 过期；${esc(M.invite.note||"")}）`]]:[]),
 ["复现环境",`<span class="mono">${esc(M.compiler)}</span>，${esc(M.platform)}`]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
 const n=fn=>I.filter(fn).length;
 document.getElementById("glance").innerHTML=[
