@@ -1,18 +1,18 @@
 {
- "refreshed_at": "2026-12-10 10:35",
+ "refreshed_at": "2026-12-10 12:38",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
    "title": "[Bug]: std.core Array.skip(0) 对切片保留旧 start，返回值下标访问越界读写堆（safe 代码可触发）",
    "url": "https://gitcode.com/Cangjie/cangjie_runtime/issues/1349",
-   "updated_at": "2026-12-10T10:26:18+08:00",
+   "updated_at": "2026-12-10T11:27:09+08:00",
    "prs": []
   },
   "Cangjie/llvm-project#245": {
    "state": "open",
    "title": "[Bug]: cj-simple-range-analysis 漏处理 UGT/UGE，O2 下删掉 arr[x - 1] 的边界检查",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/245",
-   "updated_at": "2026-12-10T10:26:28+08:00",
+   "updated_at": "2026-12-10T11:27:46+08:00",
    "prs": [
     {
      "repo": "Cangjie/llvm-project",
@@ -27,7 +27,7 @@
    "state": "open",
    "title": "[Bug]: cj-simple-opt 的 isLoadFromArray 把数组中读出的任意元素当作非负数，O2 下 arr[idx] 的越界检查被删除",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/246",
-   "updated_at": "2026-12-10T10:26:37+08:00",
+   "updated_at": "2026-12-10T11:27:52+08:00",
    "prs": [
     {
      "repo": "Cangjie/llvm-project",
@@ -42,7 +42,7 @@
    "state": "open",
    "title": "[Bug]: cj-simple-opt 的 isPositiveOrZeroValue 对 add、mul 不检查 nsw，@OverflowWrapping 回绕为负的下标越过 O2 的越界检查",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/247",
-   "updated_at": "2026-12-10T10:26:54+08:00",
+   "updated_at": "2026-12-10T11:27:59+08:00",
    "prs": [
     {
      "repo": "Cangjie/llvm-project",
@@ -57,7 +57,7 @@
    "state": "open",
    "title": "[Bug]: cj-simple-opt 的 ICmpOptimization 三处误判（块支配代替边支配、V < (V | C)、len - 1 下溢），O2 下越界检查被删除",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/248",
-   "updated_at": "2026-12-10T10:27:03+08:00",
+   "updated_at": "2026-12-10T11:28:06+08:00",
    "prs": [
     {
      "repo": "Cangjie/llvm-project",
@@ -72,7 +72,7 @@
    "state": "open",
    "title": "[Bug]: 长度为 0 的 VArray 构造先执行一次初始化循环：回调被错误调用，并向 0 字节栈数组写入（O1+ 下 repeat: 形式编译失败）",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1473",
-   "updated_at": "2026-12-10T10:27:13+08:00",
+   "updated_at": "2026-12-10T11:25:48+08:00",
    "prs": []
   },
   "Cangjie/cangjie_compiler#1465": {
@@ -86,7 +86,7 @@
    "state": "open",
    "title": "cj-pea：跨循环迭代存活的对象被栈分配到同一个 alloca，O1/O2 下 prev/cur 别名导致结果错误",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/231",
-   "updated_at": "2026-12-10T10:27:26+08:00",
+   "updated_at": "2026-12-10T11:24:23+08:00",
    "prs": [
     {
      "repo": "Cangjie/llvm-project",
@@ -108,7 +108,7 @@
    "state": "open",
    "title": "CodeGen：IsSizeTrustedInCompileUnit 按字符串前缀判断「同一根包」，foo 与 foobar 被视为同一模块，跨模块分配使用编译期对象大小，依赖库升级后堆越界写",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1444",
-   "updated_at": "2026-12-10T10:27:34+08:00",
+   "updated_at": "2026-12-10T11:22:21+08:00",
    "prs": [
     {
      "repo": "Cangjie/cangjie_compiler",
@@ -116,6 +116,13 @@
      "state": "open",
      "title": "fix(codegen): 同根包判定改为比较完整根包名，避免跨模块使用编译期大小",
      "url": "https://gitcode.com/Cangjie/cangjie_compiler/merge_requests/2494"
+    },
+    {
+     "repo": "Cangjie/cangjie_test",
+     "number": 2735,
+     "state": "open",
+     "title": "test(codegen): cover trusted size across module roots",
+     "url": "https://gitcode.com/Cangjie/cangjie_test/merge_requests/2735"
     }
    ]
   },
@@ -123,7 +130,7 @@
    "state": "open",
    "title": "O2 下连续把引用字段/数组元素置为 None 会被 MemCpyOpt / LoopIdiomRecognize 合并成 memset，cj-gcinstr-restore 无法恢复，写屏障（SATB 旧值记录）丢失",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/242",
-   "updated_at": "2026-12-10T10:27:43+08:00",
+   "updated_at": "2026-12-10T11:24:45+08:00",
    "prs": [
     {
      "repo": "Cangjie/llvm-project",
@@ -138,35 +145,35 @@
    "state": "open",
    "title": "[Bug]: GetRefToArrayElem 把数组元素的按值读取改成引用，字段读取被挪到后续写调用之后，O2/Os/Oz 静默读到新值",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1474",
-   "updated_at": "2026-12-09T18:53:45+08:00",
+   "updated_at": "2026-12-10T11:25:55+08:00",
    "prs": []
   },
   "Cangjie/cangjie_compiler#1475": {
    "state": "open",
    "title": "[Bug]: GetRefToArrayElem 使闭包捕获数组元素的引用，ClosureConversion 生成的装箱对象未初始化，O2/Os/Oz 闭包读到 0",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1475",
-   "updated_at": "2026-12-09T18:53:52+08:00",
+   "updated_at": "2026-12-10T11:26:02+08:00",
    "prs": []
   },
   "Cangjie/cangjie_compiler#1476": {
    "state": "open",
    "title": "[Bug]: ReachingDefinitionAnalysis 不处理 VARRAY_SET，冗余加载消除复用了写入前的结构体值，O2/Os/Oz 静默读到旧值",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1476",
-   "updated_at": "2026-12-09T18:53:58+08:00",
+   "updated_at": "2026-12-10T11:26:09+08:00",
    "prs": []
   },
   "Cangjie/cangjie_runtime#1350": {
    "state": "open",
    "title": "[Bug]: ArrayList(Collection) 直接采用 toArray() 的结果，start 不为 0 时读、比较、迭代、写入错位（所有优化级别）",
    "url": "https://gitcode.com/Cangjie/cangjie_runtime/issues/1350",
-   "updated_at": "2026-12-09T19:17:37+08:00",
+   "updated_at": "2026-12-10T11:27:16+08:00",
    "prs": []
   },
   "Cangjie/llvm-project#249": {
    "state": "open",
    "title": "[Bug]: cj-pea 栈分配并提升 CJ_MCC_NewObjArray 后，每轮循环不再清零，下一轮读到上一轮写入的对象",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/249",
-   "updated_at": "2026-12-09T18:46:54+08:00",
+   "updated_at": "2026-12-10T11:28:13+08:00",
    "prs": []
   },
   "Cangjie/cangjie_compiler#1448": {
@@ -180,14 +187,14 @@
    "state": "open",
    "title": "IRCE：仓颉新增的 optimizeNUWCompare 改写成功后，即使循环拆分失败，也会把范围检查折叠成常量，导致数组边界检查被删除",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/232",
-   "updated_at": "2026-12-10T10:27:52+08:00",
+   "updated_at": "2026-12-10T12:33:31+08:00",
    "prs": []
   },
   "Cangjie/llvm-project#230": {
    "state": "open",
    "title": "cj-barrier-opt: containsRefInStruct/containsRefInArray 区间判定漏判子区间内 GC 引用，误删写屏障",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/230",
-   "updated_at": "2026-12-10T10:28:00+08:00",
+   "updated_at": "2026-12-10T12:33:20+08:00",
    "prs": [
     {
      "repo": "Cangjie/llvm-project",
@@ -202,7 +209,7 @@
    "state": "open",
    "title": "cj-generic-intrinsic-opt：RefValue::getTypeInfoGVParam 不检查被调者，函数地址作为实参时会推断出错误的 TypeInfo，泛型屏障被降级为 memcpy",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/235",
-   "updated_at": "2026-12-10T10:28:10+08:00",
+   "updated_at": "2026-12-10T12:33:41+08:00",
    "prs": []
   },
   "Cangjie/llvm-project#239": {
@@ -223,42 +230,42 @@
    "state": "open",
    "title": "[Bug]: 同一段 unsafe 的 zeroValue<Nothing>() 在泛型（O0/O1 抛异常）与实例化（O2 起不抛）下行为不一致",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1484",
-   "updated_at": "2026-12-10T10:23:19+08:00",
+   "updated_at": "2026-12-10T11:26:58+08:00",
    "prs": []
   },
   "Cangjie/cangjie_compiler#1478": {
    "state": "open",
    "title": "[Bug]: try 块内 VArray 初始化 lambda 抛出的异常无法被 catch 捕获（VArrayBuilder 没有带异常出口的形式）",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1478",
-   "updated_at": "2026-12-10T09:38:07+08:00",
+   "updated_at": "2026-12-10T11:26:16+08:00",
    "prs": []
   },
   "Cangjie/cangjie_compiler#1480": {
    "state": "open",
    "title": "[Bug]: VArray 元素数 >= 65536 作为泛型实参时，TypeInfo 字段数按 16 位截断，运行期 WriteGeneric abort",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1480",
-   "updated_at": "2026-12-10T09:38:13+08:00",
+   "updated_at": "2026-12-10T11:26:29+08:00",
    "prs": []
   },
   "Cangjie/cangjie_compiler#1479": {
    "state": "open",
    "title": "[Bug]: CPointer<VArray<T, $N>>.write 只写入 VArray 的地址（8 字节），没有拷贝内容",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1479",
-   "updated_at": "2026-12-10T09:38:09+08:00",
+   "updated_at": "2026-12-10T11:26:23+08:00",
    "prs": []
   },
   "Cangjie/cangjie_compiler#1483": {
    "state": "open",
    "title": "[Bug]: aarch64 上含 VArray 的 @C struct 不被识别为 HFA，C 调用的参数传递错误",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1483",
-   "updated_at": "2026-12-10T09:39:26+08:00",
+   "updated_at": "2026-12-10T11:26:51+08:00",
    "prs": []
   },
   "Cangjie/cangjie_runtime#1377": {
    "state": "open",
    "title": "[Bug]: Array.clone(range) 步长接近 Int64.Min/Max 时元素个数计算回绕，返回空数组或抛 NegativeArraySizeException",
    "url": "https://gitcode.com/Cangjie/cangjie_runtime/issues/1377",
-   "updated_at": "2026-12-10T09:38:16+08:00",
+   "updated_at": "2026-12-10T11:27:23+08:00",
    "prs": []
   },
   "Cangjie/cangjie_runtime#914": {
@@ -334,11 +341,40 @@
     }
    ]
   },
+  "Cangjie/cangjie_runtime#755": {
+   "state": "open",
+   "title": "[Bug]: ArrayList.add(all:, at:) 自插入触发扩容时会破坏列表数据",
+   "url": "https://gitcode.com/Cangjie/cangjie_runtime/issues/755",
+   "updated_at": "2026-08-08T00:45:04+08:00",
+   "prs": [
+    {
+     "repo": "Cangjie/cangjie_runtime",
+     "number": 1664,
+     "state": "open",
+     "title": "「社区学习赛」fix(collection): 修复 ArrayList 自插入扩容数据损坏",
+     "url": "https://gitcode.com/Cangjie/cangjie_runtime/merge_requests/1664"
+    },
+    {
+     "repo": "Cangjie/cangjie_test",
+     "number": 1984,
+     "state": "open",
+     "title": "「社区学习赛」test(collection): 增加 ArrayList 自插入回归测试",
+     "url": "https://gitcode.com/Cangjie/cangjie_test/merge_requests/1984"
+    }
+   ]
+  },
+  "Cangjie/cangjie_runtime#1087": {
+   "state": "open",
+   "title": "[Bug]: PR #1946、#1977 前后 ArrayList 和 Rune 行为差异",
+   "url": "https://gitcode.com/Cangjie/cangjie_runtime/issues/1087",
+   "updated_at": "2026-11-21T02:12:18+08:00",
+   "prs": []
+  },
   "Cangjie/cangjie_compiler#1481": {
    "state": "open",
    "title": "[Bug]: 编译期求值 VArray 越界：InterpretVArrayGet 判断差 1 且不检查多维外层下标，编译器崩溃（ICE）",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1481",
-   "updated_at": "2026-12-10T09:39:19+08:00",
+   "updated_at": "2026-12-10T11:26:37+08:00",
    "prs": []
   },
   "Cangjie/llvm-project#244": {
@@ -366,14 +402,14 @@
    "state": "open",
    "title": "cj-barrier-split 的引用位置扫描在区间不从 0 开始时会计入区间外的引用（与 #230 同族，当前触发不到）",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/233",
-   "updated_at": "2026-12-07T15:56:57+08:00",
+   "updated_at": "2026-12-10T12:33:51+08:00",
    "prs": []
   },
   "Cangjie/llvm-project#237": {
    "state": "open",
    "title": "cj-object-reuse-opt：生命周期按线性指令编号计算，忽略循环回边，循环外对象的内存可能被循环内对象复用（当前触发不到）",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/237",
-   "updated_at": "2026-12-07T16:25:27+08:00",
+   "updated_at": "2026-12-10T12:34:05+08:00",
    "prs": []
   },
   "Cangjie/llvm-project#234": {
@@ -409,21 +445,28 @@
    "state": "open",
    "title": "[Bug]: ConstAnalysis 把不抛异常的 Array.get(常量下标) 当作越界报错，合法代码无法编译",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1482",
-   "updated_at": "2026-12-10T09:39:23+08:00",
+   "updated_at": "2026-12-10T11:26:44+08:00",
    "prs": []
   },
   "Cangjie/llvm-project#241": {
    "state": "open",
    "title": "place-safepoints：mustBeCJFiniteCountedLoop 用 64 位无检查乘法累计嵌套循环次数，回绕后把超长循环当作短计数循环，不插入回边 safepoint",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/241",
-   "updated_at": "2026-12-08T15:22:30+08:00",
+   "updated_at": "2026-12-10T12:34:14+08:00",
+   "prs": []
+  },
+  "Cangjie/cangjie_compiler#1421": {
+   "state": "open",
+   "title": "[Bug]: ConstAnalysis HandleLogicalOp OR 分支误用 && 代替 ||（休眠）",
+   "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1421",
+   "updated_at": "2026-12-02T15:09:28+08:00",
    "prs": []
   },
   "Cangjie/cangjie_compiler#1429": {
-   "state": "open",
+   "state": "closed",
    "title": "CHIR ConstAnalysis: HandleLogicalOp 中 OR 的常量折叠疑似误用 &&（当前不可达）",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1429",
-   "updated_at": "2026-12-03T15:43:37+08:00",
+   "updated_at": "2026-12-10T12:33:05+08:00",
    "prs": []
   }
  },
