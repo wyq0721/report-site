@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-10 09:53",
+ "refreshed_at": "2026-12-10 09:57",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -319,6 +319,13 @@
      "url": "https://gitcode.com/Cangjie/cangjie_test/merge_requests/1988"
     }
    ]
+  },
+  "Cangjie/cangjie_compiler#1481": {
+   "state": "open",
+   "title": "[Bug]: 编译期求值 VArray 越界：InterpretVArrayGet 判断差 1 且不检查多维外层下标，编译器崩溃（ICE）",
+   "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1481",
+   "updated_at": "2026-12-10T09:39:19+08:00",
+   "prs": []
   },
   "Cangjie/llvm-project#244": {
    "state": "open",

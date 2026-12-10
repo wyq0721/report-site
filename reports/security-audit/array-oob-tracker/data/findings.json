@@ -657,10 +657,13 @@
   "rel": "new",
   "area": "CHIR 编译期求值",
   "module": "BCHIRInterpreter",
-  "levels": "kkooo",
+  "levels": "okkoo",
   "platform": "x86_64",
   "evidence": "A",
-  "issue": null,
+  "issue": {
+   "repo": "Cangjie/cangjie_compiler",
+   "number": 1481
+  },
   "related": [],
   "prs": [],
   "observed": "O0 / O1 编译器段错误；O2 起被 RangePropagation 提前报错掩盖。",

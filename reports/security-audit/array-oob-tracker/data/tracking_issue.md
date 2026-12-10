@@ -4,7 +4,7 @@
 
 **可筛选的完整报表（按严重性、责任田、修复状态筛选，含检视覆盖矩阵）：https://wyq0721.github.io/report-site/reports/security-audit/array-oob-tracker/**
 
-本正文由脚本生成：每天自动核对一次 issue / PR 状态，有变化时更新；提交新 issue 后立即更新。正文更新时间：2026-12-10 09:53（北京时间）。请不要手工编辑正文，修改意见请回复评论。
+本正文由脚本生成：每天自动核对一次 issue / PR 状态，有变化时更新；提交新 issue 后立即更新。正文更新时间：2026-12-10 09:57（北京时间）。请不要手工编辑正文，修改意见请回复评论。
 
 ### 期望行为是什么？ | What is the expected behavior?
 
@@ -31,7 +31,7 @@
 
 ### 问题跟踪表
 
-共 40 项：严重 8、高 10、中 18、低 4。未提单 5、待修复 26、修复中 9、PR 已合入 0、已修复 0、已关闭 0。
+共 40 项：严重 8、高 10、中 18、低 4。未提单 4、待修复 27、修复中 9、PR 已合入 0、已修复 0、已关闭 0。
 
 | 严重性 | 问题 | 责任田 | 发现方 | issue | 修复状态 / PR | O0 O1 O2 Os Oz |
 |---|---|---|---|---|---|---|
@@ -53,7 +53,6 @@
 | 高 | RLE 不处理 VARRAY_SET，读到旧的结构体快照 | CHIR 优化 | 数组审计组 | [cangjie_compiler#1476](https://gitcode.com/Cangjie/cangjie_compiler/issues/1476) | 待修复 | `✓ ✓ ✗ ✗ ✗` |
 | 高 | VArray<T, $0> 构造循环向 0 字节数组写入 | CodeGen | 数组审计组 | [cangjie_compiler#1473](https://gitcode.com/Cangjie/cangjie_compiler/issues/1473) | 待修复 | `✗ ✗ ✗ ✗ ✗` |
 | 高 | PEA 栈化 NewObjArray 后，循环内不再清零 | LLVM 优化 | 数组审计组 | [llvm-project#249](https://gitcode.com/Cangjie/llvm-project/issues/249) | 待修复 | `✓ ✓ ✗ ✗ ✗` |
-| 中 | 编译期求值的 VArray 越界判断差 1，编译器崩溃 | CHIR 编译期求值 | 数组审计组 | 未提单 | 未提单 | `! ! ✓ ✓ ✓` |
 | 中 | 编译期求值不检查多维 VArray 的外层下标 | CHIR 编译期求值 | 数组审计组 | 未提单 | 未提单 | `! ! ! ! !` |
 | 中 | ArrayLambdaOpt 去掉了 zeroValue<Nothing> 应抛的异常 | CHIR 优化 | 数组审计组 | 未提单 | 未提单 | `✓ ✓ ✗ ✗ ✗` |
 | 中 | ARM64 C FFI 把含 VArray 的 @C struct 当成非 HFA | CodeGen | 数组审计组 | 未提单 | 未提单 | `– – – – –` |
@@ -64,6 +63,7 @@
 | 中 | cj-loop-float-opt 超过 2^53 后结果与 IEEE 754 不同 | LLVM 优化 | 白盒检视组 | [llvm-project#236](https://gitcode.com/Cangjie/llvm-project/issues/236) | 待修复 | `✓ ✓ ✗ ✗ ✓` |
 | 中 | cj-object-reuse-opt 生命周期计算忽略循环回边 | LLVM 优化 | 两组都有 | [llvm-project#237](https://gitcode.com/Cangjie/llvm-project/issues/237) | 待修复 | `· · · · ·` |
 | 中 | 运行时函数被标为 speculatable，循环内 x as I 被提前执行后 abort | LLVM 运行时约定 | 白盒检视组 | [llvm-project#244](https://gitcode.com/Cangjie/llvm-project/issues/244) | 待修复 | `✓ ✗ ✗ ✗ ✗` |
+| 中 | 编译期求值的 VArray 越界判断差 1，编译器崩溃 | CHIR 编译期求值 | 数组审计组 | [cangjie_compiler#1481](https://gitcode.com/Cangjie/cangjie_compiler/issues/1481) | 待修复 | `✓ ! ! ✓ ✓` |
 | 中 | try 内 VArray 构造 lambda 抛出的异常 catch 不到 | CodeGen | 数组审计组 | [cangjie_compiler#1478](https://gitcode.com/Cangjie/cangjie_compiler/issues/1478) | 待修复 | `✗ ✗ ✗ ✗ ✗` |
 | 中 | 结构体对齐后大小回绕，CJFillMetadata 32 位计数器死循环 | LLVM GC | 两组都有 | [llvm-project#239](https://gitcode.com/Cangjie/llvm-project/issues/239) | 待修复 | `! ! ! ! !` |
 | 中 | CPointer<VArray>.write 写入的是栈地址 | CodeGen | 数组审计组 | [cangjie_compiler#1479](https://gitcode.com/Cangjie/cangjie_compiler/issues/1479) | 待修复 | `✗ ✗ ✗ ✗ ✗` |
