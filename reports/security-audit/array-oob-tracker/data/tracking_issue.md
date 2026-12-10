@@ -4,7 +4,7 @@
 
 **可筛选的完整报表（按严重性、责任田、修复状态筛选，含检视覆盖矩阵）：https://wyq0721.github.io/report-site/reports/security-audit/array-oob-tracker/**
 
-本正文由脚本生成：每天自动核对一次 issue / PR 状态，有变化时更新；提交新 issue 后立即更新。正文更新时间：2026-12-09 19:03（北京时间）。请不要手工编辑正文，修改意见请回复评论。
+本正文由脚本生成：每天自动核对一次 issue / PR 状态，有变化时更新；提交新 issue 后立即更新。正文更新时间：2026-12-10 09:43（北京时间）。请不要手工编辑正文，修改意见请回复评论。
 
 ### 期望行为是什么？ | What is the expected behavior?
 
@@ -31,20 +31,20 @@
 
 ### 问题跟踪表
 
-共 40 项：严重 8、高 10、中 18、低 4。未提单 9、待修复 27、修复中 4、PR 已合入 0、已修复 0、已关闭 0。
+共 40 项：严重 8、高 10、中 18、低 4。未提单 8、待修复 23、修复中 9、PR 已合入 0、已修复 0、已关闭 0。
 
 | 严重性 | 问题 | 责任田 | 发现方 | issue | 修复状态 / PR | O0 O1 O2 Os Oz |
 |---|---|---|---|---|---|---|
-| 严重 | 按字符串前缀判断是否同包，依赖库升级后堆越界写 | CodeGen | 白盒检视组 | [cangjie_compiler#1444](https://gitcode.com/Cangjie/cangjie_compiler/issues/1444) | 待修复 | `✓ ✓ ✗ ✗ ✗` |
+| 严重 | 按字符串前缀判断是否同包，依赖库升级后堆越界写 | CodeGen | 白盒检视组 | [cangjie_compiler#1444](https://gitcode.com/Cangjie/cangjie_compiler/issues/1444) | 修复中：[!2494](https://gitcode.com/Cangjie/cangjie_compiler/merge_requests/2494) open | `✓ ✓ ✗ ✗ ✗` |
 | 严重 | cj-pea 把跨迭代存活的对象放进同一个 alloca | LLVM 优化 | 白盒检视组 | [llvm-project#231](https://gitcode.com/Cangjie/llvm-project/issues/231) | 修复中：[!723](https://gitcode.com/Cangjie/llvm-project/merge_requests/723) open、[!2717](https://gitcode.com/Cangjie/cangjie_test/merge_requests/2717) open | `✓ ✗ ✗ ✗ ✗` |
-| 严重 | 连续置 None 被合并成 memset，写屏障丢失，GC 漏标 | LLVM GC | 白盒检视组 | [llvm-project#242](https://gitcode.com/Cangjie/llvm-project/issues/242) | 待修复 | `✓ ✓ ✗ ✗ ✗` |
-| 严重 | cj-simple-range-analysis 漏处理 UGE / UGT，删掉 arr[x-1] 的边界检查 | LLVM 优化 | 数组审计组 | [llvm-project#245](https://gitcode.com/Cangjie/llvm-project/issues/245) | 待修复 | `✓ ✓ ✗ ✓ ✓` |
-| 严重 | cj-simple-opt 把数组中任意元素当作非负的长度 | LLVM 优化 | 数组审计组 | [llvm-project#246](https://gitcode.com/Cangjie/llvm-project/issues/246) | 待修复 | `✓ ✓ ✗ ✓ ✓` |
-| 严重 | cj-simple-opt 对加法、乘法不检查 nsw | LLVM 优化 | 数组审计组 | [llvm-project#247](https://gitcode.com/Cangjie/llvm-project/issues/247) | 待修复 | `✓ ✓ ✗ ✓ ✓` |
-| 严重 | cj-simple-opt ICmpOptimization 三处误判 | LLVM 优化 | 数组审计组 | [llvm-project#248](https://gitcode.com/Cangjie/llvm-project/issues/248) | 待修复 | `✓ ✓ ✗ ✓ ✓` |
+| 严重 | 连续置 None 被合并成 memset，写屏障丢失，GC 漏标 | LLVM GC | 白盒检视组 | [llvm-project#242](https://gitcode.com/Cangjie/llvm-project/issues/242) | 修复中：[!727](https://gitcode.com/Cangjie/llvm-project/merge_requests/727) open | `✓ ✓ ✗ ✗ ✗` |
+| 严重 | cj-simple-range-analysis 漏处理 UGE / UGT，删掉 arr[x-1] 的边界检查 | LLVM 优化 | 数组审计组 | [llvm-project#245](https://gitcode.com/Cangjie/llvm-project/issues/245) | 修复中：[!725](https://gitcode.com/Cangjie/llvm-project/merge_requests/725) open | `✓ ✓ ✗ ✓ ✓` |
+| 严重 | cj-simple-opt 把数组中任意元素当作非负的长度 | LLVM 优化 | 数组审计组 | [llvm-project#246](https://gitcode.com/Cangjie/llvm-project/issues/246) | 修复中：[!726](https://gitcode.com/Cangjie/llvm-project/merge_requests/726) open | `✓ ✓ ✗ ✓ ✓` |
+| 严重 | cj-simple-opt 对加法、乘法不检查 nsw | LLVM 优化 | 数组审计组 | [llvm-project#247](https://gitcode.com/Cangjie/llvm-project/issues/247) | 修复中：[!726](https://gitcode.com/Cangjie/llvm-project/merge_requests/726) open | `✓ ✓ ✗ ✓ ✓` |
+| 严重 | cj-simple-opt ICmpOptimization 三处误判 | LLVM 优化 | 数组审计组 | [llvm-project#248](https://gitcode.com/Cangjie/llvm-project/issues/248) | 修复中：[!726](https://gitcode.com/Cangjie/llvm-project/merge_requests/726) open | `✓ ✓ ✗ ✓ ✓` |
 | 严重 | Array.skip(0) 对切片保留旧 start，越界读写堆 | 标准库 | 数组审计组 | [cangjie_runtime#1349](https://gitcode.com/Cangjie/cangjie_runtime/issues/1349) | 待修复 | `✗ ✗ ✗ ✗ ✗` |
 | 高 | Devirtualization 包关系方向反了，O2 调用父类实现 | CHIR 优化 | 白盒检视组 | [cangjie_compiler#1448](https://gitcode.com/Cangjie/cangjie_compiler/issues/1448) | 待修复 | `✓ ✓ ✗ ✗ ✗` |
-| 高 | cj-barrier-opt 对定长拷贝误删写屏障 | LLVM GC | 两组都有 | [llvm-project#230](https://gitcode.com/Cangjie/llvm-project/issues/230) | 修复中：[!720](https://gitcode.com/Cangjie/llvm-project/merge_requests/720) open | `· · · · ·` |
+| 高 | cj-barrier-opt 对定长拷贝误删写屏障 | LLVM GC | 两组都有 | [llvm-project#230](https://gitcode.com/Cangjie/llvm-project/issues/230) | 待修复：[!720](https://gitcode.com/Cangjie/llvm-project/merge_requests/720) closed | `· · · · ·` |
 | 高 | IRCE 在循环拆分失败时仍折叠范围检查 | LLVM 优化 | 两组都有 | [llvm-project#232](https://gitcode.com/Cangjie/llvm-project/issues/232) | 待修复 | `· · · · ·` |
 | 高 | TypeInfo 推断不检查被调者，写屏障被降级 | LLVM GC | 白盒检视组 | [llvm-project#235](https://gitcode.com/Cangjie/llvm-project/issues/235) | 待修复 | `· · · · ·` |
 | 高 | GetRefToArrayElem 把元素读取挪到写之后 | CHIR 优化 | 数组审计组 | [cangjie_compiler#1474](https://gitcode.com/Cangjie/cangjie_compiler/issues/1474) | 待修复 | `✓ ✓ ✗ ✗ ✗` |
@@ -55,7 +55,6 @@
 | 高 | PEA 栈化 NewObjArray 后，循环内不再清零 | LLVM 优化 | 数组审计组 | [llvm-project#249](https://gitcode.com/Cangjie/llvm-project/issues/249) | 待修复 | `✓ ✓ ✗ ✗ ✗` |
 | 中 | 编译期求值的 VArray 越界判断差 1，编译器崩溃 | CHIR 编译期求值 | 数组审计组 | 未提单 | 未提单 | `! ! ✓ ✓ ✓` |
 | 中 | 编译期求值不检查多维 VArray 的外层下标 | CHIR 编译期求值 | 数组审计组 | 未提单 | 未提单 | `! ! ! ! !` |
-| 中 | try 内 VArray 构造 lambda 抛出的异常 catch 不到 | CodeGen | 数组审计组 | 未提单 | 未提单 | `✗ ✗ ✗ ✗ ✗` |
 | 中 | ArrayLambdaOpt 去掉了 zeroValue<Nothing> 应抛的异常 | CHIR 优化 | 数组审计组 | 未提单 | 未提单 | `✓ ✓ ✗ ✗ ✗` |
 | 中 | CPointer<VArray>.write 写入的是栈地址 | CodeGen | 数组审计组 | 未提单 | 未提单 | `✗ ✗ ✗ ✗ ✗` |
 | 中 | VArray 元素数被截断为 16 位，跨包泛型运行时 abort | CodeGen | 数组审计组 | 未提单 | 未提单 | `✗ ✗ ✗ ✗ ✗` |
@@ -68,6 +67,7 @@
 | 中 | cj-loop-float-opt 超过 2^53 后结果与 IEEE 754 不同 | LLVM 优化 | 白盒检视组 | [llvm-project#236](https://gitcode.com/Cangjie/llvm-project/issues/236) | 待修复 | `✓ ✓ ✗ ✗ ✓` |
 | 中 | cj-object-reuse-opt 生命周期计算忽略循环回边 | LLVM 优化 | 两组都有 | [llvm-project#237](https://gitcode.com/Cangjie/llvm-project/issues/237) | 待修复 | `· · · · ·` |
 | 中 | 运行时函数被标为 speculatable，循环内 x as I 被提前执行后 abort | LLVM 运行时约定 | 白盒检视组 | [llvm-project#244](https://gitcode.com/Cangjie/llvm-project/issues/244) | 待修复 | `✓ ✗ ✗ ✗ ✗` |
+| 中 | try 内 VArray 构造 lambda 抛出的异常 catch 不到 | CodeGen | 数组审计组 | [cangjie_compiler#1478](https://gitcode.com/Cangjie/cangjie_compiler/issues/1478) | 待修复 | `✗ ✗ ✗ ✗ ✗` |
 | 中 | 结构体对齐后大小回绕，CJFillMetadata 32 位计数器死循环 | LLVM GC | 两组都有 | [llvm-project#239](https://gitcode.com/Cangjie/llvm-project/issues/239) | 待修复 | `! ! ! ! !` |
 | 中 | ArrayDeque.grow 的 copyTo 参数写反，元素丢失 | 标准库 | 数组审计组 | [cangjie_runtime#914](https://gitcode.com/Cangjie/cangjie_runtime/issues/914) | 修复中：[!1961](https://gitcode.com/Cangjie/cangjie_test/merge_requests/1961) open、[!1817](https://gitcode.com/Cangjie/cangjie_runtime/merge_requests/1817) closed、[!39](https://gitcode.com/Cangjie/proposal/merge_requests/39) open | `✗ ✗ ✗ ✗ ✗` |
 | 中 | ArrayList 的 skip(0)、闭区间切片、add(all: self) 数据错误 | 标准库 | 数组审计组 | [cangjie_runtime#1191](https://gitcode.com/Cangjie/cangjie_runtime/issues/1191) | 修复中：[!2088](https://gitcode.com/Cangjie/cangjie_runtime/merge_requests/2088) open、[!2678](https://gitcode.com/Cangjie/cangjie_test/merge_requests/2678) open | `✗ ✗ ✗ ✗ ✗` |

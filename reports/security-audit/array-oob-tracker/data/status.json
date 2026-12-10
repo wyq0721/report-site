@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-09 19:03",
+ "refreshed_at": "2026-12-10 09:43",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -13,28 +13,60 @@
    "title": "[Bug]: cj-simple-range-analysis 漏处理 UGT/UGE，O2 下删掉 arr[x - 1] 的边界检查",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/245",
    "updated_at": "2026-12-09T17:48:15+08:00",
-   "prs": []
+   "prs": [
+    {
+     "repo": "Cangjie/llvm-project",
+     "number": 725,
+     "state": "open",
+     "title": "fix(cj-simple-range-analysis): 补齐 ugt/uge 的回绕上边界，避免误删 arr[x-1] 的边界检查",
+     "url": "https://gitcode.com/Cangjie/llvm-project/merge_requests/725"
+    }
+   ]
   },
   "Cangjie/llvm-project#246": {
    "state": "open",
    "title": "[Bug]: cj-simple-opt 的 isLoadFromArray 把数组中读出的任意元素当作非负数，O2 下 arr[idx] 的越界检查被删除",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/246",
    "updated_at": "2026-12-09T17:48:43+08:00",
-   "prs": []
+   "prs": [
+    {
+     "repo": "Cangjie/llvm-project",
+     "number": 726,
+     "state": "open",
+     "title": "fix(cj-simple-opt): 补齐 ICmpOptimization 的三处健全性缺口，避免误删数组越界检查",
+     "url": "https://gitcode.com/Cangjie/llvm-project/merge_requests/726"
+    }
+   ]
   },
   "Cangjie/llvm-project#247": {
    "state": "open",
    "title": "[Bug]: cj-simple-opt 的 isPositiveOrZeroValue 对 add、mul 不检查 nsw，@OverflowWrapping 回绕为负的下标越过 O2 的越界检查",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/247",
    "updated_at": "2026-12-09T17:48:47+08:00",
-   "prs": []
+   "prs": [
+    {
+     "repo": "Cangjie/llvm-project",
+     "number": 726,
+     "state": "open",
+     "title": "fix(cj-simple-opt): 补齐 ICmpOptimization 的三处健全性缺口，避免误删数组越界检查",
+     "url": "https://gitcode.com/Cangjie/llvm-project/merge_requests/726"
+    }
+   ]
   },
   "Cangjie/llvm-project#248": {
    "state": "open",
    "title": "[Bug]: cj-simple-opt 的 ICmpOptimization 三处误判（块支配代替边支配、V < (V | C)、len - 1 下溢），O2 下越界检查被删除",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/248",
    "updated_at": "2026-12-09T17:48:52+08:00",
-   "prs": []
+   "prs": [
+    {
+     "repo": "Cangjie/llvm-project",
+     "number": 726,
+     "state": "open",
+     "title": "fix(cj-simple-opt): 补齐 ICmpOptimization 的三处健全性缺口，避免误删数组越界检查",
+     "url": "https://gitcode.com/Cangjie/llvm-project/merge_requests/726"
+    }
+   ]
   },
   "Cangjie/cangjie_compiler#1473": {
    "state": "open",
@@ -77,14 +109,30 @@
    "title": "CodeGen：IsSizeTrustedInCompileUnit 按字符串前缀判断「同一根包」，foo 与 foobar 被视为同一模块，跨模块分配使用编译期对象大小，依赖库升级后堆越界写",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1444",
    "updated_at": "2026-12-07T16:47:30+08:00",
-   "prs": []
+   "prs": [
+    {
+     "repo": "Cangjie/cangjie_compiler",
+     "number": 2494,
+     "state": "open",
+     "title": "fix(codegen): 同根包判定改为比较完整根包名，避免跨模块使用编译期大小",
+     "url": "https://gitcode.com/Cangjie/cangjie_compiler/merge_requests/2494"
+    }
+   ]
   },
   "Cangjie/llvm-project#242": {
    "state": "open",
    "title": "O2 下连续把引用字段/数组元素置为 None 会被 MemCpyOpt / LoopIdiomRecognize 合并成 memset，cj-gcinstr-restore 无法恢复，写屏障（SATB 旧值记录）丢失",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/242",
    "updated_at": "2026-12-09T09:10:18+08:00",
-   "prs": []
+   "prs": [
+    {
+     "repo": "Cangjie/llvm-project",
+     "number": 727,
+     "state": "open",
+     "title": "fix(gc): 合并写 null 的 store 为 memset 时保留写屏障",
+     "url": "https://gitcode.com/Cangjie/llvm-project/merge_requests/727"
+    }
+   ]
   },
   "Cangjie/cangjie_compiler#1474": {
    "state": "open",
@@ -111,7 +159,7 @@
    "state": "open",
    "title": "[Bug]: ArrayList(Collection) 直接采用 toArray() 的结果，start 不为 0 时读、比较、迭代、写入错位（所有优化级别）",
    "url": "https://gitcode.com/Cangjie/cangjie_runtime/issues/1350",
-   "updated_at": "2026-12-09T18:46:51+08:00",
+   "updated_at": "2026-12-09T19:17:37+08:00",
    "prs": []
   },
   "Cangjie/llvm-project#249": {
@@ -144,7 +192,7 @@
     {
      "repo": "Cangjie/llvm-project",
      "number": 720,
-     "state": "open",
+     "state": "closed",
      "title": "[WIP][CJBarrierOpt] 修正 containsRefInStruct/containsRefInArray 的区间判定",
      "url": "https://gitcode.com/Cangjie/llvm-project/merge_requests/720"
     }
@@ -169,6 +217,13 @@
    "title": "cj-allocation-size-check：struct 成员之和未溢出、但加上对齐填充后按位计算的大小回绕为 0，检查放行，后端生成 0 字节栈帧和 0 大小全局变量",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/240",
    "updated_at": "2026-12-08T09:18:06+08:00",
+   "prs": []
+  },
+  "Cangjie/cangjie_compiler#1478": {
+   "state": "open",
+   "title": "[Bug]: try 块内 VArray 初始化 lambda 抛出的异常无法被 catch 捕获（VArrayBuilder 没有带异常出口的形式）",
+   "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1478",
+   "updated_at": "2026-12-10T09:38:07+08:00",
    "prs": []
   },
   "Cangjie/cangjie_runtime#914": {
@@ -319,7 +374,7 @@
   "Cangjie/llvm-project!720": {
    "repo": "Cangjie/llvm-project",
    "number": 720,
-   "state": "open",
+   "state": "closed",
    "title": "[WIP][CJBarrierOpt] 修正 containsRefInStruct/containsRefInArray 的区间判定",
    "url": "https://gitcode.com/Cangjie/llvm-project/merge_requests/720"
   }
