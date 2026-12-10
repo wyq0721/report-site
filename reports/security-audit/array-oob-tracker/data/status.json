@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-10 17:57",
+ "refreshed_at": "2026-12-10 18:08",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -224,7 +224,15 @@
    "title": "IRCE：仓颉新增的 optimizeNUWCompare 改写成功后，即使循环拆分失败，也会把范围检查折叠成常量，导致数组边界检查被删除",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/232",
    "updated_at": "2026-12-10T12:33:31+08:00",
-   "prs": []
+   "prs": [
+    {
+     "repo": "Cangjie/llvm-project",
+     "number": 733,
+     "state": "open",
+     "title": "fix(irce): only drop range checks when the loop was constrained",
+     "url": "https://gitcode.com/Cangjie/llvm-project/merge_requests/733"
+    }
+   ]
   },
   "Cangjie/llvm-project#230": {
    "state": "open",
