@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-10 09:57",
+ "refreshed_at": "2026-12-10 10:02",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -374,7 +374,22 @@
    "title": "CodeGen：checkedMod 对 有符号最小值 % -1 返回 None，与规格及 throwing/saturating/wrapping 策略不一致",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1449",
    "updated_at": "2026-12-07T21:44:12+08:00",
-   "prs": []
+   "prs": [
+    {
+     "repo": "Cangjie/cangjie_compiler",
+     "number": 2495,
+     "state": "open",
+     "title": "fix: checkedMod 对 INT_MIN % -1 返回 Some(0)",
+     "url": "https://gitcode.com/Cangjie/cangjie_compiler/merge_requests/2495"
+    },
+    {
+     "repo": "Cangjie/cangjie_test",
+     "number": 2729,
+     "state": "open",
+     "title": "test: 覆盖 checkedMod(INT_MIN, -1) 返回 Some(0)",
+     "url": "https://gitcode.com/Cangjie/cangjie_test/merge_requests/2729"
+    }
+   ]
   },
   "Cangjie/llvm-project#241": {
    "state": "open",
