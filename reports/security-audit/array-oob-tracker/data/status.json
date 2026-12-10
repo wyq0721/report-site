@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-10 09:47",
+ "refreshed_at": "2026-12-10 09:50",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -224,6 +224,13 @@
    "title": "[Bug]: try 块内 VArray 初始化 lambda 抛出的异常无法被 catch 捕获（VArrayBuilder 没有带异常出口的形式）",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1478",
    "updated_at": "2026-12-10T09:38:07+08:00",
+   "prs": []
+  },
+  "Cangjie/cangjie_compiler#1480": {
+   "state": "open",
+   "title": "[Bug]: VArray 元素数 >= 65536 作为泛型实参时，TypeInfo 字段数按 16 位截断，运行期 WriteGeneric abort",
+   "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1480",
+   "updated_at": "2026-12-10T09:38:13+08:00",
    "prs": []
   },
   "Cangjie/cangjie_compiler#1479": {

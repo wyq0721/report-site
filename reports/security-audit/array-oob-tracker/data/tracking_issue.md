@@ -4,7 +4,7 @@
 
 **可筛选的完整报表（按严重性、责任田、修复状态筛选，含检视覆盖矩阵）：https://wyq0721.github.io/report-site/reports/security-audit/array-oob-tracker/**
 
-本正文由脚本生成：每天自动核对一次 issue / PR 状态，有变化时更新；提交新 issue 后立即更新。正文更新时间：2026-12-10 09:47（北京时间）。请不要手工编辑正文，修改意见请回复评论。
+本正文由脚本生成：每天自动核对一次 issue / PR 状态，有变化时更新；提交新 issue 后立即更新。正文更新时间：2026-12-10 09:50（北京时间）。请不要手工编辑正文，修改意见请回复评论。
 
 ### 期望行为是什么？ | What is the expected behavior?
 
@@ -31,7 +31,7 @@
 
 ### 问题跟踪表
 
-共 40 项：严重 8、高 10、中 18、低 4。未提单 7、待修复 24、修复中 9、PR 已合入 0、已修复 0、已关闭 0。
+共 40 项：严重 8、高 10、中 18、低 4。未提单 6、待修复 25、修复中 9、PR 已合入 0、已修复 0、已关闭 0。
 
 | 严重性 | 问题 | 责任田 | 发现方 | issue | 修复状态 / PR | O0 O1 O2 Os Oz |
 |---|---|---|---|---|---|---|
@@ -56,7 +56,6 @@
 | 中 | 编译期求值的 VArray 越界判断差 1，编译器崩溃 | CHIR 编译期求值 | 数组审计组 | 未提单 | 未提单 | `! ! ✓ ✓ ✓` |
 | 中 | 编译期求值不检查多维 VArray 的外层下标 | CHIR 编译期求值 | 数组审计组 | 未提单 | 未提单 | `! ! ! ! !` |
 | 中 | ArrayLambdaOpt 去掉了 zeroValue<Nothing> 应抛的异常 | CHIR 优化 | 数组审计组 | 未提单 | 未提单 | `✓ ✓ ✗ ✗ ✗` |
-| 中 | VArray 元素数被截断为 16 位，跨包泛型运行时 abort | CodeGen | 数组审计组 | 未提单 | 未提单 | `✗ ✗ ✗ ✗ ✗` |
 | 中 | ARM64 C FFI 把含 VArray 的 @C struct 当成非 HFA | CodeGen | 数组审计组 | 未提单 | 未提单 | `– – – – –` |
 | 中 | Array.clone(range) 步长为 Int64.Min 时尺寸回绕为 0 | 标准库 | 数组审计组 | 未提单 | 未提单 | `✗ ✗ ✗ ✗ ✗` |
 | 中 | GetOrCreateTypeInfo 并发互相等待，进程挂起 | 运行时 | 白盒检视组 | [cangjie_runtime#1321](https://gitcode.com/Cangjie/cangjie_runtime/issues/1321) | 待修复 | `✗ · ✗ · ·` |
@@ -69,6 +68,7 @@
 | 中 | try 内 VArray 构造 lambda 抛出的异常 catch 不到 | CodeGen | 数组审计组 | [cangjie_compiler#1478](https://gitcode.com/Cangjie/cangjie_compiler/issues/1478) | 待修复 | `✗ ✗ ✗ ✗ ✗` |
 | 中 | 结构体对齐后大小回绕，CJFillMetadata 32 位计数器死循环 | LLVM GC | 两组都有 | [llvm-project#239](https://gitcode.com/Cangjie/llvm-project/issues/239) | 待修复 | `! ! ! ! !` |
 | 中 | CPointer<VArray>.write 写入的是栈地址 | CodeGen | 数组审计组 | [cangjie_compiler#1479](https://gitcode.com/Cangjie/cangjie_compiler/issues/1479) | 待修复 | `✗ ✗ ✗ ✗ ✗` |
+| 中 | VArray 元素数被截断为 16 位，跨包泛型运行时 abort | CodeGen | 数组审计组 | [cangjie_compiler#1480](https://gitcode.com/Cangjie/cangjie_compiler/issues/1480) | 待修复 | `✗ ✗ ✗ ✗ ✗` |
 | 中 | ArrayDeque.grow 的 copyTo 参数写反，元素丢失 | 标准库 | 数组审计组 | [cangjie_runtime#914](https://gitcode.com/Cangjie/cangjie_runtime/issues/914) | 修复中：[!1961](https://gitcode.com/Cangjie/cangjie_test/merge_requests/1961) open、[!1817](https://gitcode.com/Cangjie/cangjie_runtime/merge_requests/1817) closed、[!39](https://gitcode.com/Cangjie/proposal/merge_requests/39) open | `✗ ✗ ✗ ✗ ✗` |
 | 中 | ArrayList 的 skip(0)、闭区间切片、add(all: self) 数据错误 | 标准库 | 数组审计组 | [cangjie_runtime#1191](https://gitcode.com/Cangjie/cangjie_runtime/issues/1191) | 修复中：[!2088](https://gitcode.com/Cangjie/cangjie_runtime/merge_requests/2088) open、[!2678](https://gitcode.com/Cangjie/cangjie_test/merge_requests/2678) open | `✗ ✗ ✗ ✗ ✗` |
 | 低 | ConstAnalysis 把不抛异常的 Array.get 当作越界报错 | CHIR 优化 | 数组审计组 | 未提单 | 未提单 | `! ! ! ! !` |
