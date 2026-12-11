@@ -252,7 +252,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const SC={sec:"安全问题",suspect:"疑似安全",func:"功能缺陷"},SR={sec:0,suspect:1,func:2};
 const CS={pending:"待确认",confirmed:"已确认",rejected:"不是问题",dup:"重复",fixed:"已修复",filed:"已提社区"};
 const NT={REPRODUCED:["复现","rep"],FAILED:["未按断言复现","gone"],NOPOC:["无 PoC","none"]};
-const GN={semachir:"Sema / CHIR",codegen:"CodeGen",llvm:"LLVM 后端",macroparse:"宏 / 解析"};
+const GN={sema:"Sema",chir:"CHIR",frontend:"增量编译 / 模块 / 驱动",semachir:"Sema / CHIR",codegen:"CodeGen",llvm:"LLVM 后端",macroparse:"宏 / 解析"};
 const I=D.items,M=D.meta;
 const cls=r=>r._c.cls||r.security;
 document.getElementById("tabn").textContent=I.length;
@@ -273,7 +273,7 @@ document.getElementById("glance").innerHTML=[
 ["state:confirmed",n(r=>r._c.state==="confirmed"),"已确认"],
 ["dup:yes",n(r=>r.dup),"与已提单可能重复"],
 ["state:filed",n(r=>r._c.state==="filed"),"已提社区"]].map(([g,v,l])=>`<a href="#list-sec" data-go="${g}"><b>${v}</b><span>${l}</span></a>`).join("");
-const groups=[...new Set(I.map(r=>r.group))];
+const groups=[...new Set(I.map(r=>r.group))].sort((a,b)=>Object.keys(GN).indexOf(a)-Object.keys(GN).indexOf(b));
 document.getElementById("fg-group").insertAdjacentHTML("beforeend",groups.map(g=>`<button class="chip" data-v="${esc(g)}">${esc(GN[g]||g)}</button>`).join(""));
 const f={security:"all",state:"all",pre:"all",group:"all",nightly:"all",dup:"all"};
 const list=document.getElementById("list"),count=document.getElementById("count");
