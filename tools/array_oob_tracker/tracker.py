@@ -223,8 +223,15 @@ def build_triage(online, refreshed_at):
         batch, _, password = triage.load_batch(api, cfg)
         status = triage.fetch(api, cfg["staging_repo"], batch)
         out = REPORT / cfg["path"] / "index.html"
-        triage.build(TRIAGE_TEMPLATE, out, cfg, batch, status, password, refreshed_at,
-                     load("findings.json"), triage.load_progress(api, cfg))
+        items = triage.make_items(cfg, batch, status, load("findings.json"))
+        progress = triage.load_progress(api, cfg)
+        rep = triage.sync_owners(api, cfg, items, progress)
+        print("责任人同步：推送 %d，沿用 issue 已有负责人 %d，非暂存仓成员跳过 %d，失败 %d"
+              % tuple(len(rep[k]) for k in ("pushed", "adopted", "nonmember", "failed")))
+        for k in ("pushed", "adopted", "failed"):
+            for line in rep[k]:
+                print(f"  {k}: {line}")
+        triage.build(TRIAGE_TEMPLATE, out, cfg, batch, items, password, refreshed_at, progress)
         print(f"子页已生成（加密）：{out}")
 
 

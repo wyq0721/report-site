@@ -240,6 +240,7 @@ pre{overflow-x:auto;background:var(--soft);border-radius:6px;padding:14px 16px;f
 <li>展开任意一项，修改进度、责任人、PR / Patch 链接和备注后点「保存」。每次保存是暂存仓里以你名义的一次提交，可追溯；两人同时保存同一个文件时会自动重试，不会互相覆盖。</li>
 </ol>
 <p style="margin:0">「刷新进度」立即读取最新进度；没填令牌时，页面显示的是上次每晚刷新时的快照。</p>
+<p style="margin:8px 0 0">责任人会同步为 issue 的负责人：在页面上改了责任人，保存时会尝试直接改 issue（取决于你在该仓库的权限），每晚刷新时再统一同步一次。没在页面上改过的，如果有人已在 issue 上指定了负责人，以 issue 为准。暂存仓 issue 只能指派给暂存仓成员。</p>
 <p id="invite" style="margin:8px 0 0" hidden></p>
 </div>
 <h3>进度状态</h3>
@@ -286,7 +287,7 @@ const API="https://api.gitcode.com/api/v5";
 const PFILE=`${API}/repos/${M.staging_repo}/contents/data%2Fprogress.json`;
 const cls=r=>r._c.cls||r.security;
 const pr=r=>P[r.id]||{};
-const ownerOf=r=>pr(r).owner||r._c.owner||r.owner||"未分配";
+const ownerOf=r=>pr(r).owner||r._c.owner||r._assignee||r.owner||"未分配";
 const statOf=r=>pr(r).status||({rejected:"invalid",dup:"dup",fixed:"fixed"})[r._c.state]||"todo";
 document.getElementById("tabn").textContent=I.length;
 if(M.invite){const iv=document.getElementById("invite");iv.hidden=false;iv.innerHTML=`还不是暂存仓成员？用<a href="${esc(M.invite.url)}">邀请链接</a>加入（${esc(M.invite.expires)} 过期，无需审核，请勿外传）。`}
@@ -322,7 +323,7 @@ const editor=r=>{const p=pr(r),st=statOf(r);return `<form class="ed" data-id="${
 const row=r=>{const c=r._c,p=pr(r),st=statOf(r),ow=ownerOf(r),pre=r.tags||[],nt=NT[r.nightly]||"";
 const meta=[`<span class="who">${esc(r.id)}</span>`,...pre.map(t=>`<span class="pre">${esc(t)}</span>`),esc(GN[r.group]||r.group),r.src==="community"?ghref(r.community):`暂存仓 #${esc(r.staging)}`,nt?esc(nt):""].filter(Boolean).join(" · ");
 const hist=(p.hist||[]).slice(-5).reverse().map(h=>`${esc((h.at||"").slice(0,16).replace("T"," "))} ${esc(h.by)}：${esc(PS[h.status]||h.status)}${h.remark?"，"+esc(h.remark):""}`).join("<br>");
-return `<details class="row" data-id="${esc(r.id)}"><summary><span><span class="sc sc-${cls(r)}">${SC[cls(r)]}</span>${r.their_p?`<span class="p">${esc(r.their_p)}</span>`:""}</span><span class="t-wrap"><span class="t">${esc(r.title)}</span><span class="m">${meta}</span></span><span class="ow">${esc(ow)}${ow===LOGIN?"（我）":""}<small>${esc(p.owner?"页面指定":r.owner_rule||"")}</small></span><span class="pg pg-${st}"><b>${PS[st]}</b><small>${p.at?esc(p.by)+" "+esc(p.at.slice(5,10)):r.src==="staging"?esc(CS[c.state]):""}${(p.prs||[]).length?` · ${p.prs.length} 个 PR`:""}</small></span><span class="chev" aria-hidden="true">›</span></summary><dl class="body">
+return `<details class="row" data-id="${esc(r.id)}"><summary><span><span class="sc sc-${cls(r)}">${SC[cls(r)]}</span>${r.their_p?`<span class="p">${esc(r.their_p)}</span>`:""}</span><span class="t-wrap"><span class="t">${esc(r.title)}</span><span class="m">${meta}</span></span><span class="ow">${esc(ow)}${ow===LOGIN?"（我）":""}<small>${esc(p.owner?"页面指定":r._c.owner?"评论认领":r._assignee&&r._assignee!==r.owner?"issue 负责人":r.owner_rule||"")}</small></span><span class="pg pg-${st}"><b>${PS[st]}</b><small>${p.at?esc(p.by)+" "+esc(p.at.slice(5,10)):r.src==="staging"?esc(CS[c.state]):""}${(p.prs||[]).length?` · ${p.prs.length} 个 PR`:""}</small></span><span class="chev" aria-hidden="true">›</span></summary><dl class="body">
 ${p.remark?`<dt>备注</dt><dd>${esc(p.remark)}</dd>`:""}${(p.prs||[]).length?`<dt>PR / Patch</dt><dd>${p.prs.map(lnk).join("<br>")}</dd>`:""}${hist?`<dt>进度记录</dt><dd>${hist}</dd>`:""}
 <dt>${r.src==="community"?"现象":"分类理由"}</dt><dd>${esc(r.reason)}${c.cls&&c.cls!==r.security?`（开发同事已改为${SC[c.cls]}，我方初判为${SC[r.security]}）`:""}</dd>
 ${r.src==="community"?`<dt>根因</dt><dd>${esc(r.their_detail)}</dd><dt>发现方</dt><dd>${esc(r.found_by)}</dd>`:`<dt>对方定性</dt><dd>${esc(r.their_nature)}：${esc(r.their_reason)}</dd><dt>nightly 重跑</dt><dd>${esc(nt)}：${esc(r.nightly_detail)}</dd>`}
@@ -350,6 +351,9 @@ async function save(id,entry){let last;for(let k=0;k<4;k++){const{doc,sha}=await
 entry.hist=(old.hist||[]).concat([{by:entry.by,at:entry.at,status:entry.status,owner:entry.owner,remark:entry.remark}]).slice(-20);doc.items[id]=entry;
 try{await call("PUT",PFILE,{content:b64e(JSON.stringify(doc,null,1)+"\n"),sha,branch:"main",message:`修复跟踪：${id} → ${PS[entry.status]}（${entry.by}）`});P=doc.items;LIVE=true;return}
 catch(e){last=e;if([401,403,404].includes(e.status))throw e;await new Promise(z=>setTimeout(z,600+Math.random()*900))}}throw last}
+async function pushOwner(r,who){const t=[];if(r.src==="staging"&&r.staging)t.push([M.staging_repo,r.staging]);const m=/^(?:Cangjie\/)?([\w-]+)#(\d+)$/.exec(r.community||"");if(m)t.push(["Cangjie/"+m[1],m[2]]);let ok=0;
+for(const[repo,n]of t){const[o,name]=repo.split("/");try{const x=await call("PATCH",`${API}/repos/${o}/issues/${n}`,{repo:name,assignee:who});if((x.assignee||{}).login===who)ok++}catch(e){}}
+return !t.length?"":ok===t.length?"，issue 负责人已同步":"，issue 负责人将在每晚刷新时同步"}
 const state=document.getElementById("me-state"),btnLogin=document.getElementById("me-login"),tokform=document.getElementById("tokform"),tokmsg=document.getElementById("tokmsg");
 const showState=()=>{state.innerHTML=TOKEN?(LOGIN?`已登录 <b>${esc(LOGIN)}</b>，${LIVE?"显示最新进度":"显示每晚快照"}。展开任意一项即可编辑。 <button class="btn" type="button" id="me-out">退出</button>`:"正在验证令牌…"):`只读：显示 ${esc(D.refreshed_at)} 的进度快照。填写 GitCode 令牌后可直接修改并看到最新进度。`;btnLogin.hidden=!!TOKEN;const o=document.getElementById("me-out");if(o)o.onclick=()=>{localStorage.removeItem(TKEY);TOKEN="";LOGIN="";showState();refresh()}};
 async function login(){if(!TOKEN){showState();return}showState();try{const u=await call("GET",API+"/user");LOGIN=u.login||u.username||"";const{doc}=await pull();P=doc.items||{};LIVE=true;showState();refresh()}catch(e){tokmsg.textContent=e.status===401?"令牌无效或已过期。":e.status===404||e.status===403?"该令牌看不到暂存仓：请确认账号已加入暂存仓、令牌勾选了仓库读写权限。":"连接 GitCode 失败："+e.message;tokmsg.className="msg bad";tokform.hidden=false;btnLogin.hidden=true;localStorage.removeItem(TKEY);TOKEN="";LOGIN="";state.textContent="令牌不可用。";refresh()}}
@@ -358,10 +362,10 @@ document.getElementById("tok-cancel").onclick=()=>{tokform.hidden=true;showState
 tokform.addEventListener("submit",e=>{e.preventDefault();TOKEN=document.getElementById("tok").value.trim();localStorage.setItem(TKEY,TOKEN);document.getElementById("tok").value="";tokform.hidden=true;tokmsg.textContent="";login()});
 document.getElementById("me-refresh").onclick=async e=>{const b=e.currentTarget;if(!TOKEN){btnLogin.click();return}b.disabled=true;try{const{doc}=await pull();P=doc.items||{};LIVE=true;showState();refresh()}catch(x){state.textContent="刷新失败："+x.message}finally{b.disabled=false}};
 list.addEventListener("submit",async e=>{const fm=e.target.closest("form.ed");if(!fm)return;e.preventDefault();const id=fm.dataset.id,msg=fm.querySelector(".msg"),btn=fm.querySelector("button");
-const r0=I.find(x=>x.id===id),ow0=r0._c.owner||r0.owner||"",ov=fm.owner.value.trim();
+const r0=I.find(x=>x.id===id),ow0=r0._c.owner||r0._assignee||r0.owner||"",ov=fm.owner.value.trim(),owChanged=ov!==ownerOf(r0);
 const entry={status:fm.status.value,owner:ov===ow0?"":ov,prs:fm.prs.value.split(/\s*\n\s*/).map(x=>x.trim()).filter(Boolean),remark:fm.remark.value.trim(),by:LOGIN||"unknown",at:new Date().toISOString()};
 btn.disabled=true;msg.className="msg";msg.textContent="保存中…";
-try{await save(id,entry);summary();render();const d=list.querySelector(`[data-id="${CSS.escape(id)}"]`);if(d){d.open=true;const m=d.querySelector(".msg");if(m){m.className="msg ok";m.textContent="已保存"}}}
+try{await save(id,entry);const note=owChanged&&ov?await pushOwner(r0,ov):"";summary();render();const d=list.querySelector(`[data-id="${CSS.escape(id)}"]`);if(d){d.open=true;const m=d.querySelector(".msg");if(m){m.className="msg ok";m.textContent="已保存"+note}}}
 catch(x){msg.className="msg bad";msg.textContent=(x.status===403||x.status===404?"没有暂存仓写权限。":"保存失败：")+x.message;btn.disabled=false}});
 document.querySelectorAll("#list-sec .fg").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;f[g.dataset.k]=b.dataset.v;render()}));
 const exp=document.getElementById("exp");

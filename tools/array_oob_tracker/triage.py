@@ -72,6 +72,10 @@ def parse_comments(comments):
     return out
 
 
+def _login(a):
+    return (a.get("login") if isinstance(a, dict) else a) or None
+
+
 def fetch(api, repo, batch):
     """拉取暂存仓全部 issue 的标签和评论数；只对有评论的 issue 读评论。"""
     issues, page = {}, 1
@@ -100,7 +104,7 @@ def fetch(api, repo, batch):
             comments.sort(key=lambda c: c.get("created_at") or "")
             parsed = parse_comments(comments)
         labels = sorted({(l.get("name") if isinstance(l, dict) else str(l)) for l in r.get("labels") or []})
-        status[it["id"]] = {"ncom": ncom, "labels": labels, "parsed": parsed}
+        status[it["id"]] = {"ncom": ncom, "labels": labels, "parsed": parsed, "assignee": _login(r.get("assignee"))}
     return status
 
 
@@ -132,7 +136,8 @@ def encrypt(obj, password):
     return {"s": b(salt), "i": b(iv), "c": b(ct), "n": PBKDF2_ITER}
 
 
-AREA_GROUP = {"CodeGen": "codegen", "标准库": "std", "运行时": "std"}
+AREA_GROUP = {"CodeGen": "codegen", "标准库": "std"}
+EXCLUDE_AREAS = {"运行时"}  # 运行时目录暂不跟踪
 
 
 def community_items(findings):
@@ -140,6 +145,8 @@ def community_items(findings):
     out = []
     for x in findings:
         a = x.get("area", "")
+        if a in EXCLUDE_AREAS:
+            continue
         g = "chir" if a.startswith("CHIR") else "llvm" if a.startswith("LLVM") else AREA_GROUP.get(a, "other")
         iss = x.get("issue") or {}
         ref = f"{iss.get('repo', '')}#{iss.get('number', '')}"
@@ -162,17 +169,67 @@ def load_progress(api, cfg):
         return {}
 
 
-def build(template: Path, out: Path, cfg, batch, status, password, refreshed_at, findings=(), progress=None):
+def make_items(cfg, batch, status, findings=()):
     items = []
     for it in batch["items"]:
         x = dict(it)
         x["src"] = "staging"
         x["_c"] = resolve(it, status.get(it["id"]))
+        x["_staging_assignee"] = (status.get(it["id"]) or {}).get("assignee")
         if it.get("staging"):
             x["_url"] = f"https://gitcode.com/{cfg['staging_repo']}/issues/{it['staging']}"
         items.append(x)
     have = {i["id"] for i in items}
-    items += [c for c in community_items(findings) if c["id"] not in have]
+    return items + [c for c in community_items(findings) if c["id"] not in have]
+
+
+ISSUE_REF = re.compile(r"^(?:Cangjie/)?([\w-]+)#(\d+)$")
+
+
+def sync_owners(api, cfg, items, progress):
+    """责任人同步到 issue 的负责人（assignee）。
+    页面上改过（或评论 /owner 指定）的以报表为准推送到 issue；没改过的，issue 上已有负责人时以 issue 为准
+    并显示在报表上，没有时把默认责任人推送上去。暂存仓只能指派给仓库成员，非成员跳过。"""
+    def safe(*a, **k):
+        try:
+            return api(*a, **k)
+        except SystemExit as e:
+            return {"_error": str(e)[:160]}
+    srepo = cfg["staging_repo"]
+    members = {_login(m) for m in (safe("GET", f"/repos/{srepo}/collaborators?per_page=100") or []) if isinstance(m, dict)}
+    rep = {"pushed": [], "adopted": [], "nonmember": [], "failed": []}
+    for x in items:
+        explicit = (progress.get(x["id"]) or {}).get("owner") or x.get("_c", {}).get("owner") or ""
+        targets = []
+        if x.get("src") == "staging" and x.get("staging"):
+            targets.append((srepo, str(x["staging"]), x.get("_staging_assignee"), True))
+        m = ISSUE_REF.match(x.get("community") or "")
+        if m:
+            r = safe("GET", f"/repos/Cangjie/{m.group(1)}/issues/{m.group(2)}")
+            targets.append((f"Cangjie/{m.group(1)}", m.group(2), _login((r or {}).get("assignee")), False))
+        for repo, num, cur, private in targets:
+            if not explicit and cur:
+                if not private or not x.get("community"):
+                    x["_assignee"] = cur
+                if cur != x.get("owner"):
+                    rep["adopted"].append(f"{x['id']} {repo}#{num} {cur}")
+                continue
+            want = explicit or x.get("owner")
+            if not want or want == cur:
+                continue
+            if private and want not in members:
+                rep["nonmember"].append(f"{x['id']} {want}")
+                continue
+            owner, name = repo.split("/")
+            r = safe("PATCH", f"/repos/{owner}/issues/{num}", {"repo": name, "assignee": want})
+            if r and not r.get("_error") and _login(r.get("assignee")) == want:
+                rep["pushed"].append(f"{x['id']} {repo}#{num} -> {want}")
+            else:
+                rep["failed"].append(f"{x['id']} {repo}#{num} -> {want}: {(r or {}).get('_error', '')}")
+    return rep
+
+
+def build(template: Path, out: Path, cfg, batch, items, password, refreshed_at, progress=None):
     meta = {k: v for k, v in batch.items() if k != "items"}
     meta["staging_repo"] = cfg["staging_repo"]
     enc = encrypt({"items": items, "meta": meta, "refreshed_at": refreshed_at, "progress": progress or {}}, password)
