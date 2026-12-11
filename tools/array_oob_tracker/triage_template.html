@@ -208,7 +208,7 @@ pre{overflow-x:auto;background:var(--soft);border-radius:6px;padding:14px 16px;f
 <dl class="head" id="head"></dl>
 <section id="summary">
 <h2 style="margin-top:0">概览</h2>
-<div class="tldr"><p><b>目标：12 月 25 日前解决全部问题</b>，按安全问题 → 疑似安全 → 功能缺陷的顺序处理。责任人按分工和 CODEOWNERS 分配，可在本页直接修改；进度、备注和 PR 链接也在本页填写，保存后立即生效。</p></div>
+<div class="tldr"><p><b>目标：12 月 25 日前解决全部问题</b>，按安全问题 → 疑似安全 → 功能缺陷的顺序处理。责任人优先给最后处理这个问题的人（暂存仓评论、PR 作者），没人处理的按分工和 CODEOWNERS 分配，可在本页直接修改；进度、备注和 PR 链接也在本页填写，保存后立即生效。</p></div>
 <div class="me" id="me"><span class="grow" id="me-state"></span><button class="btn" type="button" id="me-refresh">刷新进度</button><button class="btn pri" type="button" id="me-login">填写令牌以编辑</button>
 <form class="tok" id="tokform" hidden><input id="tok" type="password" autocomplete="off" placeholder="GitCode 个人访问令牌" aria-label="GitCode 个人访问令牌" required><button class="btn pri">保存令牌</button><button class="btn" type="button" id="tok-cancel">取消</button><span class="msg" id="tokmsg" role="status"></span></form></div>
 <div class="glance" id="glance"></div>
@@ -265,7 +265,7 @@ pre{overflow-x:auto;background:var(--soft);border-radius:6px;padding:14px 16px;f
 </ol>
 <p style="margin:0">「刷新进度」立即读取最新进度；没填令牌时，页面显示的是上次每晚刷新时的快照。</p>
 <p style="margin:8px 0 0">严重性（严重 / 高 / 中 / 低）可在展开后的编辑框里修改，保存在报表的进度数据里。GitCode issue 自带的“严重程度”字段目前无法通过接口修改，所以不会同步到 issue，需要的话请在 issue 页面上手动设置。</p>
-<p style="margin:8px 0 0">已提到社区的编译器问题（cangjie_compiler、llvm-project），责任人会同步为公开 issue 的负责人：在页面上改了责任人，保存时会尝试直接改 issue（取决于你在该仓库的权限），每晚刷新时再统一同步一次。没在页面上改过的，如果有人已在 issue 上指定了负责人，以 issue 为准。暂存仓的 issue 不指定负责人。</p>
+<p style="margin:8px 0 0">已提到社区的编译器问题（cangjie_compiler、llvm-project），责任人会同步为公开 issue 的负责人：在页面上改了责任人，保存时会尝试直接改 issue（取决于你在该仓库的权限），每晚刷新时再统一同步一次。没在页面上改过的，按最后处理人分配：在暂存仓 issue 里评论过的开发、关联 PR 的作者，取最近的一个；都没有的，如果 issue 上已有负责人以 issue 为准，否则按分工和 CODEOWNERS。暂存仓的 issue 不指定负责人。</p>
 <p id="invite" style="margin:8px 0 0" hidden></p>
 </div>
 <h3>进度状态</h3>
@@ -314,7 +314,7 @@ const API="https://api.gitcode.com/api/v5";
 const PFILE=`${API}/repos/${M.staging_repo}/contents/data%2Fprogress.json`;
 const cls=r=>r._c.cls||r.security;
 const pr=r=>P[r.id]||{};
-const ownerOf=r=>pr(r).owner||r._c.owner||r._assignee||r.owner||"未分配";
+const ownerOf=r=>pr(r).owner||r._c.owner||(r._handler||{}).login||r._assignee||r.owner||"未分配";
 const sevOf=r=>pr(r).sev||r.sev||"";
 const tsv=v=>{const t=Date.parse(v||"");return isNaN(t)?0:t};
 const statOf=r=>{const p=pr(r),a=r.auto||{};if(p.status&&(!a.status||tsv(p.at)>=tsv(a.at)))return p.status;if(a.status)return a.status;return({rejected:"invalid",dup:"dup",fixed:"fixed"})[r._c.state]||"todo"};
@@ -359,7 +359,7 @@ const editor=r=>{const p=pr(r),st=statOf(r);return `<form class="ed" data-id="${
 const row=r=>{const c=r._c,p=pr(r),st=statOf(r),ow=ownerOf(r),pre=r.tags||[],nt=NT[r.nightly]||"";
 const meta=[`<span class="who">${esc(r.id)}</span>`,...pre.map(t=>`<span class="pre">${esc(t)}</span>`),esc(GN[r.group]||r.group),r.src==="community"?ghref(r.community):`暂存仓 #${esc(r.staging)}`,nt?esc(nt):""].filter(Boolean).join(" · ");
 const hist=(p.hist||[]).slice(-5).reverse().map(h=>`${esc((h.at||"").slice(0,16).replace("T"," "))} ${esc(h.by)}：${esc(PS[h.status]||h.status)}${h.sev?"，严重性 "+esc(SV[h.sev]||h.sev):""}${h.remark?"，"+esc(h.remark):""}`).join("<br>");
-return `<details class="row" data-id="${esc(r.id)}"><summary><span><span class="sc sc-${cls(r)}">${SC[cls(r)]}</span>${sevOf(r)?`<span class="sv sv-${sevOf(r)}">${SV[sevOf(r)]}</span>`:""}${r.their_p?`<span class="p">${esc(r.their_p)}</span>`:""}</span><span class="t-wrap"><span class="t">${esc(r.title)}</span><span class="m">${meta}</span></span><span class="ow">${esc(ow)}${ow===LOGIN?"（我）":""}<small>${esc(p.owner?"页面指定":r._c.owner?"评论认领":r._assignee&&r._assignee!==r.owner?"issue 负责人":r.owner_rule||"")}</small></span><span class="pg pg-${st}"><b>${PS[st]}</b><small>${autoWins(r)?"自动："+esc(r.auto.why):p.at?esc(p.by)+" "+esc(p.at.slice(5,10)):r.src==="staging"?esc(CS[c.state]):""}${((r.auto||{}).prs||[]).length?` · ${r.auto.prs.length} 个 PR`:(p.prs||[]).length?` · ${p.prs.length} 个 PR`:""}</small></span><span class="chev" aria-hidden="true">›</span></summary><dl class="body">
+return `<details class="row" data-id="${esc(r.id)}"><summary><span><span class="sc sc-${cls(r)}">${SC[cls(r)]}</span>${sevOf(r)?`<span class="sv sv-${sevOf(r)}">${SV[sevOf(r)]}</span>`:""}${r.their_p?`<span class="p">${esc(r.their_p)}</span>`:""}</span><span class="t-wrap"><span class="t">${esc(r.title)}</span><span class="m">${meta}</span></span><span class="ow">${esc(ow)}${ow===LOGIN?"（我）":""}<small>${esc(p.owner?"页面指定":r._c.owner?"评论认领":r._handler?"最后处理："+r._handler.why:r._assignee&&r._assignee!==r.owner?"issue 负责人":r.owner_rule||"")}</small></span><span class="pg pg-${st}"><b>${PS[st]}</b><small>${autoWins(r)?"自动："+esc(r.auto.why):p.at?esc(p.by)+" "+esc(p.at.slice(5,10)):r.src==="staging"?esc(CS[c.state]):""}${((r.auto||{}).prs||[]).length?` · ${r.auto.prs.length} 个 PR`:(p.prs||[]).length?` · ${p.prs.length} 个 PR`:""}</small></span><span class="chev" aria-hidden="true">›</span></summary><dl class="body">
 ${p.remark?`<dt>备注</dt><dd>${esc(p.remark)}</dd>`:""}${((r.auto||{}).prs||[]).length?`<dt>关联 PR</dt><dd>${r.auto.prs.map(q=>`<a href="${esc(q.url)}">${esc(q.repo.replace("Cangjie/",""))}!${q.number}</a> ${esc(PRST[q.state]||q.state)}${q.draft&&q.state==="open"?"（草稿 / WIP）":""} · ${esc(q.title)}`).join("<br>")}<br><span class="auto">由 PR 正文里的 issue 链接自动关联，每晚刷新。</span></dd>`:""}${r.auto&&r.auto.status?`<dt>自动进度</dt><dd>${esc(PS[r.auto.status])}（${esc(r.auto.why)}，${esc((r.auto.at||"").slice(0,10))}）${autoWins(r)?"":"；页面上手填的进度更新，以手填为准"}</dd>`:""}${(p.prs||[]).length?`<dt>PR / Patch</dt><dd>${p.prs.map(lnk).join("<br>")}</dd>`:""}${hist?`<dt>进度记录</dt><dd>${hist}</dd>`:""}
 <dt>${r.src==="community"?"现象":"分类理由"}</dt><dd>${esc(r.reason)}${c.cls&&c.cls!==r.security?`（开发同事已改为${SC[c.cls]}，我方初判为${SC[r.security]}）`:""}</dd>
 ${r.src==="community"?`<dt>根因</dt><dd>${esc(r.their_detail)}</dd><dt>发现方</dt><dd>${esc(r.found_by)}</dd>`:`<dt>对方定性</dt><dd>${esc(r.their_nature)}：${esc(r.their_reason)}</dd><dt>nightly 重跑</dt><dd>${esc(nt)}：${esc(r.nightly_detail)}</dd>`}
@@ -439,7 +439,7 @@ document.getElementById("tok-cancel").onclick=()=>{tokform.hidden=true;showState
 tokform.addEventListener("submit",e=>{e.preventDefault();TOKEN=document.getElementById("tok").value.trim();localStorage.setItem(TKEY,TOKEN);document.getElementById("tok").value="";tokform.hidden=true;tokmsg.textContent="";login()});
 document.getElementById("me-refresh").onclick=async e=>{const b=e.currentTarget;if(!TOKEN){btnLogin.click();return}b.disabled=true;try{const{doc}=await pull();P=doc.items||{};LIVE=true;showState();refresh()}catch(x){state.textContent="刷新失败："+x.message}finally{b.disabled=false}};
 list.addEventListener("submit",async e=>{const fm=e.target.closest("form.ed");if(!fm)return;e.preventDefault();const id=fm.dataset.id,msg=fm.querySelector(".msg"),btn=fm.querySelector("button");
-const r0=I.find(x=>x.id===id),ow0=r0._c.owner||r0._assignee||r0.owner||"",ov=fm.owner.value.trim(),owChanged=ov!==ownerOf(r0);
+const r0=I.find(x=>x.id===id),ow0=r0._c.owner||(r0._handler||{}).login||r0._assignee||r0.owner||"",ov=fm.owner.value.trim(),owChanged=ov!==ownerOf(r0);
 const sevOf0=sevOf(r0),sv=fm.sev.value,entry={status:fm.status.value,sev:sv===(r0.sev||"")?"":sv,owner:ov===ow0?"":ov,prs:fm.prs.value.split(/\s*\n\s*/).map(x=>x.trim()).filter(Boolean),remark:fm.remark.value.trim(),by:LOGIN||"unknown",at:new Date().toISOString()};
 btn.disabled=true;msg.className="msg";msg.textContent="保存中…";
 try{await save(id,entry);let note=owChanged&&ov?await pushOwner(r0,ov):"";if(sv&&sv!==sevOf0)note+=await pushSev(r0,sv);summary();render();const d=list.querySelector(`[data-id="${CSS.escape(id)}"]`);if(d){d.open=true;const m=d.querySelector(".msg");if(m){m.className="msg ok";m.textContent="已保存"+note}}}

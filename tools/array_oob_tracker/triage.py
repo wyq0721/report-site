@@ -52,12 +52,20 @@ def save_batch(api, cfg, batch, sha, message):
 
 
 # ---------------------------------------------------------------- 确认指令
+AUTOMATION_LOGINS = {os.environ.get("TRACKER_ISSUE_CREATOR", "wyq1213")}  # 批量确认、迁移说明等自动评论用的账号
+
+
 def parse_comments(comments):
     """按时间顺序解析评论里的指令，返回 state / cls / owner / dup / note / by / at。"""
     out = {"log": []}
     for c in comments:
         who = (c.get("user") or {}).get("name") or (c.get("user") or {}).get("login") or ""
         at = (c.get("created_at") or "")[:16].replace("T", " ")
+        login = (c.get("user") or {}).get("login") or ""
+        # 最后处理人：评论里除指令外还写了实际内容（分析、根因、修复说明）才算；只发 /confirm 之类的只算确认
+        rest = CMD_RE.sub("", SPLIT_RE.sub("\n", c.get("body") or "")).strip()
+        if login and login not in AUTOMATION_LOGINS and len(rest) >= 20:
+            out["touch"] = {"login": login, "name": who, "at": c.get("created_at") or ""}
         body = SPLIT_RE.sub("\n", c.get("body") or "")  # 一行里写多条指令（如 "/confirm /class 功能缺陷"）时拆开
         for cmd, arg in CMD_RE.findall(body):
             arg = arg.strip()
@@ -99,7 +107,7 @@ def fetch(api, repo, batch):
             return None
         ncom = int(r.get("comments") or 0)
         parsed = {"log": []}
-        stamp = f"{r.get('updated_at')}|{ncom}"
+        stamp = f"v3|{r.get('updated_at')}|{ncom}"
         hit = cache.get(str(it["staging"]))
         if ncom and hit and hit.get("stamp") == stamp:
             parsed = hit["parsed"]
@@ -136,7 +144,7 @@ def resolve(it, st):
             state = s
     if it.get("community"):
         state = "filed"
-    return {"state": state, "cls": p.get("cls"), "owner": p.get("owner", ""), "dup_by_dev": p.get("dup", ""),
+    return {"touch": p.get("touch"), "state": state, "cls": p.get("cls"), "owner": p.get("owner", ""), "dup_by_dev": p.get("dup", ""),
             "by": p.get("by", ""), "at": p.get("at", ""), "note": p.get("note", ""), "ncom": st.get("ncom", 0),
             "log": p.get("log", [])[-6:]}
 
@@ -276,6 +284,7 @@ def fetch_public(api, items, progress):
                             "repo": f"Cangjie/{name}", "number": p["number"], "title": p.get("title", ""),
                             "url": p.get("html_url") or f"https://gitcode.com/Cangjie/{name}/pulls/{p['number']}",
                             "state": _pr_state(p), "draft": bool(p.get("draft")) or "WIP" in (p.get("title") or "").upper(),
+                            "author": _login(p.get("user")),
                             "at": p.get("merged_at") or p.get("updated_at") or p.get("created_at") or ""}
             if (rows[-1].get("created_at") or "") < PR_SINCE or len(rows) < 100:
                 break
@@ -296,6 +305,7 @@ def fetch_public(api, items, progress):
                 manual[k] = {"repo": k[0], "number": p["number"], "title": p.get("title", ""),
                              "url": p.get("html_url") or "", "state": _pr_state(p),
                              "draft": bool(p.get("draft")) or "WIP" in (p.get("title") or "").upper(),
+                             "author": _login(p.get("user")),
                              "at": p.get("merged_at") or p.get("updated_at") or ""}
     for k, xs in want.items():
         for x in xs:
@@ -311,7 +321,24 @@ def fetch_public(api, items, progress):
                          "updated_at": r.get("updated_at", "")}
             x["filed_at"] = r.get("created_at", "")
             x["auto"] = auto_status(x["_pub"], prs)
-    return {"issues": len(want), "missing": len(missing), "linked": sum(1 for k in want if links.get(k))}
+    assign_handlers(items)
+    return {"issues": len(want), "missing": len(missing), "linked": sum(1 for k in want if links.get(k)),
+            "handled": sum(1 for x in items if x.get("_handler"))}
+
+
+def assign_handlers(items):
+    """最后处理人：暂存仓里评论过的开发、关联 PR 的作者，取时间最新的一个。"""
+    for x in items:
+        cands = []
+        t = (x.get("_c") or {}).get("touch")
+        if t and t.get("login"):
+            cands.append((_ts(t.get("at")), t["login"], "暂存仓评论"))
+        for p in (x.get("auto") or {}).get("prs") or []:
+            if p.get("author") and p["author"] not in AUTOMATION_LOGINS:
+                cands.append((_ts(p.get("at")), p["author"], "PR 作者"))
+        if cands:
+            at, who, why = max(cands)
+            x["_handler"] = {"login": who, "why": why, "at": at}
 
 
 def auto_status(pub, prs):
@@ -452,7 +479,8 @@ def sync_owners(api, cfg, items, progress):
     with ThreadPoolExecutor(WORKERS) as ex:
         found = list(ex.map(look, items))
     for x, targets in zip(items, found):
-        explicit = (progress.get(x["id"]) or {}).get("owner") or x.get("_c", {}).get("owner") or ""
+        explicit = (progress.get(x["id"]) or {}).get("owner") or x.get("_c", {}).get("owner") \
+            or (x.get("_handler") or {}).get("login") or ""
         for repo, num, cur in targets:
             if not explicit and cur:
                 x["_assignee"] = cur
