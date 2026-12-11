@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-11 15:45",
+ "refreshed_at": "2026-12-11 16:40",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -159,7 +159,7 @@
    "state": "open",
    "title": "CodeGen：IsSizeTrustedInCompileUnit 按字符串前缀判断「同一根包」，foo 与 foobar 被视为同一模块，跨模块分配使用编译期对象大小，依赖库升级后堆越界写",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1444",
-   "updated_at": "2026-12-10T11:22:21+08:00",
+   "updated_at": "2026-12-11T16:23:23+08:00",
    "prs": [
     {
      "repo": "Cangjie/cangjie_compiler",
@@ -196,7 +196,7 @@
    "state": "open",
    "title": "[Bug]: GetRefToArrayElem 把数组元素的按值读取改成引用，字段读取被挪到后续写调用之后，O2/Os/Oz 静默读到新值",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1474",
-   "updated_at": "2026-12-10T11:25:55+08:00",
+   "updated_at": "2026-12-11T16:03:43+08:00",
    "prs": []
   },
   "Cangjie/cangjie_compiler#1475": {
@@ -373,7 +373,7 @@
     {
      "repo": "Cangjie/cangjie_runtime",
      "number": 1817,
-     "state": "closed",
+     "state": "open",
      "title": "fix(std.collection): preserve elements in ArrayDeque.grow when head offset is not wrapped",
      "url": "https://gitcode.com/Cangjie/cangjie_runtime/merge_requests/1817"
     },
