@@ -137,6 +137,7 @@ def encrypt(obj, password):
 
 
 AREA_GROUP = {"CodeGen": "codegen", "标准库": "std"}
+SEV_NUM = {4: "crit", 3: "high", 2: "med", 1: "low"}
 EXCLUDE_AREAS = {"运行时"}  # 运行时目录暂不跟踪
 
 
@@ -152,6 +153,7 @@ def community_items(findings):
         ref = f"{iss.get('repo', '')}#{iss.get('number', '')}"
         out.append({"id": x["id"], "src": "community", "their_p": "", "group": g, "module": x.get("module", ""),
                     "title": x.get("title", ""), "security": x.get("security", "func"), "tags": [],
+                    "sev": SEV_NUM.get(x.get("sev"), ""),
                     "reason": x.get("observed", ""), "their_nature": "", "their_reason": "", "dup": None,
                     "nightly": "COMMUNITY", "nightly_detail": "", "their_detail": x.get("root_cause", ""),
                     "owner": x.get("owner", ""), "owner_rule": x.get("owner_rule", ""), "found_by": x.get("found_by", ""),
