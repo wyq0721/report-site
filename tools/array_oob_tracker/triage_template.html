@@ -153,7 +153,24 @@ pre{overflow-x:auto;background:var(--soft);border-radius:6px;padding:14px 16px;f
 .lock button:disabled{opacity:.6}
 .lock .err{color:var(--crit);margin:6px 0 0}
 .how code{background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:0 4px}
-@media(max-width:760px){.cols2{display:none}.row>summary{grid-template-columns:minmax(0,1fr) auto}.row>summary .cf{text-align:right}}
+.cols2,.row>summary{grid-template-columns:6.6rem minmax(0,1fr) 8.5rem 9.5rem 1rem}
+.ow{font-size:14px;line-height:1.35;overflow-wrap:anywhere}.ow small{display:block;color:var(--mute);font-size:12.5px}
+.pg b{display:block;font-weight:500}.pg small{display:block;color:var(--mute);font-size:12.5px}
+.pg-todo b{color:var(--mute)}.pg-fixing b,.pg-wip b,.pg-review b{color:var(--link)}.pg-merged b,.pg-fixed b,.pg-isolated b{color:var(--ok)}.pg-invalid b,.pg-dup b{color:var(--mute);text-decoration:line-through}
+.me{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:1px solid var(--rule);border-radius:8px;padding:12px 16px;margin:0 0 18px;font-size:15px}
+.me .grow{flex:1;min-width:14rem}
+.btn{font:600 14px "IBM Plex Sans","Noto Sans SC",sans-serif;padding:6px 14px;border:1px solid var(--ink);border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer;min-height:36px}
+.btn.pri{background:var(--ink);color:var(--paper)}.btn:disabled{opacity:.55;cursor:default}
+.tok{display:flex;flex-wrap:wrap;gap:8px;width:100%}.tok[hidden]{display:none}.tok input{flex:1;min-width:14rem}
+.me input,.ed input,.ed select,.ed textarea{font:15px "IBM Plex Sans","Noto Sans SC",sans-serif;padding:6px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink);min-height:36px;box-sizing:border-box}
+.ed{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;background:var(--soft);border-radius:8px;padding:14px 16px;margin:8px 0 0}
+.ed label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--mute)}.ed .wide{grid-column:1/-1}
+.ed textarea{resize:vertical;min-height:2.6em}.ed .act{grid-column:1/-1;display:flex;gap:12px;align-items:center}
+.msg{font-size:14px;color:var(--mute)}.msg.bad{color:var(--crit)}.msg.ok{color:var(--ok)}
+.own{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums;margin:14px 0 6px}
+.own th,.own td{border-bottom:1px solid var(--rule);padding:6px 8px;text-align:right}.own th:first-child,.own td:first-child{text-align:left}
+.own thead th{color:var(--mute);font-weight:500;font-size:13px}.own button{all:unset;cursor:pointer;color:var(--link)}.own button:hover{text-decoration:underline}
+@media(max-width:760px){.cols2{display:none}.row>summary{grid-template-columns:minmax(0,1fr) auto}.row>summary .ow{display:none}.ed{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -162,14 +179,14 @@ pre{overflow-x:auto;background:var(--soft);border-radius:6px;padding:14px 16px;f
 <nav aria-label="目录">
 <a href="#summary">概览</a>
 <a href="#list-sec">问题清单</a>
-<a href="#how">如何确认</a>
+<a href="#how">如何更新进度</a>
 <a href="#rules">口径</a>
 </nav>
 </aside>
 <main>
 <div class="read">
-<nav class="tabs" aria-label="报表"><a href="../">已提单问题</a><a href="./" aria-current="page">待确认：2026-12-09 批次<small id="tabn"></small></a></nav>
-<h1>待确认：2026-12-09 外部审计批次（编译器领域）</h1>
+<nav class="tabs" aria-label="报表"><a href="../">已提单问题</a><a href="./" aria-current="page">修复跟踪<small id="tabn"></small></a></nav>
+<h1>修复跟踪：数组越界审计与 2026-12-09 外部审计批次</h1>
 <form class="lock" id="lock" autocomplete="on">
 <p>本页包含尚未修复的安全问题，内容已加密。请输入访问密码（向本页维护人索取；有暂存仓权限的同事可在暂存仓 <code>data/page-password.txt</code> 中查看）。</p>
 <input type="text" name="username" value="triage" autocomplete="username" hidden>
@@ -181,9 +198,12 @@ pre{overflow-x:auto;background:var(--soft);border-radius:6px;padding:14px 16px;f
 <dl class="head" id="head"></dl>
 <section id="summary">
 <h2 style="margin-top:0">概览</h2>
-<div class="tldr"><p>这一批问题数量较多，先在这里跟踪，<b>开发同事确认后再提交到社区仓库</b>。每一项在私有暂存仓里有一个 issue，确认结果写在那里，每晚刷新同步到本页。安全分类是我方按统一口径复核后的初判，确认时可以修改。</p></div>
+<div class="tldr"><p><b>目标：12 月 25 日前解决全部问题</b>，按安全问题 → 疑似安全 → 功能缺陷的顺序处理。修复由 Claude 统一编写并开 WIP PR，人工检视后转正式 PR，交 codeowner 和 committer 合入。责任人按分工和 CODEOWNERS 分配，可在本页直接修改；进度、备注和 PR 链接也在本页填写，保存后立即生效。</p></div>
+<div class="me" id="me"><span class="grow" id="me-state"></span><button class="btn" type="button" id="me-refresh">刷新进度</button><button class="btn pri" type="button" id="me-login">填写令牌以编辑</button>
+<form class="tok" id="tokform" hidden><input id="tok" type="password" autocomplete="off" placeholder="GitCode 个人访问令牌" aria-label="GitCode 个人访问令牌" required><button class="btn pri">保存令牌</button><button class="btn" type="button" id="tok-cancel">取消</button><span class="msg" id="tokmsg" role="status"></span></form></div>
 <div class="glance" id="glance"></div>
-<p class="small">点击数字会筛选下方清单。</p>
+<table class="own" id="own"></table>
+<p class="small">点击数字或责任人会筛选下方清单。</p>
 </section>
 </div>
 </div>
@@ -191,37 +211,41 @@ pre{overflow-x:auto;background:var(--soft);border-radius:6px;padding:14px 16px;f
 <section id="list-sec" hidden>
 <div class="read">
 <h2>问题清单</h2>
-<p>默认按我方安全分类（安全问题 → 疑似安全 → 功能缺陷）、再按对方优先级排序。“前提条件”标出需要实验开关、增量编译、C 互操作等才能触发的项。nightly 列是本批 PoC 在 1.3.0-alpha.20261208001013（x86_64）上的重跑结果。</p>
+<p>按安全分类（安全问题 → 疑似安全 → 功能缺陷）排序，同类中未完成的在前。“已提社区”是已提交到 Cangjie 社区仓库的问题；“暂存仓”是 2026-12-09 批次中尚未公开的问题，问题正文和 PoC 在私有暂存仓。点开一项可以看详情；填写令牌后可在展开处修改进度。</p>
 </div>
 <div class="filters" role="group" aria-label="筛选">
-<div class="fg" data-k="security"><span>我方分类</span><button class="chip" data-v="all">全部</button><button class="chip" data-v="sec">安全问题</button><button class="chip" data-v="suspect">疑似安全</button><button class="chip" data-v="func">功能缺陷</button></div>
-<div class="fg" data-k="state"><span>确认状态</span><button class="chip" data-v="all">全部</button><button class="chip" data-v="pending">待确认</button><button class="chip" data-v="confirmed">已确认</button><button class="chip" data-v="dup">重复</button><button class="chip" data-v="rejected">不是问题</button><button class="chip" data-v="fixed">已修复</button><button class="chip" data-v="filed">已提社区</button></div>
+<div class="fg" data-k="owner" id="fg-owner"><span>责任人</span><button class="chip" data-v="all">全部</button></div>
+<div class="fg" data-k="prog" id="fg-prog"><span>进度</span><button class="chip" data-v="all">全部</button><button class="chip" data-v="open">未完成</button><button class="chip" data-v="todo">待处理</button><button class="chip" data-v="doing">进行中</button><button class="chip" data-v="done">已完成</button></div>
+<div class="fg" data-k="security"><span>安全分类</span><button class="chip" data-v="all">全部</button><button class="chip" data-v="sec">安全问题</button><button class="chip" data-v="suspect">疑似安全</button><button class="chip" data-v="func">功能缺陷</button></div>
+<div class="fg" data-k="src"><span>来源</span><button class="chip" data-v="all">全部</button><button class="chip" data-v="community">已提社区</button><button class="chip" data-v="staging">暂存仓</button></div>
+<div class="fg" data-k="state"><span>暂存仓确认</span><button class="chip" data-v="all">全部</button><button class="chip" data-v="pending">待确认</button><button class="chip" data-v="confirmed">已确认</button><button class="chip" data-v="dup">重复</button><button class="chip" data-v="rejected">不是问题</button><button class="chip" data-v="fixed">已修复</button><button class="chip" data-v="filed">已提社区</button></div>
 <div class="fg" data-k="pre"><span>前提条件</span><button class="chip" data-v="all">全部</button><button class="chip" data-v="none">无（默认编译即可）</button><button class="chip" data-v="some">需特定开关或场景</button></div>
 <div class="fg" data-k="group" id="fg-group"><span>领域</span><button class="chip" data-v="all">全部</button></div>
 <div class="fg" data-k="nightly"><span>nightly</span><button class="chip" data-v="all">全部</button><button class="chip" data-v="REPRODUCED">复现</button><button class="chip" data-v="FAILED">未按断言复现</button><button class="chip" data-v="NOPOC">无 PoC</button></div>
 <div class="fg" data-k="dup"><span>与已提单</span><button class="chip" data-v="all">全部</button><button class="chip" data-v="yes">可能重复</button><button class="chip" data-v="no">未发现重复</button></div>
 </div>
 <div class="bar"><span id="count" aria-live="polite"></span><span><button class="tool" id="exp" type="button">全部展开</button></span></div>
-<div class="cols2" aria-hidden="true"><span>分类 / 优先级</span><span>问题</span><span>nightly</span><span>确认状态</span><span></span></div>
+<div class="cols2" aria-hidden="true"><span>分类</span><span>问题</span><span>责任人</span><span>进度</span><span></span></div>
 <div id="list"></div>
 </section>
 
 <div class="read">
 <section id="how">
-<h2>如何确认</h2>
+<h2>如何更新进度</h2>
 <div class="how">
-<p>点开某一项，进入它在暂存仓的 issue，在评论里单独一行写下指令（同一项以最后一条为准）：</p>
-<ul>
-<li><code>/confirm</code> 确认是问题；需要调整分类时再加一行 <code>/class 安全问题</code>、<code>/class 疑似安全</code> 或 <code>/class 功能缺陷</code></li>
-<li><code>/reject 原因</code> 不是问题</li>
-<li><code>/dup Cangjie/cangjie_compiler#1234</code> 与已有 issue 重复</li>
-<li><code>/fixed</code> 在最新 nightly 上已不能复现</li>
-<li><code>/owner 姓名</code> 认领</li>
-</ul>
-<p style="margin:0">有仓库权限的同事也可以直接打标签「已确认」「不是问题」「重复」「已修复」，标签优先于评论。看不到暂存仓的同事请联系本页维护人加入仓库成员。</p>
+<p>本页直接读写私有暂存仓里的 <code>data/progress.json</code>，不需要去 issue 里发评论：</p>
+<ol>
+<li>在 GitCode「个人设置 → 访问令牌」新建一个令牌，勾选仓库读写权限（<code>projects</code>）。你的账号需要是暂存仓成员。</li>
+<li>点上方「填写令牌以编辑」，粘贴令牌。令牌只保存在你这台设备的浏览器里，只发给 api.gitcode.com。</li>
+<li>展开任意一项，修改进度、责任人、PR / Patch 链接和备注后点「保存」。每次保存是暂存仓里以你名义的一次提交，可追溯；两人同时保存同一个文件时会自动重试，不会互相覆盖。</li>
+</ol>
+<p style="margin:0">「刷新进度」立即读取最新进度；没填令牌时，页面显示的是上次每晚刷新时的快照。</p>
 <p id="invite" style="margin:8px 0 0" hidden></p>
 </div>
-<p>确认为问题后，由我方按社区 bug-report 模板改写成正式 issue 提交，并在本页标为“已提社区”，之后转入<a href="../">已提单问题</a>页跟踪修复进度。</p>
+<h3>进度状态</h3>
+<p>待处理 → 修复中 → WIP PR（Claude 已提交，等人工检视）→ 正式 PR 检视中（codeowner / committer 检视）→ 已合入。另有：已修复（他人修复或新版本已不复现）、隔离规避（不再支持的规格，用隔离阻止问题行为）、不是问题、重复。</p>
+<h3>暂存仓问题的确认</h3>
+<p>暂存仓的问题不再人工二次确认，直接进入修复；开 WIP PR 时同步提交到社区仓库。仍可在暂存仓 issue 评论里使用 <code>/confirm</code>、<code>/reject 原因</code>、<code>/dup 仓库#编号</code>、<code>/fixed</code>，每晚刷新时同步为“暂存仓确认”一栏。</p>
 </section>
 
 <section id="rules">
@@ -251,48 +275,104 @@ function start(D){
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const SC={sec:"安全问题",suspect:"疑似安全",func:"功能缺陷"},SR={sec:0,suspect:1,func:2};
 const CS={pending:"待确认",confirmed:"已确认",rejected:"不是问题",dup:"重复",fixed:"已修复",filed:"已提社区"};
-const NT={REPRODUCED:["复现","rep"],FAILED:["未按断言复现","gone"],NOPOC:["无 PoC","none"]};
-const GN={sema:"Sema",chir:"CHIR",frontend:"增量编译 / 模块 / 驱动",semachir:"Sema / CHIR",codegen:"CodeGen",llvm:"LLVM 后端",macroparse:"宏 / 解析"};
+const NT={REPRODUCED:"nightly 复现",FAILED:"nightly 未按断言复现",NOPOC:"无 PoC",COMMUNITY:""};
+const GN={sema:"Sema",chir:"CHIR",frontend:"增量编译 / 模块 / 驱动",semachir:"Sema / CHIR",codegen:"CodeGen",llvm:"LLVM 后端",macroparse:"宏 / 解析",std:"标准库 / 运行时",other:"其他"};
+const PS={todo:"待处理",fixing:"修复中",wip:"WIP PR",review:"正式 PR 检视中",merged:"已合入",fixed:"已修复",isolated:"隔离规避",invalid:"不是问题",dup:"重复"};
+const PHASE={todo:"todo",fixing:"doing",wip:"doing",review:"doing",merged:"done",fixed:"done",isolated:"done",invalid:"done",dup:"done"};
 const I=D.items,M=D.meta;
+let P=D.progress||{},LOGIN="",LIVE=false;
+const TKEY="gitcode-token";let TOKEN=localStorage.getItem(TKEY)||"";
+const API="https://api.gitcode.com/api/v5";
+const PFILE=`${API}/repos/${M.staging_repo}/contents/data%2Fprogress.json`;
 const cls=r=>r._c.cls||r.security;
+const pr=r=>P[r.id]||{};
+const ownerOf=r=>pr(r).owner||r._c.owner||r.owner||"未分配";
+const statOf=r=>pr(r).status||({rejected:"invalid",dup:"dup",fixed:"fixed"})[r._c.state]||"todo";
 document.getElementById("tabn").textContent=I.length;
-if(M.invite){const iv=document.getElementById("invite");iv.hidden=false;iv.innerHTML=`还没加入暂存仓？用<a href="${esc(M.invite.url)}">邀请链接</a>加入（${esc(M.invite.expires)} 过期，无需审核，请勿外传）。`}
+if(M.invite){const iv=document.getElementById("invite");iv.hidden=false;iv.innerHTML=`还不是暂存仓成员？用<a href="${esc(M.invite.url)}">邀请链接</a>加入（${esc(M.invite.expires)} 过期，无需审核，请勿外传）。`}
 const ghref=r=>{const m=/^(?:Cangjie\/)?([\w-]+)#(\d+)$/.exec(r||"");return m?`<a href="https://gitcode.com/Cangjie/${m[1]}/issues/${m[2]}">${esc(m[1])}#${m[2]}</a>`:esc(r)};
+const lnk=u=>/^https?:\/\//.test(u)?`<a href="${esc(u)}">${esc(u.replace(/^https?:\/\/(www\.)?gitcode\.com\//,""))}</a>`:esc(u);
+const nStaging=I.filter(r=>r.src==="staging").length;
 document.getElementById("head").innerHTML=[
-["状态","待开发同事确认。最近刷新："+esc(D.refreshed_at)+"（北京时间）"],
-["来源",esc(M.source)],
-["范围",esc(M.scope)],
+["范围",`已提社区 ${I.length-nStaging} 项（数组越界审计，含数组审计组、白盒检视组的发现）＋ 2026-12-09 外部审计批次编译器领域 ${nStaging} 项`],
+["每晚刷新",esc(D.refreshed_at)+"（北京时间）"],
 ["暂存仓",`<a href="https://gitcode.com/${esc(M.staging_repo)}/issues">${esc(M.staging_repo)}</a>（私有）`],
 ...(M.invite?[["加入暂存仓",`<a href="${esc(M.invite.url)}">邀请链接</a>（${esc(M.invite.expires)} 过期；${esc(M.invite.note||"")}）`]]:[]),
 ["复现环境",`<span class="mono">${esc(M.compiler)}</span>，${esc(M.platform)}`]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
-const n=fn=>I.filter(fn).length;
+const f={owner:"all",prog:"all",security:"all",src:"all",state:"all",pre:"all",group:"all",nightly:"all",dup:"all"};
+const list=document.getElementById("list"),count=document.getElementById("count");
+const matchProg=(r,v)=>v==="all"||(v==="open"?PHASE[statOf(r)]!=="done":PHASE[statOf(r)]===v);
+const summary=()=>{
+const n=fn=>I.filter(fn).length,open=r=>PHASE[statOf(r)]!=="done";
 document.getElementById("glance").innerHTML=[
-["security:sec",n(r=>cls(r)==="sec"),"安全问题"],
-["security:suspect",n(r=>cls(r)==="suspect"),"疑似安全"],
-["state:pending",n(r=>r._c.state==="pending"),"待确认"],
-["state:confirmed",n(r=>r._c.state==="confirmed"),"已确认"],
-["dup:yes",n(r=>r.dup),"与已提单可能重复"],
-["state:filed",n(r=>r._c.state==="filed"),"已提社区"]].map(([g,v,l])=>`<a href="#list-sec" data-go="${g}"><b>${v}</b><span>${l}</span></a>`).join("");
+["security:sec",n(r=>cls(r)==="sec"&&open(r)),"安全问题未完成"],
+["security:suspect",n(r=>cls(r)==="suspect"&&open(r)),"疑似安全未完成"],
+["prog:open",n(open),"全部未完成"],
+["prog:doing",n(r=>PHASE[statOf(r)]==="doing"),"进行中"],
+["prog:done",n(r=>!open(r)),"已完成"]].map(([g,v,l])=>`<a href="#list-sec" data-go="${g}"><b>${v}</b><span>${l}</span></a>`).join("");
+const by={};I.forEach(r=>{const o=ownerOf(r),b=by[o]||(by[o]={t:0,sec:0,sus:0,todo:0,doing:0,done:0});b.t++;if(open(r)){if(cls(r)==="sec")b.sec++;if(cls(r)==="suspect")b.sus++}b[PHASE[statOf(r)]]++});
+const os=Object.keys(by).sort((a,b)=>by[b].sec-by[a].sec||by[b].t-by[a].t);
+document.getElementById("own").innerHTML=`<thead><tr><th>责任人</th><th>总数</th><th>安全未完成</th><th>疑似未完成</th><th>待处理</th><th>进行中</th><th>已完成</th></tr></thead><tbody>${os.map(o=>{const b=by[o];return `<tr><td><button type="button" data-owner="${esc(o)}">${esc(o)}</button>${o===LOGIN?"（我）":""}</td><td>${b.t}</td><td>${b.sec||""}</td><td>${b.sus||""}</td><td>${b.todo||""}</td><td>${b.doing||""}</td><td>${b.done||""}</td></tr>`}).join("")}</tbody>`;
+const fo=document.getElementById("fg-owner");fo.querySelectorAll(".chip:not([data-v=all])").forEach(x=>x.remove());
+fo.insertAdjacentHTML("beforeend",(LOGIN?`<button class="chip" data-v="${esc(LOGIN)}">我的</button>`:"")+os.filter(o=>o!==LOGIN).map(o=>`<button class="chip" data-v="${esc(o)}">${esc(o)}</button>`).join(""));
+};
 const groups=[...new Set(I.map(r=>r.group))].sort((a,b)=>Object.keys(GN).indexOf(a)-Object.keys(GN).indexOf(b));
 document.getElementById("fg-group").insertAdjacentHTML("beforeend",groups.map(g=>`<button class="chip" data-v="${esc(g)}">${esc(GN[g]||g)}</button>`).join(""));
-const f={security:"all",state:"all",pre:"all",group:"all",nightly:"all",dup:"all"};
-const list=document.getElementById("list"),count=document.getElementById("count");
-const row=r=>{const c=r._c,nt=NT[r.nightly];return `<details class="row" data-id="${esc(r.id)}"><summary><span><span class="sc sc-${cls(r)}">${SC[cls(r)]}</span><span class="p">${esc(r.their_p)}</span></span><span class="t-wrap"><span class="t">${esc(r.title)}</span><span class="m"><span class="who">${esc(r.id)}</span>${r.tags.map(t=>`<span class="pre">${esc(t)}</span>`).join("")}${esc(GN[r.group]||r.group)} · ${esc(r.module)}${r.dup?` · 可能重复 ${esc(r.dup)}`:""}</span></span><span class="nt ${nt[1]}">${nt[0]}</span><span class="cf cf-${c.state}"><b>${CS[c.state]}</b><small>${c.owner?esc(c.owner):c.by?esc(c.by):r.staging?"暂存仓 #"+r.staging:"—"}${c.ncom?` · ${c.ncom} 条评论`:""}</small></span><span class="chev" aria-hidden="true">›</span></summary><dl class="body"><dt>我方分类理由</dt><dd>${esc(r.reason)}${c.cls&&c.cls!==r.security?`（开发同事已改为${SC[c.cls]}，我方初判为${SC[r.security]}）`:""}</dd><dt>对方定性</dt><dd>${esc(r.their_nature)}：${esc(r.their_reason)}</dd>${r.dup?`<dt>可能重复</dt><dd>${ghref(r.dup)}</dd>`:""}<dt>nightly 重跑</dt><dd>${esc(nt[0])}：${esc(r.nightly_detail)}</dd><dt>对方验证</dt><dd>${esc(r.their_detail)}</dd>${c.log.length?`<dt>确认记录</dt><dd>${c.log.map(l=>`${esc(l.at)} ${esc(l.by)}：/${esc(l.cmd)} ${esc(l.arg)}`).join("<br>")}</dd>`:""}${c.dup_by_dev?`<dt>开发标注重复</dt><dd>${ghref(c.dup_by_dev)}</dd>`:""}${r.community?`<dt>社区 issue</dt><dd>${ghref(r.community)}</dd>`:""}<dt>去确认</dt><dd>${r._url?`<a href="${esc(r._url)}">暂存仓 issue #${r.staging}</a>（复现脚本和 PoC 都在 issue 正文里）`:"暂存仓 issue 尚未创建"}</dd></dl></details>`};
+const editor=r=>{const p=pr(r),st=statOf(r);return `<form class="ed" data-id="${esc(r.id)}"><label>进度<select name="status">${Object.entries(PS).map(([k,v])=>`<option value="${k}"${k===st?" selected":""}>${v}</option>`).join("")}</select></label><label>责任人（GitCode 账号）<input name="owner" value="${esc(ownerOf(r)==="未分配"?"":ownerOf(r))}" autocomplete="off"></label><label class="wide">PR / Patch 链接（每行一个）<textarea name="prs" rows="2">${esc((p.prs||[]).join("\n"))}</textarea></label><label class="wide">备注<textarea name="remark" rows="2">${esc(p.remark||"")}</textarea></label><div class="act"><button class="btn pri">保存</button><span class="msg" role="status"></span></div></form>`};
+const row=r=>{const c=r._c,p=pr(r),st=statOf(r),ow=ownerOf(r),pre=r.tags||[],nt=NT[r.nightly]||"";
+const meta=[`<span class="who">${esc(r.id)}</span>`,...pre.map(t=>`<span class="pre">${esc(t)}</span>`),esc(GN[r.group]||r.group),r.src==="community"?ghref(r.community):`暂存仓 #${esc(r.staging)}`,nt?esc(nt):""].filter(Boolean).join(" · ");
+const hist=(p.hist||[]).slice(-5).reverse().map(h=>`${esc((h.at||"").slice(0,16).replace("T"," "))} ${esc(h.by)}：${esc(PS[h.status]||h.status)}${h.remark?"，"+esc(h.remark):""}`).join("<br>");
+return `<details class="row" data-id="${esc(r.id)}"><summary><span><span class="sc sc-${cls(r)}">${SC[cls(r)]}</span>${r.their_p?`<span class="p">${esc(r.their_p)}</span>`:""}</span><span class="t-wrap"><span class="t">${esc(r.title)}</span><span class="m">${meta}</span></span><span class="ow">${esc(ow)}${ow===LOGIN?"（我）":""}<small>${esc(p.owner?"页面指定":r.owner_rule||"")}</small></span><span class="pg pg-${st}"><b>${PS[st]}</b><small>${p.at?esc(p.by)+" "+esc(p.at.slice(5,10)):r.src==="staging"?esc(CS[c.state]):""}${(p.prs||[]).length?` · ${p.prs.length} 个 PR`:""}</small></span><span class="chev" aria-hidden="true">›</span></summary><dl class="body">
+${p.remark?`<dt>备注</dt><dd>${esc(p.remark)}</dd>`:""}${(p.prs||[]).length?`<dt>PR / Patch</dt><dd>${p.prs.map(lnk).join("<br>")}</dd>`:""}${hist?`<dt>进度记录</dt><dd>${hist}</dd>`:""}
+<dt>${r.src==="community"?"现象":"分类理由"}</dt><dd>${esc(r.reason)}${c.cls&&c.cls!==r.security?`（开发同事已改为${SC[c.cls]}，我方初判为${SC[r.security]}）`:""}</dd>
+${r.src==="community"?`<dt>根因</dt><dd>${esc(r.their_detail)}</dd><dt>发现方</dt><dd>${esc(r.found_by)}</dd>`:`<dt>对方定性</dt><dd>${esc(r.their_nature)}：${esc(r.their_reason)}</dd><dt>nightly 重跑</dt><dd>${esc(nt)}：${esc(r.nightly_detail)}</dd>`}
+${r.dup?`<dt>可能重复</dt><dd>${ghref(r.dup)}</dd>`:""}${c.log&&c.log.length?`<dt>暂存仓确认</dt><dd>${c.log.map(l=>`${esc(l.at)} ${esc(l.by)}：/${esc(l.cmd)} ${esc(l.arg)}`).join("<br>")}</dd>`:""}
+${r.community&&r.src==="staging"?`<dt>社区 issue</dt><dd>${ghref(r.community)}</dd>`:""}
+<dt>问题详情</dt><dd>${r._url?`<a href="${esc(r._url)}">${r.src==="community"?"社区 issue "+esc(r.community):"暂存仓 issue #"+esc(r.staging)}</a>（复现步骤和用例在正文里）`:"—"}</dd>
+${TOKEN?editor(r):""}</dl></details>`};
 const render=()=>{
-const rows=I.filter(r=>(f.security==="all"||cls(r)===f.security)&&(f.state==="all"||r._c.state===f.state)&&(f.pre==="all"||(f.pre==="none")===(r.tags.length===0))&&(f.group==="all"||r.group===f.group)&&(f.nightly==="all"||r.nightly===f.nightly)&&(f.dup==="all"||(f.dup==="yes")===!!r.dup)).sort((a,b)=>SR[cls(a)]-SR[cls(b)]||(a.tags.length>0)-(b.tags.length>0)||a.their_p.localeCompare(b.their_p)||a.id.localeCompare(b.id,undefined,{numeric:true}));
+const open=new Set([...list.querySelectorAll("details[open]")].map(d=>d.dataset.id));
+const rows=I.filter(r=>(f.owner==="all"||ownerOf(r)===f.owner)&&matchProg(r,f.prog)&&(f.security==="all"||cls(r)===f.security)&&(f.src==="all"||r.src===f.src)&&(f.state==="all"||r._c.state===f.state)&&(f.pre==="all"||(f.pre==="none")===((r.tags||[]).length===0))&&(f.group==="all"||r.group===f.group)&&(f.nightly==="all"||r.nightly===f.nightly)&&(f.dup==="all"||(f.dup==="yes")===!!r.dup))
+.sort((a,b)=>SR[cls(a)]-SR[cls(b)]||(PHASE[statOf(a)]==="done")-(PHASE[statOf(b)]==="done")||((a.tags||[]).length>0)-((b.tags||[]).length>0)||(a.src==="community"?0:1)-(b.src==="community"?0:1)||a.id.localeCompare(b.id,undefined,{numeric:true}));
 list.innerHTML=rows.length?rows.map(row).join(""):`<p class="empty">没有符合这些条件的问题。点击“全部”清除某一组筛选。</p>`;
+open.forEach(id=>{const d=list.querySelector(`[data-id="${CSS.escape(id)}"]`);if(d)d.open=true});
 count.textContent=`显示 ${rows.length} / ${I.length} 项`;
 document.querySelectorAll("#list-sec .fg").forEach(g=>g.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===f[g.dataset.k]))));
-document.getElementById("exp").textContent="全部展开";
 };
+const refresh=()=>{summary();render()};
+// ---------- GitCode 读写
+const b64e=s=>{const u=new TextEncoder().encode(s);let b="";for(let i=0;i<u.length;i+=0x8000)b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(b)};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(String(s).replace(/\s/g,"")),c=>c.charCodeAt(0)));
+async function call(method,url,body){const r=await fetch(url,{method,cache:"no-store",headers:{Authorization:"Bearer "+TOKEN,...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined});
+if(!r.ok){const e=new Error(`${r.status} ${(await r.text()).slice(0,200)}`);e.status=r.status;throw e}return r.status===204?null:r.json()}
+async function pull(){const d=await call("GET",PFILE+"?ref=main");return{doc:JSON.parse(b64d(d.content)),sha:d.sha}}
+async function save(id,entry){let last;for(let k=0;k<4;k++){const{doc,sha}=await pull();doc.items=doc.items||{};const old=doc.items[id]||{};
+entry.hist=(old.hist||[]).concat([{by:entry.by,at:entry.at,status:entry.status,owner:entry.owner,remark:entry.remark}]).slice(-20);doc.items[id]=entry;
+try{await call("PUT",PFILE,{content:b64e(JSON.stringify(doc,null,1)+"\n"),sha,branch:"main",message:`修复跟踪：${id} → ${PS[entry.status]}（${entry.by}）`});P=doc.items;LIVE=true;return}
+catch(e){last=e;if([401,403,404].includes(e.status))throw e;await new Promise(z=>setTimeout(z,600+Math.random()*900))}}throw last}
+const state=document.getElementById("me-state"),btnLogin=document.getElementById("me-login"),tokform=document.getElementById("tokform"),tokmsg=document.getElementById("tokmsg");
+const showState=()=>{state.innerHTML=TOKEN?(LOGIN?`已登录 <b>${esc(LOGIN)}</b>，${LIVE?"显示最新进度":"显示每晚快照"}。展开任意一项即可编辑。 <button class="btn" type="button" id="me-out">退出</button>`:"正在验证令牌…"):`只读：显示 ${esc(D.refreshed_at)} 的进度快照。填写 GitCode 令牌后可直接修改并看到最新进度。`;btnLogin.hidden=!!TOKEN;const o=document.getElementById("me-out");if(o)o.onclick=()=>{localStorage.removeItem(TKEY);TOKEN="";LOGIN="";showState();refresh()}};
+async function login(){if(!TOKEN){showState();return}showState();try{const u=await call("GET",API+"/user");LOGIN=u.login||u.username||"";const{doc}=await pull();P=doc.items||{};LIVE=true;showState();refresh()}catch(e){tokmsg.textContent=e.status===401?"令牌无效或已过期。":e.status===404||e.status===403?"该令牌看不到暂存仓：请确认账号已加入暂存仓、令牌勾选了仓库读写权限。":"连接 GitCode 失败："+e.message;tokmsg.className="msg bad";tokform.hidden=false;btnLogin.hidden=true;localStorage.removeItem(TKEY);TOKEN="";LOGIN="";state.textContent="令牌不可用。";refresh()}}
+btnLogin.onclick=()=>{tokform.hidden=false;btnLogin.hidden=true;document.getElementById("tok").focus()};
+document.getElementById("tok-cancel").onclick=()=>{tokform.hidden=true;showState()};
+tokform.addEventListener("submit",e=>{e.preventDefault();TOKEN=document.getElementById("tok").value.trim();localStorage.setItem(TKEY,TOKEN);document.getElementById("tok").value="";tokform.hidden=true;tokmsg.textContent="";login()});
+document.getElementById("me-refresh").onclick=async e=>{const b=e.currentTarget;if(!TOKEN){btnLogin.click();return}b.disabled=true;try{const{doc}=await pull();P=doc.items||{};LIVE=true;showState();refresh()}catch(x){state.textContent="刷新失败："+x.message}finally{b.disabled=false}};
+list.addEventListener("submit",async e=>{const fm=e.target.closest("form.ed");if(!fm)return;e.preventDefault();const id=fm.dataset.id,msg=fm.querySelector(".msg"),btn=fm.querySelector("button");
+const r0=I.find(x=>x.id===id),ow0=r0._c.owner||r0.owner||"",ov=fm.owner.value.trim();
+const entry={status:fm.status.value,owner:ov===ow0?"":ov,prs:fm.prs.value.split(/\s*\n\s*/).map(x=>x.trim()).filter(Boolean),remark:fm.remark.value.trim(),by:LOGIN||"unknown",at:new Date().toISOString()};
+btn.disabled=true;msg.className="msg";msg.textContent="保存中…";
+try{await save(id,entry);summary();render();const d=list.querySelector(`[data-id="${CSS.escape(id)}"]`);if(d){d.open=true;const m=d.querySelector(".msg");if(m){m.className="msg ok";m.textContent="已保存"}}}
+catch(x){msg.className="msg bad";msg.textContent=(x.status===403||x.status===404?"没有暂存仓写权限。":"保存失败：")+x.message;btn.disabled=false}});
 document.querySelectorAll("#list-sec .fg").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;f[g.dataset.k]=b.dataset.v;render()}));
 const exp=document.getElementById("exp");
-exp.addEventListener("click",()=>{const d=[...list.querySelectorAll("details")];const open=d.some(x=>!x.open);d.forEach(x=>x.open=open);exp.textContent=open?"全部收起":"全部展开"});
-document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",()=>{const[k,v]=a.dataset.go.split(":");Object.keys(f).forEach(x=>f[x]="all");f[k]=v;render()}));
+exp.addEventListener("click",()=>{const d=[...list.querySelectorAll("details")];const o=d.some(x=>!x.open);d.forEach(x=>x.open=o);exp.textContent=o?"全部收起":"全部展开"});
+document.getElementById("summary").addEventListener("click",e=>{const a=e.target.closest("[data-go]"),o=e.target.closest("[data-owner]");if(!a&&!o)return;Object.keys(f).forEach(x=>f[x]="all");if(a){const[k,v]=a.dataset.go.split(":");f[k]=v;if(k==="security")f.prog="open"}else{f.owner=o.dataset.owner;document.getElementById("list-sec").scrollIntoView()}render()});
 const links=[...document.querySelectorAll(".toc a")];
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id))}),{rootMargin:"0px 0px -70% 0px"});
 links.forEach(a=>{const s=document.querySelector(a.getAttribute("href"));if(s)io.observe(s)});
-if(location.hash.startsWith("#AUDIT-")){const id=location.hash.slice(1);render();const d=list.querySelector(`[data-id="${CSS.escape(id)}"]`);if(d){d.open=true;d.scrollIntoView()}}else render();
+summary();
+if(/^#[\w#-]+$/.test(location.hash)&&location.hash.length>2){const id=decodeURIComponent(location.hash.slice(1));render();const d=list.querySelector(`[data-id="${CSS.escape(id)}"]`);if(d){d.open=true;d.scrollIntoView()}}else render();
+login();
 }
 </script>
 <script src="../../../../assets/site-nav.js"></script>

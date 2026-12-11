@@ -130,16 +130,49 @@ def encrypt(obj, password):
     return {"s": b(salt), "i": b(iv), "c": b(ct), "n": PBKDF2_ITER}
 
 
-def build(template: Path, out: Path, cfg, batch, status, password, refreshed_at):
+AREA_GROUP = {"CodeGen": "codegen", "标准库": "std", "运行时": "std"}
+
+
+def community_items(findings):
+    """已提社区的问题，换成与暂存仓条目相同的结构，统一在修复跟踪里展示。"""
+    out = []
+    for x in findings:
+        a = x.get("area", "")
+        g = "chir" if a.startswith("CHIR") else "llvm" if a.startswith("LLVM") else AREA_GROUP.get(a, "other")
+        iss = x.get("issue") or {}
+        ref = f"{iss.get('repo', '')}#{iss.get('number', '')}"
+        out.append({"id": x["id"], "src": "community", "their_p": "", "group": g, "module": x.get("module", ""),
+                    "title": x.get("title", ""), "security": x.get("security", "func"), "tags": [],
+                    "reason": x.get("observed", ""), "their_nature": "", "their_reason": "", "dup": None,
+                    "nightly": "COMMUNITY", "nightly_detail": "", "their_detail": x.get("root_cause", ""),
+                    "owner": x.get("owner", ""), "owner_rule": x.get("owner_rule", ""), "found_by": x.get("found_by", ""),
+                    "community": ref, "_url": f"https://gitcode.com/{iss.get('repo', '')}/issues/{iss.get('number', '')}",
+                    "_c": {"state": "filed", "cls": None, "owner": "", "dup_by_dev": "", "by": "", "at": "", "note": "",
+                           "ncom": 0, "log": []}})
+    return out
+
+
+def load_progress(api, cfg):
+    try:
+        text, _ = _get_file(api, cfg["staging_repo"], "data/progress.json")
+        return json.loads(text).get("items", {})
+    except Exception:
+        return {}
+
+
+def build(template: Path, out: Path, cfg, batch, status, password, refreshed_at, findings=(), progress=None):
     items = []
     for it in batch["items"]:
         x = dict(it)
+        x["src"] = "staging"
         x["_c"] = resolve(it, status.get(it["id"]))
         if it.get("staging"):
             x["_url"] = f"https://gitcode.com/{cfg['staging_repo']}/issues/{it['staging']}"
         items.append(x)
+    have = {i["id"] for i in items}
+    items += [c for c in community_items(findings) if c["id"] not in have]
     meta = {k: v for k, v in batch.items() if k != "items"}
     meta["staging_repo"] = cfg["staging_repo"]
-    enc = encrypt({"items": items, "meta": meta, "refreshed_at": refreshed_at}, password)
+    enc = encrypt({"items": items, "meta": meta, "refreshed_at": refreshed_at, "progress": progress or {}}, password)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(template.read_text(encoding="utf-8").replace("/*__ENC__*/null", json.dumps(enc)), encoding="utf-8")

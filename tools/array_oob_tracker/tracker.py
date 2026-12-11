@@ -223,7 +223,8 @@ def build_triage(online, refreshed_at):
         batch, _, password = triage.load_batch(api, cfg)
         status = triage.fetch(api, cfg["staging_repo"], batch)
         out = REPORT / cfg["path"] / "index.html"
-        triage.build(TRIAGE_TEMPLATE, out, cfg, batch, status, password, refreshed_at)
+        triage.build(TRIAGE_TEMPLATE, out, cfg, batch, status, password, refreshed_at,
+                     load("findings.json"), triage.load_progress(api, cfg))
         print(f"子页已生成（加密）：{out}")
 
 
