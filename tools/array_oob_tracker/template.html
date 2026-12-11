@@ -144,7 +144,6 @@ pre{overflow-x:auto;background:var(--soft);border-radius:6px;padding:14px 16px;f
 <aside class="toc">
 <nav aria-label="目录">
 <a href="#summary">概览</a>
-<a href="#triage">问题清单</a>
 <a href="#coverage">检视覆盖</a>
 <a href="#dims">测试维度</a>
 <a href="#plan">排查计划</a>
@@ -153,18 +152,18 @@ pre{overflow-x:auto;background:var(--soft);border-radius:6px;padding:14px 16px;f
 </aside>
 <main>
 <div class="read">
-<nav class="tabs" aria-label="报表"><a href="./" aria-current="page">已提单问题</a><a href="./triage-1209/">修复跟踪<small>329</small></a></nav>
-<h1>Array / VArray 越界与优化正确性问题跟踪</h1>
+<nav class="tabs" aria-label="报表"><a href="./triage-1209/">修复跟踪</a><a href="./" aria-current="page">排查记录</a></nav>
+<h1>Array / VArray 越界与优化正确性排查记录</h1>
 <dl class="head" id="head"></dl>
 <section id="summary">
 <h2 style="margin-top:0">概览</h2>
-<div class="tldr"><p>本页汇总两个团队在 Array / VArray 越界排查中发现的全部问题、各问题的修复进度，以及已经检视过的范围。数据每天凌晨自动刷新；提交新 issue 后也会立即刷新。修复进度以 issue 关联 PR 的状态为准。</p></div>
+<div class="tldr"><p>本页记录排查范围：哪些代码、哪些问题模式已经检视过，覆盖了哪些测试维度，以及排查计划。发现的问题及修复进度统一在<a href="./triage-1209/">修复跟踪</a>页跟踪。数据每天凌晨自动刷新。</p></div>
 <div class="glance" id="glance"></div>
-<p class="small">点击数字会筛选下方清单。</p>
+<p class="small">点击数字会筛选下方的覆盖矩阵。</p>
 </section>
 </div>
 
-<section id="triage">
+<section id="triage" hidden>
 <div class="read">
 <h2>问题清单</h2>
 <p>默认先按安全分类（安全问题 → 疑似安全 → 功能缺陷）、再按严重性排序，安全问题优先响应。右侧五格是 x86 上 O0 到 Oz 的结果；虚线格表示只有 IR 级复现或源码分析。安全分类和严重性的口径见 <a href="#rules">口径与流程</a>。</p>
@@ -265,13 +264,13 @@ C.units.forEach(u=>C.patterns.forEach(p=>cells[u.id+"|"+p.id]={res:u.applies.inc
 C.reviews.forEach(r=>r.patterns.forEach(p=>{const c=cells[r.unit+"|"+p];c.rv.push(r);if(c.res==="todo"||c.res==="na"||rank[r.result]>(rank[c.res]||0))c.res=r.result}));
 const todoCells=Object.values(cells).filter(c=>c.res==="todo").length;
 const n=fn=>F.filter(fn).length;
+const cnt=k=>Object.values(cells).filter(c=>c.res===k).length;
 document.getElementById("glance").innerHTML=[
-["security:sec",n(r=>r.security==="sec"&&fixGroup(r)!=="done"),"安全问题未修复"],
-["security:suspect",n(r=>r.security==="suspect"&&fixGroup(r)!=="done"),"疑似安全未修复"],
-["fix:unfiled",n(r=>r._fix==="unfiled"),"尚未提单"],
-["fix:fixing",n(r=>r._fix==="fixing"),"修复中（PR 未合入）"],
-["fix:done",n(r=>fixGroup(r)==="done"),"已合入或已修复"],
-["cov:todo",todoCells,"覆盖矩阵中未检视的格"]].map(([g,v,l])=>`<a href="#${g.startsWith("cov")?"coverage":"triage"}" data-go="${g}"><b>${v}</b><span>${l}</span></a>`).join("");
+["cov:all",Object.values(cells).filter(c=>c.res!=="na").length,"覆盖矩阵格数"],
+["cov:issue",cnt("issue"),"发现问题"],
+["cov:concern",cnt("concern"),"存疑"],
+["cov:clean",cnt("clean"),"未发现问题"],
+["cov:todo",todoCells,"尚未检视"]].map(([g,v,l])=>`<a href="#coverage" data-go="${g}"><b>${v}</b><span>${l}</span></a>`).join("");
 // triage
 const areas=[...new Set(F.map(r=>r.area))];
 document.getElementById("fg-area").insertAdjacentHTML("beforeend",areas.map(a=>`<button class="chip" data-v="${esc(a)}">${esc(a)}</button>`).join(""));
@@ -316,7 +315,7 @@ const[uid,pid]=sel.split("|");const u=C.units.find(x=>x.id===uid),p=C.patterns.f
 cellBox.hidden=false;
 cellBox.innerHTML=`<h3>${esc(u.name)} × ${p.id} ${esc(p.name)}</h3><p class="small">${esc(u.stage)} · 运行级别 ${esc(u.levels)} · 责任田 ${esc(u.area)}</p>`+(c.rv.length?`<ul>${c.rv.map(r=>`<li><span class="tag">${WHO[r.team]}</span><span class="tag">证据 ${esc(r.evidence)}</span>${esc({issue:"发现问题",concern:"存疑",clean:"未发现问题"}[r.result])}${r.note?"：":""}${esc(r.note)}${r.findings.length?`（${r.findings.map(id=>fById[id]?`<a href="#triage" data-find="${esc(id)}">${esc(id)}</a>`:esc(id)).join("、")}）`:""}</li>`).join("")}</ul>`:`<p>还没有人从这个角度检视过这个单元。</p>`);
 });
-cellBox.addEventListener("click",e=>{const a=e.target.closest("[data-find]");if(!a)return;const r=fById[a.dataset.find];f.security=f.sev=f.fix=f.area=f.src="all";f.security=r.security||"func";render();setTimeout(()=>{[...list.querySelectorAll("details")].forEach(d=>{if(d.querySelector(".who").textContent.endsWith(" "+r.id))d.open=true})},0)});
+cellBox.addEventListener("click",e=>{const a=e.target.closest("[data-find]");if(!a)return;e.preventDefault();location.href="./triage-1209/#"+encodeURIComponent(a.dataset.find);return;const r=fById[a.dataset.find];f.security=f.sev=f.fix=f.area=f.src="all";f.security=r.security||"func";render();setTimeout(()=>{[...list.querySelectorAll("details")].forEach(d=>{if(d.querySelector(".who").textContent.endsWith(" "+r.id))d.open=true})},0)});
 document.querySelectorAll("#coverage .fg").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cf[g.dataset.k]=b.dataset.v;renderHm()}));
 // glance links
 document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",()=>{const[k,v]=a.dataset.go.split(":");if(k==="cov"){cf.cov=v;cf.stage="all";renderHm();return}f.security=f.sev=f.fix=f.area=f.src="all";f[k]=v;render()}));

@@ -185,7 +185,7 @@ pre{overflow-x:auto;background:var(--soft);border-radius:6px;padding:14px 16px;f
 </aside>
 <main>
 <div class="read">
-<nav class="tabs" aria-label="报表"><a href="../">已提单问题</a><a href="./" aria-current="page">修复跟踪<small id="tabn"></small></a></nav>
+<nav class="tabs" aria-label="报表"><a href="./" aria-current="page">修复跟踪<small id="tabn"></small></a><a href="../">排查记录</a></nav>
 <h1>修复跟踪：数组越界审计与 2026-12-09 外部审计批次</h1>
 <form class="lock" id="lock" autocomplete="on">
 <p>本页包含尚未修复的安全问题，内容已加密。请输入访问密码（向本页维护人索取；有暂存仓权限的同事可在暂存仓 <code>data/page-password.txt</code> 中查看）。</p>
@@ -198,7 +198,7 @@ pre{overflow-x:auto;background:var(--soft);border-radius:6px;padding:14px 16px;f
 <dl class="head" id="head"></dl>
 <section id="summary">
 <h2 style="margin-top:0">概览</h2>
-<div class="tldr"><p><b>目标：12 月 25 日前解决全部问题</b>，按安全问题 → 疑似安全 → 功能缺陷的顺序处理。修复由 Claude 统一编写并开 WIP PR，人工检视后转正式 PR，交 codeowner 和 committer 合入。责任人按分工和 CODEOWNERS 分配，可在本页直接修改；进度、备注和 PR 链接也在本页填写，保存后立即生效。</p></div>
+<div class="tldr"><p><b>目标：12 月 25 日前解决全部问题</b>，按安全问题 → 疑似安全 → 功能缺陷的顺序处理。责任人按分工和 CODEOWNERS 分配，可在本页直接修改；进度、备注和 PR 链接也在本页填写，保存后立即生效。</p></div>
 <div class="me" id="me"><span class="grow" id="me-state"></span><button class="btn" type="button" id="me-refresh">刷新进度</button><button class="btn pri" type="button" id="me-login">填写令牌以编辑</button>
 <form class="tok" id="tokform" hidden><input id="tok" type="password" autocomplete="off" placeholder="GitCode 个人访问令牌" aria-label="GitCode 个人访问令牌" required><button class="btn pri">保存令牌</button><button class="btn" type="button" id="tok-cancel">取消</button><span class="msg" id="tokmsg" role="status"></span></form></div>
 <div class="glance" id="glance"></div>
@@ -244,7 +244,7 @@ pre{overflow-x:auto;background:var(--soft);border-radius:6px;padding:14px 16px;f
 <p id="invite" style="margin:8px 0 0" hidden></p>
 </div>
 <h3>进度状态</h3>
-<p>待处理 → 修复中 → WIP PR（Claude 已提交，等人工检视）→ 正式 PR 检视中（codeowner / committer 检视）→ 已合入。另有：已修复（他人修复或新版本已不复现）、隔离规避（不再支持的规格，用隔离阻止问题行为）、不是问题、重复。</p>
+<p>待处理 → 修复中 → WIP PR（待人工检视）→ 正式 PR 检视中→ 已合入。另有：已修复（他人修复或新版本已不复现）、隔离规避（不再支持的规格，用隔离阻止问题行为）、不是问题、重复。</p>
 <h3>暂存仓问题的确认</h3>
 <p>暂存仓的问题不再人工二次确认，直接进入修复；开 WIP PR 时同步提交到社区仓库。仍可在暂存仓 issue 评论里使用 <code>/confirm</code>、<code>/reject 原因</code>、<code>/dup 仓库#编号</code>、<code>/fixed</code>，每晚刷新时同步为“暂存仓确认”一栏。</p>
 </section>

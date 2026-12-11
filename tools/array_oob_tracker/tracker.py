@@ -225,12 +225,12 @@ def build_triage(online, refreshed_at):
         out = REPORT / cfg["path"] / "index.html"
         items = triage.make_items(cfg, batch, status, load("findings.json"))
         progress = triage.load_progress(api, cfg)
-        # 责任人同步到公开 issue 默认关闭，确认后用 TRACKER_SYNC_OWNERS=1 开启
-        if os.environ.get("TRACKER_SYNC_OWNERS") == "1":
+        # 责任人同步到公开 issue（cangjie_compiler、llvm-project）默认开启；TRACKER_SYNC_OWNERS=0 可关闭
+        if os.environ.get("TRACKER_SYNC_OWNERS", "1") != "0":
             rep = triage.sync_owners(api, cfg, items, progress)
         else:
             rep = {"pushed": [], "adopted": [], "failed": []}
-            print("责任人同步未开启（TRACKER_SYNC_OWNERS!=1）")
+            print("责任人同步已关闭（TRACKER_SYNC_OWNERS=0）")
         print("责任人同步（公开仓）：推送 %d，沿用 issue 已有负责人 %d，失败 %d"
               % tuple(len(rep[k]) for k in ("pushed", "adopted", "failed")))
         for k in ("pushed", "adopted", "failed"):
