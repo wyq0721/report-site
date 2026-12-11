@@ -210,6 +210,219 @@ SYNC_REPOS = {"cangjie_compiler", "llvm-project"}  # 编译器领域的公开仓
 ISSUE_REF = re.compile(r"^(?:Cangjie/)?([\w-]+)#(\d+)$")
 
 
+def _safe(api):
+    def safe(*a, **k):
+        try:
+            return api(*a, **k)
+        except SystemExit as e:
+            return {"_error": str(e)[:160]}
+    return safe
+
+
+PR_REF = re.compile(r"(?:gitcode\.com/Cangjie/([\w-]+)/issues/|(?<![\w/])(?:Cangjie/([\w-]+))?#)(\d+)")
+PR_SINCE = "2026-12-09"
+PR_URL = re.compile(r"gitcode\.com/(Cangjie/[\w.-]+)/(?:pulls|merge_requests)/(\d+)")
+
+
+def _pr_state(p):
+    if p.get("merged_at"):
+        return "merged"
+    return "open" if p.get("state") in ("open", "opened") else "closed"
+
+
+def fetch_public(api, items, progress):
+    """读公开仓的 issue 状态和关联 PR，推导每个已提社区问题的自动进度。
+    issue 按创建人批量列出；PR 只扫 PR_SINCE 以后创建的，按标题和正文里的 issue 链接关联。"""
+    safe = _safe(api)
+    pub = {}
+    for name in SYNC_REPOS:
+        page = 1
+        while True:
+            rows = safe("GET", f"/repos/Cangjie/{name}/issues?state=all&per_page=100&page={page}&creator={LIST_CREATOR}")
+            if not isinstance(rows, list):
+                break
+            for r in rows:
+                pub[(name, str(r.get("number")))] = r
+            if len(rows) < 100:
+                break
+            page += 1
+    want = {}
+    for x in items:
+        m = ISSUE_REF.match(x.get("community") or "")
+        if m:
+            want.setdefault((m.group(1), m.group(2)), []).append(x)
+    missing = [k for k in want if k not in pub]
+
+    def one(k):
+        return k, safe("GET", f"/repos/Cangjie/{k[0]}/issues/{k[1]}")
+    with ThreadPoolExecutor(WORKERS) as ex:
+        for k, r in ex.map(one, missing):
+            if isinstance(r, dict) and not r.get("_error"):
+                pub[k] = r
+    # PR：扫各仓近期 PR，正文/标题里提到的 issue 视为关联
+    links = {}
+    for name in sorted({k[0] for k in want} | SYNC_REPOS):
+        page = 1
+        while page <= 20:
+            rows = safe("GET", f"/repos/Cangjie/{name}/pulls?state=all&sort=created&direction=desc&per_page=100&page={page}")
+            if not isinstance(rows, list) or not rows:
+                break
+            for p in rows:
+                txt = f"{p.get('title') or ''}\n{p.get('body') or ''}"
+                for a, b, n in PR_REF.findall(txt):
+                    k = (a or b or name, n)
+                    if k in want:
+                        links.setdefault(k, {})[f"{name}!{p['number']}"] = {
+                            "repo": f"Cangjie/{name}", "number": p["number"], "title": p.get("title", ""),
+                            "url": p.get("html_url") or f"https://gitcode.com/Cangjie/{name}/pulls/{p['number']}",
+                            "state": _pr_state(p), "draft": bool(p.get("draft")) or "WIP" in (p.get("title") or "").upper(),
+                            "at": p.get("merged_at") or p.get("updated_at") or p.get("created_at") or ""}
+            if (rows[-1].get("created_at") or "") < PR_SINCE or len(rows) < 100:
+                break
+            page += 1
+    # 页面上手填的 PR 链接
+    manual = {}
+    for pid, e in (progress or {}).items():
+        for u in e.get("prs") or []:
+            m = PR_URL.search(u)
+            if m:
+                manual[(m.group(1), m.group(2))] = None
+
+    def onepr(k):
+        return k, safe("GET", f"/repos/{k[0]}/pulls/{k[1]}")
+    with ThreadPoolExecutor(WORKERS) as ex:
+        for k, p in ex.map(onepr, list(manual)):
+            if isinstance(p, dict) and not p.get("_error") and p.get("number"):
+                manual[k] = {"repo": k[0], "number": p["number"], "title": p.get("title", ""),
+                             "url": p.get("html_url") or "", "state": _pr_state(p),
+                             "draft": bool(p.get("draft")) or "WIP" in (p.get("title") or "").upper(),
+                             "at": p.get("merged_at") or p.get("updated_at") or ""}
+    for k, xs in want.items():
+        for x in xs:
+            r = pub.get(k) or {}
+            prs = list(links.get(k, {}).values())
+            for u in ((progress or {}).get(x["id"]) or {}).get("prs") or []:
+                m = PR_URL.search(u)
+                p = manual.get((m.group(1), m.group(2))) if m else None
+                if p and all(q["url"] != p["url"] for q in prs):
+                    prs.append(p)
+            x["_pub"] = {"state": r.get("state", ""), "assignee": _login(r.get("assignee")),
+                         "created_at": r.get("created_at", ""), "closed_at": r.get("finished_at") or "",
+                         "updated_at": r.get("updated_at", "")}
+            x["filed_at"] = r.get("created_at", "")
+            x["auto"] = auto_status(x["_pub"], prs)
+    return {"issues": len(want), "missing": len(missing), "linked": sum(1 for k in want if links.get(k))}
+
+
+def auto_status(pub, prs):
+    """由 issue 状态和关联 PR 推导进度；返回 {status, at, why, prs} 或只有 prs。"""
+    merged = [p for p in prs if p["state"] == "merged"]
+    opened = [p for p in prs if p["state"] == "open"]
+    out = {"prs": prs}
+    if pub.get("state") == "closed":
+        out.update(status="fixed" if merged else "closed", at=pub.get("closed_at") or pub.get("updated_at") or "",
+                   why="issue 已关闭" + ("，PR 已合入" if merged else ""))
+    elif merged:
+        out.update(status="merged", at=max(p["at"] for p in merged), why="PR 已合入，issue 未关闭")
+    elif opened:
+        wip = all(p["draft"] for p in opened)
+        out.update(status="wip" if wip else "review", at=max(p["at"] for p in opened),
+                   why="有草稿 / WIP PR" if wip else "PR 检视中")
+    return out
+
+
+SEV_CN = {"crit": "严重", "high": "高", "med": "中", "low": "低"}
+SEV_SEC = re.compile(r"#+\s*影响与严重性[^\n]*\n")
+SEV_BOLD = re.compile(r"\*\*(严重|高|中|低)\*\*")
+
+
+def sync_severity(api, items, progress):
+    """页面上改过的严重性写回公开 issue 正文“影响与严重性”小节第一个加粗等级。"""
+    safe = _safe(api)
+    rep = {"pushed": [], "failed": []}
+    for x in items:
+        e = (progress or {}).get(x["id"]) or {}
+        want = e.get("sev")
+        m = ISSUE_REF.match(x.get("community") or "")
+        if not want or not m or m.group(1) not in SYNC_REPOS:
+            continue
+        r = safe("GET", f"/repos/Cangjie/{m.group(1)}/issues/{m.group(2)}")
+        body = (r or {}).get("body") or ""
+        h = SEV_SEC.search(body)
+        b = SEV_BOLD.search(body, h.end(), h.end() + 800) if h else None
+        if not b:
+            rep["failed"].append(f"{x['id']} {x['community']}: 正文里没找到“影响与严重性”的等级")
+            continue
+        if b.group(1) == SEV_CN[want]:
+            continue
+        note = f"**{SEV_CN[want]}**（{(e.get('at') or '')[:10]} 由 {e.get('by') or '报表'} 从“{b.group(1)}”调整）"
+        nb = body[:b.start()] + note + body[b.end():]
+        u = safe("PATCH", f"/repos/Cangjie/{m.group(1)}/issues/{m.group(2)}", {"body": nb})
+        if u and not u.get("_error"):
+            rep["pushed"].append(f"{x['id']} {x['community']} {b.group(1)} -> {SEV_CN[want]}")
+        else:
+            rep["failed"].append(f"{x['id']} {x['community']}: {(u or {}).get('_error', '')}")
+    return rep
+
+
+PHASE = {"todo": "todo", "fixing": "doing", "wip": "doing", "review": "doing", "merged": "done", "fixed": "done",
+         "closed": "done", "isolated": "done", "invalid": "done", "dup": "done"}
+
+
+def _ts(v):
+    import datetime as _dt
+    try:
+        return _dt.datetime.fromisoformat((v or "").replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return 0.0
+
+
+def status_of(x, progress):
+    """和页面 statOf 一致：手填和自动推导取较新的一个。"""
+    e = (progress or {}).get(x["id"]) or {}
+    a = x.get("auto") or {}
+    if e.get("status") and (not a.get("status") or _ts(e.get("at")) >= _ts(a.get("at"))):
+        return e["status"]
+    if a.get("status"):
+        return a["status"]
+    return {"rejected": "invalid", "dup": "dup", "fixed": "fixed"}.get((x.get("_c") or {}).get("state"), "todo")
+
+
+def snapshot(api, cfg, items, progress, day):
+    """每天一条进度快照，写入私有仓 data/history.json（同一天覆盖）。"""
+    tracked = [x for x in items if x.get("community") or (x.get("_c") or {}).get("state") == "confirmed"]
+    c = {"total": len(tracked), "todo": 0, "doing": 0, "done": 0, "sec_open": 0, "susp_open": 0}
+    for x in tracked:
+        ph = PHASE.get(status_of(x, progress), "todo")
+        c[ph] += 1
+        cls = (x.get("_c") or {}).get("cls") or x.get("security")
+        if ph != "done" and cls == "sec":
+            c["sec_open"] += 1
+        if ph != "done" and cls == "suspect":
+            c["susp_open"] += 1
+    path = "data/history.json"
+    for attempt in range(3):
+        try:
+            raw, sha = _get_file(api, cfg["staging_repo"], path)
+            hist = json.loads(raw)
+        except SystemExit:
+            hist, sha = {"about": "修复跟踪每日快照（只统计已提社区或已确认的问题），由每晚刷新写入", "days": []}, None
+        hist["days"] = [d for d in hist["days"] if d.get("date") != day] + [{"date": day, **c}]
+        hist["days"].sort(key=lambda d: d["date"])
+        body = {"content": base64.b64encode((json.dumps(hist, ensure_ascii=False, indent=1) + "\n").encode()).decode(),
+                "message": f"修复跟踪快照 {day}", "branch": "main",
+                "author": {"name": os.environ.get("GC_NAME", ""), "email": os.environ.get("GC_EMAIL", "")},
+                "committer": {"name": os.environ.get("GC_NAME", ""), "email": os.environ.get("GC_EMAIL", "")}}
+        if sha:
+            body["sha"] = sha
+        try:
+            api("PUT" if sha else "POST", f"/repos/{cfg['staging_repo']}/contents/" + urllib.parse.quote(path, safe=""), body)
+            return hist
+        except SystemExit:
+            continue
+    return hist
+
+
 def sync_owners(api, cfg, items, progress):
     """责任人同步为公开仓 issue 的负责人（assignee），只同步编译器领域仓库（SYNC_REPOS），不动暂存仓。
     页面上改过（或评论 /owner 指定）的以报表为准推送；没改过的，issue 上已有负责人时以 issue 为准
@@ -221,19 +434,12 @@ def sync_owners(api, cfg, items, progress):
             return {"_error": str(e)[:160]}
     rep = {"pushed": [], "adopted": [], "failed": []}
 
-    # 先按创建人批量列出（每页 100 个，含负责人），列表里没有的再逐个读
+    # 负责人取自 fetch_public 已读到的 issue 信息（x["_pub"]）
     known = {}
-    for name in SYNC_REPOS:
-        page = 1
-        while True:
-            rows = safe("GET", f"/repos/Cangjie/{name}/issues?state=all&per_page=100&page={page}&creator={LIST_CREATOR}")
-            if not isinstance(rows, list):
-                break
-            for r in rows:
-                known[(name, str(r.get("number")))] = _login(r.get("assignee"))
-            if len(rows) < 100:
-                break
-            page += 1
+    for x in items:
+        m = ISSUE_REF.match(x.get("community") or "")
+        if m and "_pub" in x and x["_pub"].get("created_at"):
+            known[(m.group(1), m.group(2))] = x["_pub"].get("assignee") or ""
 
     def look(x):
         m = ISSUE_REF.match(x.get("community") or "")
@@ -265,9 +471,10 @@ def sync_owners(api, cfg, items, progress):
     return rep
 
 
-def build(template: Path, out: Path, cfg, batch, items, password, refreshed_at, progress=None):
+def build(template: Path, out: Path, cfg, batch, items, password, refreshed_at, progress=None, history=None):
     meta = {k: v for k, v in batch.items() if k != "items"}
     meta["staging_repo"] = cfg["staging_repo"]
-    enc = encrypt({"items": items, "meta": meta, "refreshed_at": refreshed_at, "progress": progress or {}}, password)
+    enc = encrypt({"items": items, "meta": meta, "refreshed_at": refreshed_at, "progress": progress or {},
+                   "history": (history or {}).get("days", [])}, password)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(template.read_text(encoding="utf-8").replace("/*__ENC__*/null", json.dumps(enc)), encoding="utf-8")

@@ -246,6 +246,8 @@ def build_triage(online, refreshed_at):
         out = REPORT / cfg["path"] / "index.html"
         items = triage.make_items(cfg, batch, status, load("findings.json"))
         progress = triage.load_progress(api, cfg)
+        pubrep = triage.fetch_public(api, items, progress)
+        print("公开仓：%(issues)d 个 issue，逐个补读 %(missing)d 个，有关联 PR 的 %(linked)d 个" % pubrep)
         # 责任人同步到公开 issue（cangjie_compiler、llvm-project）默认开启；TRACKER_SYNC_OWNERS=0 可关闭
         if os.environ.get("TRACKER_SYNC_OWNERS", "1") != "0":
             rep = triage.sync_owners(api, cfg, items, progress)
@@ -257,7 +259,15 @@ def build_triage(online, refreshed_at):
         for k in ("pushed", "adopted", "failed"):
             for line in rep[k]:
                 print(f"  {k}: {line}")
-        triage.build(TRIAGE_TEMPLATE, out, cfg, batch, items, password, refreshed_at, progress)
+        if os.environ.get("TRACKER_SYNC_SEVERITY", "1") != "0":
+            srep = triage.sync_severity(api, items, progress)
+            print("严重性写回公开 issue 正文：推送 %d，失败 %d" % (len(srep["pushed"]), len(srep["failed"])))
+            for k in ("pushed", "failed"):
+                for line in srep[k]:
+                    print(f"  {k}: {line}")
+        history = triage.snapshot(api, cfg, items, progress, refreshed_at[:10]) \
+            if os.environ.get("TRACKER_SNAPSHOT", "1") != "0" else None
+        triage.build(TRIAGE_TEMPLATE, out, cfg, batch, items, password, refreshed_at, progress, history)
         print(f"子页已生成（加密）：{out}")
 
 
