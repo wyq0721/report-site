@@ -37,9 +37,9 @@
  {
   "id": "P6",
   "title": "整数截断与尺寸回绕（R7）",
-  "detail": "CodeGen 与仓颉自定义 LLVM pass 中的 i16、uint32_t、32 位计数器、size_t 转换",
+  "detail": "CodeGen 与仓颉自定义 LLVM pass 中的 i16、uint32_t、32 位计数器、size_t 转换。已完成：CodeGen 的 GetSize_32/TypeInfo 尺寸、PEA/RSSCE 的偏移与步长，均受 2GB 栈帧上限或 VArray 不含引用的规则约束，未找到可触发路径（PEA 嵌套数组步长按位计算记为隐患）",
   "owner": "白盒检视组",
-  "status": "todo"
+  "status": "done"
  },
  {
   "id": "P7",
@@ -93,7 +93,7 @@
  {
   "id": "P15",
   "title": "插桩开关组合",
-  "detail": "--sanitizer-coverage-*（trace-memcmp、trace-cmp、trace-div、pc-guard 等）、--sanitizer 系列 × 已有用例与数组/字符串比较、切片、ArrayList；同时检视 SanitizerCoverage.cpp 对 Array、VArray、ArrayList、String 的处理",
+  "detail": "--sanitizer-coverage-*（trace-memcmp、trace-cmp、trace-div、pc-guard 等）、--sanitizer 系列 × 已有用例与数组/字符串比较、切片、ArrayList；同时检视 SanitizerCoverage.cpp 对 Array、VArray、ArrayList、String 的处理。ASan：nightly sanitizer 版只覆盖 C 堆，对仓颉栈和 GC 堆越界无效，不适合作本类问题的判据",
   "owner": "白盒检视组",
   "status": "doing"
  },

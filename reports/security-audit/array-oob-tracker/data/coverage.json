@@ -1804,6 +1804,39 @@
    "evidence": "C",
    "result": "concern",
    "note": "CJ_MCC_CopyStructField 函数体为空，LLVM 中有该名字；结构体字段整体拷贝、泛型字段交换的用例五级都未生成该调用，结果正确，暂未找到触发路径"
+  },
+  {
+   "team": "ours",
+   "findings": [],
+   "unit": "ll.pea",
+   "patterns": [
+    "R7"
+   ],
+   "evidence": "C",
+   "result": "concern",
+   "note": "CJPartialEscapeAnalysis：countArrayOffsets 处理“数组的数组”时步长用了 getTypeSizeInBits（位）而不是字节，嵌套数组里第 2 个以后的内层数组中的引用位置会算错；getBaseValue 把 64 位常量偏移累加进 int。前者需要元素含引用的嵌套数组，仓颉 VArray 不允许含引用，未找到触发路径；后者用 4GB 数组、偏移 2^32+16 的常量下标实测，O2 下对象仍在堆上分配、结果正确"
+  },
+  {
+   "team": "ours",
+   "findings": [],
+   "unit": "cg.typeinfo",
+   "patterns": [
+    "R7"
+   ],
+   "evidence": "D",
+   "result": "clean",
+   "note": "类型大小在 TypeInfo 和 GetSize_32 中用 32 位表示，2GB~4GB 的类型会被符号扩展成负数；但构造或拷贝这类值的函数栈帧都超过 2GB，后端直接报错拒绝编译（struct、class 字段两种写法实测），无法到达运行期"
+  },
+  {
+   "team": "ours",
+   "findings": [],
+   "unit": "ll.rssce",
+   "patterns": [
+    "R7"
+   ],
+   "evidence": "C",
+   "result": "clean",
+   "note": "rewriteCallArg 用 i32 常量重建字段偏移，偏移 ≥2GB 会变负；同样受 2GB 栈帧上限约束，无法构造"
   }
  ],
  "dimensions": [
@@ -2019,9 +2052,9 @@
     },
     {
      "value": "Int32 / UInt32 作下标",
-     "status": "todo",
-     "team": "",
-     "note": ""
+     "status": "done",
+     "team": "ours",
+     "note": "语言要求 Int64 下标，其他整数类型编译期报类型不匹配"
     }
    ]
   },
@@ -2056,9 +2089,9 @@
     },
     {
      "value": "2GB~4GB 类型",
-     "status": "todo",
-     "team": "",
-     "note": "数组审计组的源码分析提到 GetSize_64 符号扩展"
+     "status": "done",
+     "team": "ours",
+     "note": "后端拒绝超过 2GB 的栈帧，这类类型无法构造（struct、class 字段实测）；32 位尺寸符号扩展的路径因此到不了运行期"
     }
    ]
   },
@@ -2167,9 +2200,9 @@
     },
     {
      "value": "--sanitizer（address/thread 等）",
-     "status": "todo",
-     "team": "",
-     "note": "见计划 P15"
+     "status": "partial",
+     "team": "ours",
+     "note": "nightly 20261211 sanitizer 版：address 只检查经 CPointer 的 C 堆访问（malloc 越界能报），不检查仓颉栈和 GC 堆，53 个已有用例 O0/O2 下没有新增报告；thread 未测"
     }
    ]
   },
