@@ -183,42 +183,35 @@ def make_items(cfg, batch, status, findings=()):
     return items + [c for c in community_items(findings) if c["id"] not in have]
 
 
+SYNC_REPOS = {"cangjie_compiler", "llvm-project"}  # 编译器领域的公开仓
 ISSUE_REF = re.compile(r"^(?:Cangjie/)?([\w-]+)#(\d+)$")
 
 
 def sync_owners(api, cfg, items, progress):
-    """责任人同步到 issue 的负责人（assignee）。
-    页面上改过（或评论 /owner 指定）的以报表为准推送到 issue；没改过的，issue 上已有负责人时以 issue 为准
-    并显示在报表上，没有时把默认责任人推送上去。暂存仓只能指派给仓库成员，非成员跳过。"""
+    """责任人同步为公开仓 issue 的负责人（assignee），只同步编译器领域仓库（SYNC_REPOS），不动暂存仓。
+    页面上改过（或评论 /owner 指定）的以报表为准推送；没改过的，issue 上已有负责人时以 issue 为准
+    并显示在报表上，没有时把默认责任人推送上去。"""
     def safe(*a, **k):
         try:
             return api(*a, **k)
         except SystemExit as e:
             return {"_error": str(e)[:160]}
-    srepo = cfg["staging_repo"]
-    members = {_login(m) for m in (safe("GET", f"/repos/{srepo}/collaborators?per_page=100") or []) if isinstance(m, dict)}
-    rep = {"pushed": [], "adopted": [], "nonmember": [], "failed": []}
+    rep = {"pushed": [], "adopted": [], "failed": []}
     for x in items:
         explicit = (progress.get(x["id"]) or {}).get("owner") or x.get("_c", {}).get("owner") or ""
         targets = []
-        if x.get("src") == "staging" and x.get("staging"):
-            targets.append((srepo, str(x["staging"]), x.get("_staging_assignee"), True))
         m = ISSUE_REF.match(x.get("community") or "")
-        if m:
+        if m and m.group(1) in SYNC_REPOS:
             r = safe("GET", f"/repos/Cangjie/{m.group(1)}/issues/{m.group(2)}")
-            targets.append((f"Cangjie/{m.group(1)}", m.group(2), _login((r or {}).get("assignee")), False))
-        for repo, num, cur, private in targets:
+            targets.append((f"Cangjie/{m.group(1)}", m.group(2), _login((r or {}).get("assignee"))))
+        for repo, num, cur in targets:
             if not explicit and cur:
-                if not private or not x.get("community"):
-                    x["_assignee"] = cur
+                x["_assignee"] = cur
                 if cur != x.get("owner"):
                     rep["adopted"].append(f"{x['id']} {repo}#{num} {cur}")
                 continue
             want = explicit or x.get("owner")
             if not want or want == cur:
-                continue
-            if private and want not in members:
-                rep["nonmember"].append(f"{x['id']} {want}")
                 continue
             owner, name = repo.split("/")
             r = safe("PATCH", f"/repos/{owner}/issues/{num}", {"repo": name, "assignee": want})

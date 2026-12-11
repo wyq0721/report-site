@@ -240,7 +240,7 @@ pre{overflow-x:auto;background:var(--soft);border-radius:6px;padding:14px 16px;f
 <li>展开任意一项，修改进度、责任人、PR / Patch 链接和备注后点「保存」。每次保存是暂存仓里以你名义的一次提交，可追溯；两人同时保存同一个文件时会自动重试，不会互相覆盖。</li>
 </ol>
 <p style="margin:0">「刷新进度」立即读取最新进度；没填令牌时，页面显示的是上次每晚刷新时的快照。</p>
-<p style="margin:8px 0 0">责任人会同步为 issue 的负责人：在页面上改了责任人，保存时会尝试直接改 issue（取决于你在该仓库的权限），每晚刷新时再统一同步一次。没在页面上改过的，如果有人已在 issue 上指定了负责人，以 issue 为准。暂存仓 issue 只能指派给暂存仓成员。</p>
+<p style="margin:8px 0 0">已提到社区的编译器问题（cangjie_compiler、llvm-project），责任人会同步为公开 issue 的负责人：在页面上改了责任人，保存时会尝试直接改 issue（取决于你在该仓库的权限），每晚刷新时再统一同步一次。没在页面上改过的，如果有人已在 issue 上指定了负责人，以 issue 为准。暂存仓的 issue 不指定负责人。</p>
 <p id="invite" style="margin:8px 0 0" hidden></p>
 </div>
 <h3>进度状态</h3>
@@ -351,7 +351,7 @@ async function save(id,entry){let last;for(let k=0;k<4;k++){const{doc,sha}=await
 entry.hist=(old.hist||[]).concat([{by:entry.by,at:entry.at,status:entry.status,owner:entry.owner,remark:entry.remark}]).slice(-20);doc.items[id]=entry;
 try{await call("PUT",PFILE,{content:b64e(JSON.stringify(doc,null,1)+"\n"),sha,branch:"main",message:`修复跟踪：${id} → ${PS[entry.status]}（${entry.by}）`});P=doc.items;LIVE=true;return}
 catch(e){last=e;if([401,403,404].includes(e.status))throw e;await new Promise(z=>setTimeout(z,600+Math.random()*900))}}throw last}
-async function pushOwner(r,who){const t=[];if(r.src==="staging"&&r.staging)t.push([M.staging_repo,r.staging]);const m=/^(?:Cangjie\/)?([\w-]+)#(\d+)$/.exec(r.community||"");if(m)t.push(["Cangjie/"+m[1],m[2]]);let ok=0;
+async function pushOwner(r,who){const t=[];const m=/^(?:Cangjie\/)?([\w-]+)#(\d+)$/.exec(r.community||"");if(m&&["cangjie_compiler","llvm-project"].includes(m[1]))t.push(["Cangjie/"+m[1],m[2]]);let ok=0;
 for(const[repo,n]of t){const[o,name]=repo.split("/");try{const x=await call("PATCH",`${API}/repos/${o}/issues/${n}`,{repo:name,assignee:who});if((x.assignee||{}).login===who)ok++}catch(e){}}
 return !t.length?"":ok===t.length?"，issue 负责人已同步":"，issue 负责人将在每晚刷新时同步"}
 const state=document.getElementById("me-state"),btnLogin=document.getElementById("me-login"),tokform=document.getElementById("tokform"),tokmsg=document.getElementById("tokmsg");
