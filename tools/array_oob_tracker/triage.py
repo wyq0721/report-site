@@ -25,6 +25,7 @@ LABEL_STATE = {"已确认": "confirmed", "不是问题": "rejected", "重复": "
 CMD_STATE = {"confirm": "confirmed", "reject": "rejected", "dup": "dup", "fixed": "fixed"}
 CLASS_NAME = {"安全问题": "sec", "安全": "sec", "疑似安全": "suspect", "疑似": "suspect", "功能缺陷": "func", "功能": "func"}
 CMD_RE = re.compile(r"^\s*/(confirm|reject|dup|fixed|class|owner)\b[ \t]*(.*)$", re.M)
+SPLIT_RE = re.compile(r"[ \t]+(?=/(?:confirm|reject|dup|fixed|class|owner)\b)")
 PBKDF2_ITER = 310000
 
 
@@ -56,7 +57,8 @@ def parse_comments(comments):
     for c in comments:
         who = (c.get("user") or {}).get("name") or (c.get("user") or {}).get("login") or ""
         at = (c.get("created_at") or "")[:16].replace("T", " ")
-        for cmd, arg in CMD_RE.findall(c.get("body") or ""):
+        body = SPLIT_RE.sub("\n", c.get("body") or "")  # 一行里写多条指令（如 "/confirm /class 功能缺陷"）时拆开
+        for cmd, arg in CMD_RE.findall(body):
             arg = arg.strip()
             if cmd in CMD_STATE:
                 out.update(state=CMD_STATE[cmd], by=who, at=at, note=arg if cmd == "reject" else out.get("note", ""))
