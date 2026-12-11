@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-11 09:58",
+ "refreshed_at": "2026-12-11 10:08",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -116,7 +116,22 @@
    "title": "CodeGen：`VArray(repeat: x)` 的 x 为函数形参时按 lambda 初始化处理，调用空闭包，运行时段错误（O0 必现，O2 未内联时也会）",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1465",
    "updated_at": "2026-12-08T19:38:49+08:00",
-   "prs": []
+   "prs": [
+    {
+     "repo": "Cangjie/cangjie_compiler",
+     "number": 2505,
+     "state": "open",
+     "title": "fix(codegen): initialize a VArray from a parameter item",
+     "url": "https://gitcode.com/Cangjie/cangjie_compiler/merge_requests/2505"
+    },
+    {
+     "repo": "Cangjie/cangjie_test",
+     "number": 2751,
+     "state": "open",
+     "title": "test(codegen): cover VArray repeat: with parameter initial values",
+     "url": "https://gitcode.com/Cangjie/cangjie_test/merge_requests/2751"
+    }
+   ]
   },
   "Cangjie/llvm-project#231": {
    "state": "open",
