@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-10 23:39",
+ "refreshed_at": "2026-12-11 09:35",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -93,7 +93,7 @@
    "state": "open",
    "title": "[Bug]: 长度为 0 的 VArray 构造先执行一次初始化循环：回调被错误调用，并向 0 字节栈数组写入（O1+ 下 repeat: 形式编译失败）",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1473",
-   "updated_at": "2026-12-10T11:25:48+08:00",
+   "updated_at": "2026-12-11T07:45:46+08:00",
    "prs": [
     {
      "repo": "Cangjie/cangjie_compiler",
