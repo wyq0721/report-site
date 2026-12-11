@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-11 11:53",
+ "refreshed_at": "2026-12-11 15:35",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -276,6 +276,13 @@
      "state": "closed",
      "title": "[WIP][CJBarrierOpt] 修正 containsRefInStruct/containsRefInArray 的区间判定",
      "url": "https://gitcode.com/Cangjie/llvm-project/merge_requests/720"
+    },
+    {
+     "repo": "Cangjie/llvm-project",
+     "number": 736,
+     "state": "open",
+     "title": "fix(cj-barrier-opt): judge the copied range by byte extent",
+     "url": "https://gitcode.com/Cangjie/llvm-project/merge_requests/736"
     }
    ]
   },
@@ -477,7 +484,7 @@
    "state": "open",
    "title": "cj-loop-float-opt：浮点累加改写为整数加法时只检查 Int64 上界，超过 2^53 后结果与 IEEE 754 不一致",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/236",
-   "updated_at": "2026-12-11T11:34:07+08:00",
+   "updated_at": "2026-12-11T14:27:36+08:00",
    "prs": [
     {
      "repo": "Cangjie/llvm-project",
@@ -485,6 +492,13 @@
      "state": "open",
      "title": "fix(CJLoopFloatOpt): bound the float-to-int rewrite to the 2^53 exact range",
      "url": "https://gitcode.com/Cangjie/llvm-project/merge_requests/735"
+    },
+    {
+     "repo": "Cangjie/cangjie_test",
+     "number": 2754,
+     "state": "open",
+     "title": "test: add an -O2 regression for the float accumulation rewrite",
+     "url": "https://gitcode.com/Cangjie/cangjie_test/merge_requests/2754"
     }
    ]
   },
@@ -493,7 +507,15 @@
    "title": "cj-barrier-split 的引用位置扫描在区间不从 0 开始时会计入区间外的引用（与 #230 同族，当前触发不到）",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/233",
    "updated_at": "2026-12-10T12:33:51+08:00",
-   "prs": []
+   "prs": [
+    {
+     "repo": "Cangjie/llvm-project",
+     "number": 737,
+     "state": "open",
+     "title": "fix(cj-barrier-split): collect only the references inside the copied range",
+     "url": "https://gitcode.com/Cangjie/llvm-project/merge_requests/737"
+    }
+   ]
   },
   "Cangjie/llvm-project#237": {
    "state": "open",
