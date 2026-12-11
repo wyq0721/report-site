@@ -21,7 +21,9 @@
   "remark": "数组审计组的用例只测出读错值；越界写由白盒检视组补充的复现证实（改写相邻数组元素），复现随 issue 提交。",
   "case": null,
   "found_by": "数组审计组",
-  "security": "sec"
+  "security": "sec",
+  "owner": "xdst",
+  "owner_rule": "CODEOWNERS stdlib/libs/std/core、collection"
  },
  {
   "id": "1-10",
@@ -45,7 +47,9 @@
   "remark": "#1346 汇总 3.2 节曾标注这里的差值运算未做单元验证。",
   "case": null,
   "found_by": "数组审计组",
-  "security": "sec"
+  "security": "sec",
+  "owner": "duo-duo",
+  "owner_rule": "CODEOWNERS llvm/"
  },
  {
   "id": "1-11",
@@ -69,7 +73,9 @@
   "remark": "需要 @OverflowWrapping。",
   "case": null,
   "found_by": "数组审计组",
-  "security": "sec"
+  "security": "sec",
+  "owner": "duo-duo",
+  "owner_rule": "CODEOWNERS llvm/"
  },
  {
   "id": "2-02",
@@ -93,7 +99,9 @@
   "remark": "与 1-11 同一函数族。",
   "case": null,
   "found_by": "数组审计组",
-  "security": "sec"
+  "security": "sec",
+  "owner": "duo-duo",
+  "owner_rule": "CODEOWNERS llvm/"
  },
  {
   "id": "2-03",
@@ -117,7 +125,9 @@
   "remark": "",
   "case": null,
   "found_by": "数组审计组",
-  "security": "sec"
+  "security": "sec",
+  "owner": "duo-duo",
+  "owner_rule": "CODEOWNERS llvm/"
  },
  {
   "id": "1-09",
@@ -146,7 +156,9 @@
   "remark": "与 cangjie_compiler#1465 是同一段代码，建议一起修。",
   "case": null,
   "found_by": "数组审计组",
-  "security": "sec"
+  "security": "sec",
+  "owner": "duo-duo",
+  "owner_rule": "CODEOWNERS src/CodeGen"
  },
  {
   "id": "#231",
@@ -175,7 +187,9 @@
   "remark": "修复 MR !723 已提交，未合入。",
   "case": null,
   "found_by": "白盒检视组",
-  "security": "sec"
+  "security": "sec",
+  "owner": "duo-duo",
+  "owner_rule": "CODEOWNERS llvm/"
  },
  {
   "id": "#1444",
@@ -199,7 +213,9 @@
   "remark": "五级结果为依赖库升级后的结果。",
   "case": null,
   "found_by": "白盒检视组",
-  "security": "sec"
+  "security": "sec",
+  "owner": "duo-duo",
+  "owner_rule": "CODEOWNERS src/CodeGen"
  },
  {
   "id": "#242",
@@ -223,7 +239,9 @@
   "remark": "",
   "case": null,
   "found_by": "白盒检视组",
-  "security": "sec"
+  "security": "sec",
+  "owner": "duo-duo",
+  "owner_rule": "CODEOWNERS llvm/"
  },
  {
   "id": "1-02",
@@ -247,7 +265,9 @@
   "remark": "数组审计组只测了 O2，Os / Oz 同样出错。 安全分类复核（12-10）：读的是数组元素自身的存储，Array 数据在 GC 堆上不会被回收或移动，不会越界也不会悬挂，只是读到调用后的新值，定为功能缺陷。",
   "case": null,
   "found_by": "数组审计组",
-  "security": "func"
+  "security": "func",
+  "owner": "Mr_Kang_Yi",
+  "owner_rule": "CHIR"
  },
  {
   "id": "1-03",
@@ -271,7 +291,9 @@
   "remark": "安全分类复核（12-10）：装箱对象由 llvm.cj.malloc.object 在 GC 堆上分配，运行时清零；堆上反复分配其他对象后仍稳定读到 0，不会读到残留数据，定为功能缺陷。",
   "case": null,
   "found_by": "数组审计组",
-  "security": "func"
+  "security": "func",
+  "owner": "Mr_Kang_Yi",
+  "owner_rule": "CHIR"
  },
  {
   "id": "1-05",
@@ -295,7 +317,9 @@
   "remark": "安全分类复核（12-10）：复用的是写入前的结构体快照，读的仍是合法对象，只是值旧了，定为功能缺陷。",
   "case": null,
   "found_by": "数组审计组",
-  "security": "func"
+  "security": "func",
+  "owner": "Mr_Kang_Yi",
+  "owner_rule": "CHIR"
  },
  {
   "id": "1-04",
@@ -319,7 +343,9 @@
   "remark": "",
   "case": null,
   "found_by": "数组审计组",
-  "security": "suspect"
+  "security": "suspect",
+  "owner": "Mr_Kang_Yi",
+  "owner_rule": "CHIR"
  },
  {
   "id": "2-04",
@@ -348,7 +374,9 @@
   "remark": "与 llvm-project#231 同一 pass、缺陷不同。",
   "case": null,
   "found_by": "数组审计组",
-  "security": "suspect"
+  "security": "suspect",
+  "owner": "duo-duo",
+  "owner_rule": "CODEOWNERS llvm/"
  },
  {
   "id": "#1448",
@@ -372,7 +400,9 @@
   "remark": "",
   "case": null,
   "found_by": "白盒检视组",
-  "security": "func"
+  "security": "func",
+  "owner": "Mr_Kang_Yi",
+  "owner_rule": "CHIR"
  },
  {
   "id": "#232",
@@ -396,7 +426,9 @@
   "remark": "数组审计组报告 5.1 节与此重复；其中有符号比较、i64 写死一点，#1346 只在源码分析中提过。",
   "case": null,
   "found_by": "两组都有",
-  "security": "suspect"
+  "security": "suspect",
+  "owner": "duo-duo",
+  "owner_rule": "CODEOWNERS llvm/"
  },
  {
   "id": "#230",
@@ -425,7 +457,9 @@
   "remark": "数组审计组报告 5.6 节与此重复；另提出“Offset 初值为 -1”，待核实。",
   "case": null,
   "found_by": "两组都有",
-  "security": "suspect"
+  "security": "suspect",
+  "owner": "duo-duo",
+  "owner_rule": "CODEOWNERS llvm/"
  },
  {
   "id": "#235",
@@ -449,7 +483,9 @@
   "remark": "",
   "case": null,
   "found_by": "白盒检视组",
-  "security": "suspect"
+  "security": "suspect",
+  "owner": "duo-duo",
+  "owner_rule": "CODEOWNERS llvm/"
  },
  {
   "id": "1-12",
@@ -478,7 +514,9 @@
   "remark": "#240 原判“当前触发不到”，数组审计组给出了源码触发，但用了 unsafe；“绕过 2GB 栈保护”未证实。",
   "case": null,
   "found_by": "两组都有",
-  "security": "func"
+  "security": "func",
+  "owner": "duo-duo",
+  "owner_rule": "CODEOWNERS llvm/"
  },
  {
   "id": "2-01",
@@ -502,7 +540,9 @@
   "remark": "需要 unsafe。",
   "case": null,
   "found_by": "数组审计组",
-  "security": "func"
+  "security": "func",
+  "owner": "Mr_Kang_Yi",
+  "owner_rule": "CHIR"
  },
  {
   "id": "1-08",
@@ -531,7 +571,9 @@
   "remark": "与 cangjie_compiler#1465 是同一段代码。",
   "case": null,
   "found_by": "数组审计组",
-  "security": "func"
+  "security": "func",
+  "owner": "duo-duo",
+  "owner_rule": "CODEOWNERS src/CodeGen"
  },
  {
   "id": "2-06",
@@ -555,7 +597,9 @@
   "remark": "与 llvm-project#239 同属整数截断。",
   "case": null,
   "found_by": "数组审计组",
-  "security": "suspect"
+  "security": "suspect",
+  "owner": "duo-duo",
+  "owner_rule": "CODEOWNERS src/CodeGen"
  },
  {
   "id": "2-05",
@@ -579,7 +623,9 @@
   "remark": "需要 unsafe。",
   "case": null,
   "found_by": "数组审计组",
-  "security": "func"
+  "security": "func",
+  "owner": "duo-duo",
+  "owner_rule": "CODEOWNERS src/CodeGen"
  },
  {
   "id": "2-07",
@@ -603,7 +649,9 @@
   "remark": "",
   "case": null,
   "found_by": "数组审计组",
-  "security": "func"
+  "security": "func",
+  "owner": "gaoxiang999",
+  "owner_rule": "CODEOWNERS CJNativeCGCFFI"
  },
  {
   "id": "2-08b",
@@ -627,7 +675,9 @@
   "remark": "",
   "case": null,
   "found_by": "数组审计组",
-  "security": "func"
+  "security": "func",
+  "owner": "xdst",
+  "owner_rule": "CODEOWNERS stdlib/libs/std/core、collection"
  },
  {
   "id": "2-08c",
@@ -651,7 +701,9 @@
   "remark": "2026-10 已由他人提单，仍未修复。 安全分类复核（12-10）：元素类型为 class 时扩容后取到 None，不暴露 null 引用，保留功能缺陷。",
   "case": null,
   "found_by": "数组审计组",
-  "security": "func"
+  "security": "func",
+  "owner": "xdst",
+  "owner_rule": "CODEOWNERS stdlib/libs/std/core、collection"
  },
  {
   "id": "2-08d",
@@ -688,7 +740,9 @@
   "remark": "四个子问题均已有 issue：intersperse 空表 → #1191、#760；ArrayList.skip(0) → #760；add(all: self) → #755；闭区间切片越界 → #1087。cangjie_runtime PR #1946（11-09 合入 main）曾顺带修正这些行为，但 PR #1977 的提交 deda5a028e（11-11 合入 main）为兼容已发布 SDK，把普通（非 local mode）路径有意恢复成旧行为，所以 main 和 nightly 上仍可复现；修正只保留在 local mode 路径。 安全分类复核（12-10）：元素类型为 class 时，ArrayList<Junk>.skip(0) 返回的多余槽位是类型为非空 Junk 的 null 引用，safe 代码访问即 SIGSEGV（addr 0x8，O0/O2），保留疑似安全。",
   "case": null,
   "found_by": "数组审计组",
-  "security": "suspect"
+  "security": "suspect",
+  "owner": "xdst",
+  "owner_rule": "CODEOWNERS stdlib/libs/std/core、collection"
  },
  {
   "id": "1-06",
@@ -712,7 +766,9 @@
   "remark": "",
   "case": null,
   "found_by": "数组审计组",
-  "security": "func"
+  "security": "func",
+  "owner": "Mr_Kang_Yi",
+  "owner_rule": "CHIR"
  },
  {
   "id": "1-07",
@@ -736,7 +792,9 @@
   "remark": "",
   "case": null,
   "found_by": "数组审计组",
-  "security": "func"
+  "security": "func",
+  "owner": "Mr_Kang_Yi",
+  "owner_rule": "CHIR"
  },
  {
   "id": "#1465",
@@ -760,7 +818,9 @@
   "remark": "与 1-08、1-09 同一段代码。",
   "case": null,
   "found_by": "白盒检视组",
-  "security": "suspect"
+  "security": "suspect",
+  "owner": "duo-duo",
+  "owner_rule": "CODEOWNERS src/CodeGen"
  },
  {
   "id": "#244",
@@ -784,7 +844,9 @@
   "remark": "",
   "case": null,
   "found_by": "白盒检视组",
-  "security": "func"
+  "security": "func",
+  "owner": "duo-duo",
+  "owner_rule": "CODEOWNERS llvm/"
  },
  {
   "id": "#1321",
@@ -808,7 +870,9 @@
   "remark": "只测了 O0 和 O2。",
   "case": null,
   "found_by": "白盒检视组",
-  "security": "func"
+  "security": "func",
+  "owner": "wyq1213",
+  "owner_rule": "未匹配（运行时目录无 CODEOWNERS）"
  },
  {
   "id": "#236",
@@ -832,7 +896,9 @@
   "remark": "数组审计组报告第 2 部分第 4 章有同一 pass 的另一处问题（+Inf 折叠），未复现。",
   "case": null,
   "found_by": "白盒检视组",
-  "security": "func"
+  "security": "func",
+  "owner": "duo-duo",
+  "owner_rule": "CODEOWNERS llvm/"
  },
  {
   "id": "#233",
@@ -856,7 +922,9 @@
   "remark": "数组审计组报告 5.6 节与此重复。",
   "case": null,
   "found_by": "两组都有",
-  "security": "suspect"
+  "security": "suspect",
+  "owner": "duo-duo",
+  "owner_rule": "CODEOWNERS llvm/"
  },
  {
   "id": "#237",
@@ -880,7 +948,9 @@
   "remark": "数组审计组补充的 TypeInfo 不重置、static 缓存两点只有源码分析。",
   "case": null,
   "found_by": "两组都有",
-  "security": "suspect"
+  "security": "suspect",
+  "owner": "duo-duo",
+  "owner_rule": "CODEOWNERS llvm/"
  },
  {
   "id": "#234",
@@ -904,7 +974,9 @@
   "remark": "可在数组审计组的 aarch64 环境上复现。",
   "case": null,
   "found_by": "白盒检视组",
-  "security": "func"
+  "security": "func",
+  "owner": "duo-duo",
+  "owner_rule": "CODEOWNERS llvm/"
  },
  {
   "id": "#1449",
@@ -928,7 +1000,9 @@
   "remark": "",
   "case": null,
   "found_by": "白盒检视组",
-  "security": "func"
+  "security": "func",
+  "owner": "duo-duo",
+  "owner_rule": "CODEOWNERS src/CodeGen"
  },
  {
   "id": "1-01",
@@ -952,7 +1026,9 @@
   "remark": "",
   "case": null,
   "found_by": "数组审计组",
-  "security": "func"
+  "security": "func",
+  "owner": "Mr_Kang_Yi",
+  "owner_rule": "CHIR"
  },
  {
   "id": "#241",
@@ -976,7 +1052,9 @@
   "remark": "",
   "case": null,
   "found_by": "白盒检视组",
-  "security": "func"
+  "security": "func",
+  "owner": "duo-duo",
+  "owner_rule": "CODEOWNERS llvm/"
  },
  {
   "id": "#1429",
@@ -1005,7 +1083,9 @@
   "remark": "与 cangjie_compiler#1421 重复（对方先提），我方 #1429 已关闭。",
   "case": null,
   "found_by": "白盒检视组",
-  "security": "func"
+  "security": "func",
+  "owner": "Mr_Kang_Yi",
+  "owner_rule": "CHIR"
  },
  {
   "src": "their",
@@ -1029,7 +1109,9 @@
   "security": "suspect",
   "observed": "--sanitizer-coverage-trace-memcmp 下 [10,20,30]==[10] 传给 memcmp hook 的长度为 24，短数组只有 8 字节（官方 nightly 20261208 x86_64 实测 TRACE:24）。",
   "root_cause": "SanitizerCoverage::GenerateArrayCmp 只取左侧长度，没有取两侧较小值。",
-  "remark": "只在插桩构建中出现；hook 若按该长度读取，会越界读短数组。"
+  "remark": "只在插桩构建中出现；hook 若按该长度读取，会越界读短数组。",
+  "owner": "Mr_Kang_Yi",
+  "owner_rule": "CHIR"
  },
  {
   "src": "their",
@@ -1053,7 +1135,9 @@
   "security": "suspect",
   "observed": "两个只含 1 个元素的 ArrayList<Int64> 比较时传给 hook 的长度为 128（容量 16 × 8 字节），实测 TRACE:128。",
   "root_cause": "插桩读取 backing Array 的长度，没有读 ArrayList 的 mySize。",
-  "remark": "只在插桩构建中出现；hook 会读到未初始化的容量槽位。"
+  "remark": "只在插桩构建中出现；hook 会读到未初始化的容量槽位。",
+  "owner": "Mr_Kang_Yi",
+  "owner_rule": "CHIR"
  },
  {
   "src": "their",
@@ -1077,7 +1161,9 @@
   "security": "func",
   "observed": "--dump-chir 的 Sanitizer_Coverage 阶段 main 中 acquireRawData 2 次、releaseRawData 0 次。 循环中反复比较时 rawPointer pinned 区域占满堆，OutOfMemory 退出（白盒检视组实测，O0/O2）。",
   "root_cause": "插桩只生成 acquire，没有在 hook 调用后配对 release。",
-  "remark": "只在插桩构建中出现；反复比较会累积未释放的 pin。"
+  "remark": "只在插桩构建中出现；反复比较会累积未释放的 pin。",
+  "owner": "Mr_Kang_Yi",
+  "owner_rule": "CHIR"
  },
  {
   "src": "their",
@@ -1101,7 +1187,9 @@
   "security": "suspect",
   "observed": "\"test\".indexOf(\"12\") 传给 hook 的长度为 4，needle 只有 2 字节，实测 TRACE:4。",
   "root_cause": "SanitizerCoverage::GenerateStringMemCmp 没有取两侧较小长度。",
-  "remark": "只在插桩构建中出现；hook 若按该长度读取，会越界读 needle。"
+  "remark": "只在插桩构建中出现；hook 若按该长度读取，会越界读 needle。",
+  "owner": "Mr_Kang_Yi",
+  "owner_rule": "CHIR"
  },
  {
   "src": "ours",
@@ -1125,7 +1213,9 @@
   "levels": "wwwww",
   "observed": "开启 --sanitizer-coverage-trace-pc-guard 后最简单的 try/catch 也捕获不到异常（O0/O1/O2）。",
   "root_cause": "InsertCoverageAheadBlock 把对 __sanitizer_cov_trace_pc_guard 的调用插在异常落地块的 GetException() 之前。",
-  "remark": "只在插桩构建中出现。"
+  "remark": "只在插桩构建中出现。",
+  "owner": "Mr_Kang_Yi",
+  "owner_rule": "CHIR"
  },
  {
   "src": "ours",
@@ -1154,7 +1244,9 @@
   "levels": "wwwww",
   "observed": "trace-memcmp 下 String.startsWith、Array ==，trace-compares 下整数 match，循环 2×10^7 次后 rawPointer pinned 区域占满 256MB 堆，OutOfMemory 退出。",
   "root_cause": "CreateOneCPointFromList 与 InjectTraceForSwitch 的 acquireRawData 没有配对 releaseRawData。",
-  "remark": "Array 路径即 cangjie_compiler#1487 第 14 项，本条补充其实际后果和 String、switch 两条路径。"
+  "remark": "Array 路径即 cangjie_compiler#1487 第 14 项，本条补充其实际后果和 String、switch 两条路径。",
+  "owner": "Mr_Kang_Yi",
+  "owner_rule": "CHIR"
  },
  {
   "src": "ours",
@@ -1178,7 +1270,9 @@
   "levels": "nnwww",
   "observed": "O2 下 __sanitizer_cov_trace_switch 收到的 Cases 数组全为 0。",
   "root_cause": "CreateArrayForSwitchCaseList 构造了 case 值列表但没有生成 RawArrayLiteralInit 写入数组。",
-  "remark": "只在插桩构建中出现；fuzzer 拿不到 case 值。"
+  "remark": "只在插桩构建中出现；fuzzer 拿不到 case 值。",
+  "owner": "Mr_Kang_Yi",
+  "owner_rule": "CHIR"
  },
  {
   "src": "ours",
@@ -1207,7 +1301,9 @@
   "levels": "wwwww",
   "observed": "CString(\"abcdefgh\").startsWith(CString(\"ab\")) 传给 memcmp hook 的 n=8，needle 只有 3 字节。",
   "root_cause": "GenerateCStringMemCmp 的长度只取 oper1.size。",
-  "remark": "String 路径即 cangjie_compiler#1487 第 15 项；CString 路径代码独立，未被覆盖。"
+  "remark": "String 路径即 cangjie_compiler#1487 第 15 项；CString 路径代码独立，未被覆盖。",
+  "owner": "Mr_Kang_Yi",
+  "owner_rule": "CHIR"
  },
  {
   "id": "P6-1",
@@ -1231,6 +1327,8 @@
   "related": [],
   "prs": [],
   "case": null,
-  "platform": "x86_64"
+  "platform": "x86_64",
+  "owner": "duo-duo",
+  "owner_rule": "CODEOWNERS llvm/"
  }
 ]
