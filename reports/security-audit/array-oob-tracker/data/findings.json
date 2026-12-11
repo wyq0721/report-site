@@ -1208,5 +1208,29 @@
   "observed": "CString(\"abcdefgh\").startsWith(CString(\"ab\")) 传给 memcmp hook 的 n=8，needle 只有 3 字节。",
   "root_cause": "GenerateCStringMemCmp 的长度只取 oper1.size。",
   "remark": "String 路径即 cangjie_compiler#1487 第 15 项；CString 路径代码独立，未被覆盖。"
+ },
+ {
+  "id": "P6-1",
+  "title": "CJPartialEscapeAnalysis 嵌套数组引用偏移按位计算、64 位常量偏移截成 int",
+  "sev": 1,
+  "security": "suspect",
+  "src": "ours",
+  "rel": "new",
+  "area": "LLVM 优化",
+  "module": "cj-pea（CJPartialEscapeAnalysis）",
+  "levels": "uuuuu",
+  "evidence": "C",
+  "observed": "代码审计发现，未构造出触发用例：VArray 不允许含引用，CodeGen 不生成含引用的嵌套数组；4GB 数组在偏移 2^32+16 处写入的实验 O2 下结果正确。",
+  "root_cause": "countArrayOffsets 对“数组的数组”用 getTypeSizeInBits 作字节步长（并有 32 位乘法）；getBaseValue 把 64 位常量偏移累加进 int。逃逸分析漏算引用可导致对象被错误地栈上分配。",
+  "found_by": "白盒检视组",
+  "issue": {
+   "repo": "Cangjie/llvm-project",
+   "number": 251
+  },
+  "remark": "P6 整数截断检视发现",
+  "related": [],
+  "prs": [],
+  "case": null,
+  "platform": "x86_64"
  }
 ]

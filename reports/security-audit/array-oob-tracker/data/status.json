@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-11 11:42",
+ "refreshed_at": "2026-12-11 11:53",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -607,6 +607,13 @@
    "title": "[Bug]: CString.startsWith/endsWith 的 trace-memcmp 插桩传入左侧长度，超过右侧缓冲区大小",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1494",
    "updated_at": "2026-12-10T18:18:42+08:00",
+   "prs": []
+  },
+  "Cangjie/llvm-project#251": {
+   "state": "open",
+   "title": "[Bug]: CJPartialEscapeAnalysis 计算嵌套数组引用偏移时把位数当字节数，并把 64 位常量偏移截成 int",
+   "url": "https://gitcode.com/Cangjie/llvm-project/issues/251",
+   "updated_at": "2026-12-11T11:47:52+08:00",
    "prs": []
   }
  },
