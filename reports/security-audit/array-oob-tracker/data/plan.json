@@ -9,16 +9,16 @@
  {
   "id": "P2",
   "title": "审计并提交尚未提单的问题",
-  "detail": "第一批 6 个已提交；第二批 14 个（高 5、中 8、低 1）已交审计会话，按严重性顺序提交，提交后立即更新本表",
+  "detail": "第一批 6 个已提交；第二批 14 个（高 5、中 8、低 1）已交审计会话，按严重性顺序提交，提交后立即更新本表。调整：只提安全问题和疑似安全，功能缺陷暂不提单",
   "owner": "白盒检视组（审计会话）",
   "status": "doing"
  },
  {
   "id": "P3",
   "title": "用例矩阵增加关联访问",
-  "detail": "覆盖 D5～D8 中的待办项，重点打 cj-simple-opt、cj-simple-range-analysis、IRCE",
+  "detail": "覆盖 D5～D8 中的待办项，重点打 cj-simple-opt、cj-simple-range-analysis、IRCE。暂缓：排查聚焦安全问题（功能缺陷为主）",
   "owner": "白盒检视组",
-  "status": "todo"
+  "status": "hold"
  },
  {
   "id": "P4",
@@ -30,9 +30,9 @@
  {
   "id": "P5",
   "title": "编译器对标准库、运行时的硬编码假设（R6）",
-  "detail": "按名字匹配的 FuncInfo、写死的字段值，逐条对照 std 源码",
+  "detail": "【安全优先】编译器按名字识别标准库/运行时、写死字段偏移和起始下标的地方，逐条对照当前 std 源码；目标是越界读写（同 007 类）。按名字匹配的 FuncInfo、写死的字段值，逐条对照 std 源码",
   "owner": "白盒检视组",
-  "status": "todo"
+  "status": "doing"
  },
  {
   "id": "P6",
@@ -44,9 +44,9 @@
  {
   "id": "P7",
   "title": "编译期求值与运行时差分",
-  "detail": "同一函数作为 const 求值和运行时执行，结果必须一致",
+  "detail": "同一函数作为 const 求值和运行时执行，结果必须一致。暂缓：排查聚焦安全问题（编译期求值差分产出多为错值和编译器崩溃，非安全）",
   "owner": "白盒检视组",
-  "status": "todo"
+  "status": "hold"
  },
  {
   "id": "P8",
@@ -58,20 +58,20 @@
  {
   "id": "P9",
   "title": "对方源码分析条目复现到 B 级以上",
-  "detail": "第 1 部分第 5 章、第 2 部分第 4 章，复现后再提单",
+  "detail": "第 1 部分第 5 章、第 2 部分第 4 章，复现后再提单。只挑可能越界、悬挂引用、类型混淆的条目复现，其余暂缓",
   "owner": "两组",
   "status": "todo"
  },
  {
   "id": "P10",
   "title": "我方语料在 aarch64 上运行",
-  "detail": "需要对方的 aarch64 环境；顺带复现 llvm-project#234",
+  "detail": "需要对方的 aarch64 环境；顺带复现 llvm-project#234。暂缓：排查聚焦安全问题（aarch64 差分产出多为功能缺陷）",
   "owner": "数组审计组",
-  "status": "todo"
+  "status": "hold"
  },
  {
   "id": "P12",
-  "title": "运行时数组 intrinsic 实现检视",
+  "title": "运行时数组 intrinsic 实现检视（安全优先）",
   "detail": "CJ_MCC_NewArray*、ArrayCopy*、带屏障的字段读写、AcquireRawData：对照编译器生成的调用，查长度与偏移计算、溢出与截断、写屏障、零长度与超大长度。已完成：数组拷贝、数组分配；待做：AcquireRawData、带屏障字段读写的动态测试",
   "owner": "白盒检视组",
   "status": "doing"
@@ -100,9 +100,9 @@
  {
   "id": "P16",
   "title": "Debug 编译器（断言开启）跑全部用例",
-  "detail": "release nightly 断言关闭，编译器内部状态出错但结果碰巧正确的问题看不到（如 #1487 第 11 项）。需要 Debug 构建的 SDK：自行构建或向 #1487 作者借用",
+  "detail": "release nightly 断言关闭，编译器内部状态出错但结果碰巧正确的问题看不到（如 #1487 第 11 项）。需要 Debug 构建的 SDK：自行构建或向 #1487 作者借用。暂缓：排查聚焦安全问题（缺资源）",
   "owner": "白盒检视组",
-  "status": "todo"
+  "status": "hold"
  },
  {
   "id": "P11",
@@ -110,5 +110,12 @@
   "detail": "需要约 12 GB 内存的机器，暂无资源",
   "owner": "白盒检视组",
   "status": "hold"
+ },
+ {
+  "id": "P17",
+  "title": "边界检查消除与 GC 安全的定向差分（安全优先）",
+  "detail": "只针对会删除边界检查、写屏障或改变对象生命周期的优化：CHIR 范围分析/ConstAnalysis、LLVM cj-simple-opt/simple-range/IRCE/LICM、PEA 栈上分配、对象复用、屏障优化。用例判据只看越界读写、悬挂引用和类型混淆，错值类结果不追",
+  "owner": "白盒检视组",
+  "status": "doing"
  }
 ]
