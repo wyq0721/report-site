@@ -1807,13 +1807,15 @@
   },
   {
    "team": "ours",
-   "findings": [],
+   "findings": [
+    "P6-1"
+   ],
    "unit": "ll.pea",
    "patterns": [
     "R7"
    ],
    "evidence": "C",
-   "result": "concern",
+   "result": "issue",
    "note": "CJPartialEscapeAnalysis：countArrayOffsets 处理“数组的数组”时步长用了 getTypeSizeInBits（位）而不是字节，嵌套数组里第 2 个以后的内层数组中的引用位置会算错；getBaseValue 把 64 位常量偏移累加进 int。前者需要元素含引用的嵌套数组，仓颉 VArray 不允许含引用，未找到触发路径；后者用 4GB 数组、偏移 2^32+16 的常量下标实测，O2 下对象仍在堆上分配、结果正确"
   },
   {
