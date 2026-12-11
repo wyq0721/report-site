@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-11 09:35",
+ "refreshed_at": "2026-12-11 09:58",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -210,7 +210,22 @@
    "title": "[Bug]: cj-pea 栈分配并提升 CJ_MCC_NewObjArray 后，每轮循环不再清零，下一轮读到上一轮写入的对象",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/249",
    "updated_at": "2026-12-10T11:28:13+08:00",
-   "prs": []
+   "prs": [
+    {
+     "repo": "Cangjie/llvm-project",
+     "number": 734,
+     "state": "open",
+     "title": "fix(pea): re-clear a promoted object array on every iteration",
+     "url": "https://gitcode.com/Cangjie/llvm-project/merge_requests/734"
+    },
+    {
+     "repo": "Cangjie/cangjie_test",
+     "number": 2750,
+     "state": "open",
+     "title": "test: cover object-reference arrays created in a loop",
+     "url": "https://gitcode.com/Cangjie/cangjie_test/merge_requests/2750"
+    }
+   ]
   },
   "Cangjie/cangjie_compiler#1448": {
    "state": "open",
