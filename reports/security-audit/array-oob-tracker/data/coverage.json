@@ -1837,6 +1837,42 @@
    "evidence": "C",
    "result": "clean",
    "note": "rewriteCallArg 用 i32 常量重建字段偏移，偏移 ≥2GB 会变负；同样受 2GB 栈帧上限约束，无法构造"
+  },
+  {
+   "team": "ours",
+   "findings": [],
+   "unit": "ll.fillmeta",
+   "patterns": [
+    "R6"
+   ],
+   "evidence": "C",
+   "result": "clean",
+   "note": "getKnownTypeKind 按名字写死的 20 个 std.core 类型种类（Object/String/Array/Option/Iterator/ArrayIterator 等）与 cangjie_runtime main 的声明逐一核对，全部一致"
+  },
+  {
+   "team": "ours",
+   "findings": [
+    "2-08a"
+   ],
+   "unit": "std.array",
+   "patterns": [
+    "R6",
+    "R7"
+   ],
+   "evidence": "C",
+   "result": "issue",
+   "note": "std.core Array / ArrayIterator 中 79 处免检查访问（arrayGetUnchecked / arraySetUnchecked / intrinsicBuiltInCopyTo）逐个核对前置边界检查，含 local mode 新增版本（[]、fill、copyTo、swap、reverse、clone(range) 负步长、step/take/skip、indexOf/lastIndexOf、迭代器 next）。除已提单的 skip(0)（main 上仍未修复）外未发现新的越界路径"
+  },
+  {
+   "team": "ours",
+   "findings": [],
+   "unit": "chir.inline",
+   "patterns": [
+    "R6"
+   ],
+   "evidence": "C",
+   "result": "clean",
+   "note": "FunctionInline 按名字强制内联的 std 函数清单（Array.get/set/[]/copyTo、ArrayList.get/set/append/remove/checkRange 等）只影响内联决策，不改变语义；String for-in 解糖按 size 循环且用带检查的下标，String 不可变，无越界"
   }
  ],
  "dimensions": [
