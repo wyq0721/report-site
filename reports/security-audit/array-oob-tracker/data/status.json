@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-11 21:51",
+ "refreshed_at": "2026-12-11 22:53",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -27,7 +27,7 @@
    "state": "open",
    "title": "[Bug]: cj-simple-opt 的 isLoadFromArray 把数组中读出的任意元素当作非负数，O2 下 arr[idx] 的越界检查被删除",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/246",
-   "updated_at": "2026-12-11T18:17:14+08:00",
+   "updated_at": "2026-12-11T21:52:36+08:00",
    "prs": [
     {
      "repo": "Cangjie/llvm-project",
@@ -49,7 +49,7 @@
    "state": "open",
    "title": "[Bug]: cj-simple-opt 的 isPositiveOrZeroValue 对 add、mul 不检查 nsw，@OverflowWrapping 回绕为负的下标越过 O2 的越界检查",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/247",
-   "updated_at": "2026-12-11T18:17:19+08:00",
+   "updated_at": "2026-12-11T21:52:39+08:00",
    "prs": [
     {
      "repo": "Cangjie/llvm-project",
@@ -71,7 +71,7 @@
    "state": "open",
    "title": "[Bug]: cj-simple-opt 的 ICmpOptimization 三处误判（块支配代替边支配、V < (V | C)、len - 1 下溢），O2 下越界检查被删除",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/248",
-   "updated_at": "2026-12-11T18:17:24+08:00",
+   "updated_at": "2026-12-11T21:52:41+08:00",
    "prs": [
     {
      "repo": "Cangjie/llvm-project",
@@ -129,7 +129,7 @@
    "state": "open",
    "title": "CodeGen：`VArray(repeat: x)` 的 x 为函数形参时按 lambda 初始化处理，调用空闭包，运行时段错误（O0 必现，O2 未内联时也会）",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1465",
-   "updated_at": "2026-12-11T16:50:34+08:00",
+   "updated_at": "2026-12-11T21:52:50+08:00",
    "prs": [
     {
      "repo": "Cangjie/cangjie_compiler",
@@ -195,7 +195,7 @@
    "state": "open",
    "title": "O2 下连续把引用字段/数组元素置为 None 会被 MemCpyOpt / LoopIdiomRecognize 合并成 memset，cj-gcinstr-restore 无法恢复，写屏障（SATB 旧值记录）丢失",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/242",
-   "updated_at": "2026-12-11T18:17:41+08:00",
+   "updated_at": "2026-12-11T21:52:43+08:00",
    "prs": [
     {
      "repo": "Cangjie/llvm-project",
@@ -238,7 +238,7 @@
    "state": "open",
    "title": "[Bug]: cj-pea 栈分配并提升 CJ_MCC_NewObjArray 后，每轮循环不再清零，下一轮读到上一轮写入的对象",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/249",
-   "updated_at": "2026-12-11T18:17:52+08:00",
+   "updated_at": "2026-12-11T21:52:45+08:00",
    "prs": [
     {
      "repo": "Cangjie/llvm-project",
@@ -267,7 +267,7 @@
    "state": "open",
    "title": "IRCE：仓颉新增的 optimizeNUWCompare 改写成功后，即使循环拆分失败，也会把范围检查折叠成常量，导致数组边界检查被删除",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/232",
-   "updated_at": "2026-12-11T18:17:59+08:00",
+   "updated_at": "2026-12-11T21:52:47+08:00",
    "prs": [
     {
      "repo": "Cangjie/llvm-project",
@@ -498,7 +498,7 @@
    "state": "open",
    "title": "cj-loop-float-opt：浮点累加改写为整数加法时只检查 Int64 上界，超过 2^53 后结果与 IEEE 754 不一致",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/236",
-   "updated_at": "2026-12-11T18:14:50+08:00",
+   "updated_at": "2026-12-11T21:52:53+08:00",
    "prs": [
     {
      "repo": "Cangjie/llvm-project",
@@ -549,7 +549,7 @@
    "state": "open",
    "title": "CodeGen：checkedMod 对 有符号最小值 % -1 返回 None，与规格及 throwing/saturating/wrapping 策略不一致",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1449",
-   "updated_at": "2026-12-11T16:50:57+08:00",
+   "updated_at": "2026-12-11T21:52:56+08:00",
    "prs": [
     {
      "repo": "Cangjie/cangjie_compiler",
