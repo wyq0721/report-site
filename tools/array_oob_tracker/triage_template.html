@@ -62,6 +62,8 @@ th{font-weight:600;font-size:14px;color:var(--mute)}
 .fg{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .fg>span{font-size:14px;color:var(--mute);width:4.5em;flex:none}
 .chip{font:500 14px "IBM Plex Sans","Noto Sans SC",sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:999px;padding:0 12px;min-height:34px;cursor:pointer}
+.sv{display:inline-block;margin-left:.35em;padding:0 .4em;border-radius:3px;font-size:12px;font-weight:600;border:1px solid currentColor}
+.sv-crit{color:#b3261e}.sv-high{color:#c4561a}.sv-med{color:#8a6d00}.sv-low{color:#5f6b75}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .chip:focus-visible,.tool:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:4px}
@@ -211,12 +213,13 @@ pre{overflow-x:auto;background:var(--soft);border-radius:6px;padding:14px 16px;f
 <section id="list-sec" hidden>
 <div class="read">
 <h2>问题清单</h2>
-<p>按安全分类（安全问题 → 疑似安全 → 功能缺陷）排序，同类中未完成的在前。“已提社区”是已提交到 Cangjie 社区仓库的问题；“暂存仓”是 2026-12-09 批次中尚未公开的问题，问题正文和 PoC 在私有暂存仓。点开一项可以看详情；填写令牌后可在展开处修改进度。</p>
+<p>按安全分类（安全问题 → 疑似安全 → 功能缺陷）排序，同类中按严重性、未完成的在前。筛选可多选：同一组里选多个表示“任一”，不同组之间同时生效；点“全部”清除该组。“已提社区”是已提交到 Cangjie 社区仓库的问题；“暂存仓”是 2026-12-09 批次中尚未公开的问题，问题正文和 PoC 在私有暂存仓。点开一项可以看详情；填写令牌后可在展开处修改进度。</p>
 </div>
 <div class="filters" role="group" aria-label="筛选">
 <div class="fg" data-k="owner" id="fg-owner"><span>责任人</span><button class="chip" data-v="all">全部</button></div>
 <div class="fg" data-k="prog" id="fg-prog"><span>进度</span><button class="chip" data-v="all">全部</button><button class="chip" data-v="open">未完成</button><button class="chip" data-v="todo">待处理</button><button class="chip" data-v="doing">进行中</button><button class="chip" data-v="done">已完成</button></div>
 <div class="fg" data-k="security"><span>安全分类</span><button class="chip" data-v="all">全部</button><button class="chip" data-v="sec">安全问题</button><button class="chip" data-v="suspect">疑似安全</button><button class="chip" data-v="func">功能缺陷</button></div>
+<div class="fg" data-k="sev"><span>严重性</span><button class="chip" data-v="all">全部</button><button class="chip" data-v="crit">严重</button><button class="chip" data-v="high">高</button><button class="chip" data-v="med">中</button><button class="chip" data-v="low">低</button><button class="chip" data-v="none">未定级</button></div>
 <div class="fg" data-k="src"><span>来源</span><button class="chip" data-v="all">全部</button><button class="chip" data-v="community">已提社区</button><button class="chip" data-v="staging">暂存仓</button></div>
 <div class="fg" data-k="state"><span>暂存仓确认</span><button class="chip" data-v="all">全部</button><button class="chip" data-v="pending">待确认</button><button class="chip" data-v="confirmed">已确认</button><button class="chip" data-v="dup">重复</button><button class="chip" data-v="rejected">不是问题</button><button class="chip" data-v="fixed">已修复</button><button class="chip" data-v="filed">已提社区</button></div>
 <div class="fg" data-k="pre"><span>前提条件</span><button class="chip" data-v="all">全部</button><button class="chip" data-v="none">无（默认编译即可）</button><button class="chip" data-v="some">需特定开关或场景</button></div>
@@ -240,6 +243,7 @@ pre{overflow-x:auto;background:var(--soft);border-radius:6px;padding:14px 16px;f
 <li>展开任意一项，修改进度、责任人、PR / Patch 链接和备注后点「保存」。每次保存是暂存仓里以你名义的一次提交，可追溯；两人同时保存同一个文件时会自动重试，不会互相覆盖。</li>
 </ol>
 <p style="margin:0">「刷新进度」立即读取最新进度；没填令牌时，页面显示的是上次每晚刷新时的快照。</p>
+<p style="margin:8px 0 0">严重性（严重 / 高 / 中 / 低）可在展开后的编辑框里修改，保存在报表的进度数据里。GitCode issue 自带的“严重程度”字段目前无法通过接口修改，所以不会同步到 issue，需要的话请在 issue 页面上手动设置。</p>
 <p style="margin:8px 0 0">已提到社区的编译器问题（cangjie_compiler、llvm-project），责任人会同步为公开 issue 的负责人：在页面上改了责任人，保存时会尝试直接改 issue（取决于你在该仓库的权限），每晚刷新时再统一同步一次。没在页面上改过的，如果有人已在 issue 上指定了负责人，以 issue 为准。暂存仓的 issue 不指定负责人。</p>
 <p id="invite" style="margin:8px 0 0" hidden></p>
 </div>
@@ -275,6 +279,7 @@ document.getElementById("lock").addEventListener("submit",e=>{e.preventDefault()
 function start(D){
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const SC={sec:"安全问题",suspect:"疑似安全",func:"功能缺陷"},SR={sec:0,suspect:1,func:2};
+const SV={crit:"严重",high:"高",med:"中",low:"低"},SVR={crit:0,high:1,med:2,low:3};
 const CS={pending:"待确认",confirmed:"已确认",rejected:"不是问题",dup:"重复",fixed:"已修复",filed:"已提社区"};
 const NT={REPRODUCED:"nightly 复现",FAILED:"nightly 未按断言复现",NOPOC:"无 PoC",COMMUNITY:""};
 const GN={sema:"Sema",chir:"CHIR",frontend:"增量编译 / 模块 / 驱动",semachir:"Sema / CHIR",codegen:"CodeGen",llvm:"LLVM 后端",macroparse:"宏 / 解析",std:"标准库 / 运行时",other:"其他"};
@@ -288,6 +293,7 @@ const PFILE=`${API}/repos/${M.staging_repo}/contents/data%2Fprogress.json`;
 const cls=r=>r._c.cls||r.security;
 const pr=r=>P[r.id]||{};
 const ownerOf=r=>pr(r).owner||r._c.owner||r._assignee||r.owner||"未分配";
+const sevOf=r=>pr(r).sev||r.sev||"";
 const statOf=r=>pr(r).status||({rejected:"invalid",dup:"dup",fixed:"fixed"})[r._c.state]||"todo";
 document.getElementById("tabn").textContent=I.length;
 if(M.invite){const iv=document.getElementById("invite");iv.hidden=false;iv.innerHTML=`还不是暂存仓成员？用<a href="${esc(M.invite.url)}">邀请链接</a>加入（${esc(M.invite.expires)} 过期，无需审核，请勿外传）。`}
@@ -300,9 +306,12 @@ document.getElementById("head").innerHTML=[
 ["暂存仓",`<a href="https://gitcode.com/${esc(M.staging_repo)}/issues">${esc(M.staging_repo)}</a>（私有）`],
 ...(M.invite?[["加入暂存仓",`<a href="${esc(M.invite.url)}">邀请链接</a>（${esc(M.invite.expires)} 过期；${esc(M.invite.note||"")}）`]]:[]),
 ["复现环境",`<span class="mono">${esc(M.compiler)}</span>，${esc(M.platform)}`]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
-const f={owner:"all",prog:"all",security:"all",src:"all",state:"all",pre:"all",group:"all",nightly:"all",dup:"all"};
+const FK=["owner","prog","security","sev","src","state","pre","group","nightly","dup"];
+const f=Object.fromEntries(FK.map(k=>[k,new Set()]));
+const fset=(k,v)=>{f[k]=new Set(v==="all"?[]:[v])};
+const fin=(k,v)=>!f[k].size||f[k].has(v);
 const list=document.getElementById("list"),count=document.getElementById("count");
-const matchProg=(r,v)=>v==="all"||(v==="open"?PHASE[statOf(r)]!=="done":PHASE[statOf(r)]===v);
+const matchProg=r=>!f.prog.size||[...f.prog].some(v=>v==="open"?PHASE[statOf(r)]!=="done":PHASE[statOf(r)]===v);
 const summary=()=>{
 const n=fn=>I.filter(fn).length,open=r=>PHASE[statOf(r)]!=="done";
 document.getElementById("glance").innerHTML=[
@@ -319,11 +328,11 @@ fo.insertAdjacentHTML("beforeend",(LOGIN?`<button class="chip" data-v="${esc(LOG
 };
 const groups=[...new Set(I.map(r=>r.group))].sort((a,b)=>Object.keys(GN).indexOf(a)-Object.keys(GN).indexOf(b));
 document.getElementById("fg-group").insertAdjacentHTML("beforeend",groups.map(g=>`<button class="chip" data-v="${esc(g)}">${esc(GN[g]||g)}</button>`).join(""));
-const editor=r=>{const p=pr(r),st=statOf(r);return `<form class="ed" data-id="${esc(r.id)}"><label>进度<select name="status">${Object.entries(PS).map(([k,v])=>`<option value="${k}"${k===st?" selected":""}>${v}</option>`).join("")}</select></label><label>责任人（GitCode 账号）<input name="owner" value="${esc(ownerOf(r)==="未分配"?"":ownerOf(r))}" autocomplete="off"></label><label class="wide">PR / Patch 链接（每行一个）<textarea name="prs" rows="2">${esc((p.prs||[]).join("\n"))}</textarea></label><label class="wide">备注<textarea name="remark" rows="2">${esc(p.remark||"")}</textarea></label><div class="act"><button class="btn pri">保存</button><span class="msg" role="status"></span></div></form>`};
+const editor=r=>{const p=pr(r),st=statOf(r);return `<form class="ed" data-id="${esc(r.id)}"><label>进度<select name="status">${Object.entries(PS).map(([k,v])=>`<option value="${k}"${k===st?" selected":""}>${v}</option>`).join("")}</select></label><label>严重性<select name="sev"><option value="">未定级</option>${Object.entries(SV).map(([k,v])=>`<option value="${k}"${k===sevOf(r)?" selected":""}>${v}</option>`).join("")}</select></label><label>责任人（GitCode 账号）<input name="owner" value="${esc(ownerOf(r)==="未分配"?"":ownerOf(r))}" autocomplete="off"></label><label class="wide">PR / Patch 链接（每行一个）<textarea name="prs" rows="2">${esc((p.prs||[]).join("\n"))}</textarea></label><label class="wide">备注<textarea name="remark" rows="2">${esc(p.remark||"")}</textarea></label><div class="act"><button class="btn pri">保存</button><span class="msg" role="status"></span></div></form>`};
 const row=r=>{const c=r._c,p=pr(r),st=statOf(r),ow=ownerOf(r),pre=r.tags||[],nt=NT[r.nightly]||"";
 const meta=[`<span class="who">${esc(r.id)}</span>`,...pre.map(t=>`<span class="pre">${esc(t)}</span>`),esc(GN[r.group]||r.group),r.src==="community"?ghref(r.community):`暂存仓 #${esc(r.staging)}`,nt?esc(nt):""].filter(Boolean).join(" · ");
-const hist=(p.hist||[]).slice(-5).reverse().map(h=>`${esc((h.at||"").slice(0,16).replace("T"," "))} ${esc(h.by)}：${esc(PS[h.status]||h.status)}${h.remark?"，"+esc(h.remark):""}`).join("<br>");
-return `<details class="row" data-id="${esc(r.id)}"><summary><span><span class="sc sc-${cls(r)}">${SC[cls(r)]}</span>${r.their_p?`<span class="p">${esc(r.their_p)}</span>`:""}</span><span class="t-wrap"><span class="t">${esc(r.title)}</span><span class="m">${meta}</span></span><span class="ow">${esc(ow)}${ow===LOGIN?"（我）":""}<small>${esc(p.owner?"页面指定":r._c.owner?"评论认领":r._assignee&&r._assignee!==r.owner?"issue 负责人":r.owner_rule||"")}</small></span><span class="pg pg-${st}"><b>${PS[st]}</b><small>${p.at?esc(p.by)+" "+esc(p.at.slice(5,10)):r.src==="staging"?esc(CS[c.state]):""}${(p.prs||[]).length?` · ${p.prs.length} 个 PR`:""}</small></span><span class="chev" aria-hidden="true">›</span></summary><dl class="body">
+const hist=(p.hist||[]).slice(-5).reverse().map(h=>`${esc((h.at||"").slice(0,16).replace("T"," "))} ${esc(h.by)}：${esc(PS[h.status]||h.status)}${h.sev?"，严重性 "+esc(SV[h.sev]||h.sev):""}${h.remark?"，"+esc(h.remark):""}`).join("<br>");
+return `<details class="row" data-id="${esc(r.id)}"><summary><span><span class="sc sc-${cls(r)}">${SC[cls(r)]}</span>${sevOf(r)?`<span class="sv sv-${sevOf(r)}">${SV[sevOf(r)]}</span>`:""}${r.their_p?`<span class="p">${esc(r.their_p)}</span>`:""}</span><span class="t-wrap"><span class="t">${esc(r.title)}</span><span class="m">${meta}</span></span><span class="ow">${esc(ow)}${ow===LOGIN?"（我）":""}<small>${esc(p.owner?"页面指定":r._c.owner?"评论认领":r._assignee&&r._assignee!==r.owner?"issue 负责人":r.owner_rule||"")}</small></span><span class="pg pg-${st}"><b>${PS[st]}</b><small>${p.at?esc(p.by)+" "+esc(p.at.slice(5,10)):r.src==="staging"?esc(CS[c.state]):""}${(p.prs||[]).length?` · ${p.prs.length} 个 PR`:""}</small></span><span class="chev" aria-hidden="true">›</span></summary><dl class="body">
 ${p.remark?`<dt>备注</dt><dd>${esc(p.remark)}</dd>`:""}${(p.prs||[]).length?`<dt>PR / Patch</dt><dd>${p.prs.map(lnk).join("<br>")}</dd>`:""}${hist?`<dt>进度记录</dt><dd>${hist}</dd>`:""}
 <dt>${r.src==="community"?"现象":"分类理由"}</dt><dd>${esc(r.reason)}${c.cls&&c.cls!==r.security?`（开发同事已改为${SC[c.cls]}，我方初判为${SC[r.security]}）`:""}</dd>
 ${r.src==="community"?`<dt>根因</dt><dd>${esc(r.their_detail)}</dd><dt>发现方</dt><dd>${esc(r.found_by)}</dd>`:`<dt>对方定性</dt><dd>${esc(r.their_nature)}：${esc(r.their_reason)}</dd><dt>nightly 重跑</dt><dd>${esc(nt)}：${esc(r.nightly_detail)}</dd>`}
@@ -333,12 +342,12 @@ ${r.community&&r.src==="staging"?`<dt>社区 issue</dt><dd>${ghref(r.community)}
 ${TOKEN?editor(r):""}</dl></details>`};
 const render=()=>{
 const open=new Set([...list.querySelectorAll("details[open]")].map(d=>d.dataset.id));
-const rows=I.filter(r=>(f.owner==="all"||ownerOf(r)===f.owner)&&matchProg(r,f.prog)&&(f.security==="all"||cls(r)===f.security)&&(f.src==="all"||r.src===f.src)&&(f.state==="all"||r._c.state===f.state)&&(f.pre==="all"||(f.pre==="none")===((r.tags||[]).length===0))&&(f.group==="all"||r.group===f.group)&&(f.nightly==="all"||r.nightly===f.nightly)&&(f.dup==="all"||(f.dup==="yes")===!!r.dup))
-.sort((a,b)=>SR[cls(a)]-SR[cls(b)]||(PHASE[statOf(a)]==="done")-(PHASE[statOf(b)]==="done")||((a.tags||[]).length>0)-((b.tags||[]).length>0)||(a.src==="community"?0:1)-(b.src==="community"?0:1)||a.id.localeCompare(b.id,undefined,{numeric:true}));
+const rows=I.filter(r=>fin("owner",ownerOf(r))&&matchProg(r)&&fin("security",cls(r))&&fin("sev",sevOf(r)||"none")&&fin("src",r.src)&&fin("state",r._c.state)&&fin("pre",(r.tags||[]).length?"some":"none")&&fin("group",r.group)&&fin("nightly",r.nightly)&&fin("dup",r.dup?"yes":"no"))
+.sort((a,b)=>SR[cls(a)]-SR[cls(b)]||(SVR[sevOf(a)]??4)-(SVR[sevOf(b)]??4)||(PHASE[statOf(a)]==="done")-(PHASE[statOf(b)]==="done")||((a.tags||[]).length>0)-((b.tags||[]).length>0)||(a.src==="community"?0:1)-(b.src==="community"?0:1)||a.id.localeCompare(b.id,undefined,{numeric:true}));
 list.innerHTML=rows.length?rows.map(row).join(""):`<p class="empty">没有符合这些条件的问题。点击“全部”清除某一组筛选。</p>`;
 open.forEach(id=>{const d=list.querySelector(`[data-id="${CSS.escape(id)}"]`);if(d)d.open=true});
 count.textContent=`显示 ${rows.length} / ${I.length} 项`;
-document.querySelectorAll("#list-sec .fg").forEach(g=>g.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===f[g.dataset.k]))));
+document.querySelectorAll("#list-sec .fg").forEach(g=>g.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v==="all"?!f[g.dataset.k].size:f[g.dataset.k].has(b.dataset.v)))));
 };
 const refresh=()=>{summary();render()};
 // ---------- GitCode 读写
@@ -348,7 +357,7 @@ async function call(method,url,body){const r=await fetch(url,{method,cache:"no-s
 if(!r.ok){const e=new Error(`${r.status} ${(await r.text()).slice(0,200)}`);e.status=r.status;throw e}return r.status===204?null:r.json()}
 async function pull(){const d=await call("GET",PFILE+"?ref=main");return{doc:JSON.parse(b64d(d.content)),sha:d.sha}}
 async function save(id,entry){let last;for(let k=0;k<4;k++){const{doc,sha}=await pull();doc.items=doc.items||{};const old=doc.items[id]||{};
-entry.hist=(old.hist||[]).concat([{by:entry.by,at:entry.at,status:entry.status,owner:entry.owner,remark:entry.remark}]).slice(-20);doc.items[id]=entry;
+entry.hist=(old.hist||[]).concat([{by:entry.by,at:entry.at,status:entry.status,sev:entry.sev,owner:entry.owner,remark:entry.remark}]).slice(-20);doc.items[id]=entry;
 try{await call("PUT",PFILE,{content:b64e(JSON.stringify(doc,null,1)+"\n"),sha,branch:"main",message:`修复跟踪：${id} → ${PS[entry.status]}（${entry.by}）`});P=doc.items;LIVE=true;return}
 catch(e){last=e;if([401,403,404].includes(e.status))throw e;await new Promise(z=>setTimeout(z,600+Math.random()*900))}}throw last}
 async function pushOwner(r,who){const t=[];const m=/^(?:Cangjie\/)?([\w-]+)#(\d+)$/.exec(r.community||"");if(m&&["cangjie_compiler","llvm-project"].includes(m[1]))t.push(["Cangjie/"+m[1],m[2]]);let ok=0;
@@ -363,14 +372,14 @@ tokform.addEventListener("submit",e=>{e.preventDefault();TOKEN=document.getEleme
 document.getElementById("me-refresh").onclick=async e=>{const b=e.currentTarget;if(!TOKEN){btnLogin.click();return}b.disabled=true;try{const{doc}=await pull();P=doc.items||{};LIVE=true;showState();refresh()}catch(x){state.textContent="刷新失败："+x.message}finally{b.disabled=false}};
 list.addEventListener("submit",async e=>{const fm=e.target.closest("form.ed");if(!fm)return;e.preventDefault();const id=fm.dataset.id,msg=fm.querySelector(".msg"),btn=fm.querySelector("button");
 const r0=I.find(x=>x.id===id),ow0=r0._c.owner||r0._assignee||r0.owner||"",ov=fm.owner.value.trim(),owChanged=ov!==ownerOf(r0);
-const entry={status:fm.status.value,owner:ov===ow0?"":ov,prs:fm.prs.value.split(/\s*\n\s*/).map(x=>x.trim()).filter(Boolean),remark:fm.remark.value.trim(),by:LOGIN||"unknown",at:new Date().toISOString()};
+const sv=fm.sev.value,entry={status:fm.status.value,sev:sv===(r0.sev||"")?"":sv,owner:ov===ow0?"":ov,prs:fm.prs.value.split(/\s*\n\s*/).map(x=>x.trim()).filter(Boolean),remark:fm.remark.value.trim(),by:LOGIN||"unknown",at:new Date().toISOString()};
 btn.disabled=true;msg.className="msg";msg.textContent="保存中…";
 try{await save(id,entry);const note=owChanged&&ov?await pushOwner(r0,ov):"";summary();render();const d=list.querySelector(`[data-id="${CSS.escape(id)}"]`);if(d){d.open=true;const m=d.querySelector(".msg");if(m){m.className="msg ok";m.textContent="已保存"+note}}}
 catch(x){msg.className="msg bad";msg.textContent=(x.status===403||x.status===404?"没有暂存仓写权限。":"保存失败：")+x.message;btn.disabled=false}});
-document.querySelectorAll("#list-sec .fg").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;f[g.dataset.k]=b.dataset.v;render()}));
+document.querySelectorAll("#list-sec .fg").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=g.dataset.k,v=b.dataset.v;if(v==="all")f[k].clear();else if(f[k].has(v))f[k].delete(v);else f[k].add(v);render()}));
 const exp=document.getElementById("exp");
 exp.addEventListener("click",()=>{const d=[...list.querySelectorAll("details")];const o=d.some(x=>!x.open);d.forEach(x=>x.open=o);exp.textContent=o?"全部收起":"全部展开"});
-document.getElementById("summary").addEventListener("click",e=>{const a=e.target.closest("[data-go]"),o=e.target.closest("[data-owner]");if(!a&&!o)return;Object.keys(f).forEach(x=>f[x]="all");if(a){const[k,v]=a.dataset.go.split(":");f[k]=v;if(k==="security")f.prog="open"}else{f.owner=o.dataset.owner;document.getElementById("list-sec").scrollIntoView()}render()});
+document.getElementById("summary").addEventListener("click",e=>{const a=e.target.closest("[data-go]"),o=e.target.closest("[data-owner]");if(!a&&!o)return;FK.forEach(x=>f[x].clear());if(a){const[k,v]=a.dataset.go.split(":");fset(k,v);if(k==="security")fset("prog","open")}else{fset("owner",o.dataset.owner);document.getElementById("list-sec").scrollIntoView()}render()});
 const links=[...document.querySelectorAll(".toc a")];
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id))}),{rootMargin:"0px 0px -70% 0px"});
 links.forEach(a=>{const s=document.querySelector(a.getAttribute("href"));if(s)io.observe(s)});

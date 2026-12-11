@@ -15,6 +15,7 @@ meta.json 的 triage_batches 列出批次：{"batch", "path", "staging_repo"}。
 from __future__ import annotations
 
 import base64
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 import re
@@ -86,14 +87,23 @@ def fetch(api, repo, batch):
         if len(rows) < 100:
             break
         page += 1
-    status = {}
-    for it in batch["items"]:
+    cache_f = CACHE_DIR / "staging_comments.json"
+    try:
+        cache = json.loads(cache_f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        cache = {}
+
+    def one(it):
         r = issues.get(str(it.get("staging")))
         if not r:
-            continue
+            return None
         ncom = int(r.get("comments") or 0)
         parsed = {"log": []}
-        if ncom:
+        stamp = f"{r.get('updated_at')}|{ncom}"
+        hit = cache.get(str(it["staging"]))
+        if ncom and hit and hit.get("stamp") == stamp:
+            parsed = hit["parsed"]
+        elif ncom:
             comments, p = [], 1
             while True:
                 cs = api("GET", f"/repos/{repo}/issues/{it['staging']}/comments?per_page=100&page={p}") or []
@@ -103,9 +113,17 @@ def fetch(api, repo, batch):
                 p += 1
             comments.sort(key=lambda c: c.get("created_at") or "")
             parsed = parse_comments(comments)
+            cache[str(it["staging"])] = {"stamp": stamp, "parsed": parsed}
         labels = sorted({(l.get("name") if isinstance(l, dict) else str(l)) for l in r.get("labels") or []})
-        status[it["id"]] = {"ncom": ncom, "labels": labels, "parsed": parsed, "assignee": _login(r.get("assignee"))}
-    return status
+        return it["id"], {"ncom": ncom, "labels": labels, "parsed": parsed, "assignee": _login(r.get("assignee"))}
+    with ThreadPoolExecutor(WORKERS) as ex:
+        out = dict(x for x in ex.map(one, batch["items"]) if x)
+    try:
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        cache_f.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+    except OSError:
+        pass
+    return out
 
 
 def resolve(it, st):
@@ -137,6 +155,9 @@ def encrypt(obj, password):
 
 
 AREA_GROUP = {"CodeGen": "codegen", "标准库": "std"}
+WORKERS = 4
+LIST_CREATOR = os.environ.get("TRACKER_ISSUE_CREATOR", "wyq1213")
+CACHE_DIR = Path(os.path.expanduser("~/.cache/array-oob-tracker"))
 SEV_NUM = {4: "crit", 3: "high", 2: "med", 1: "low"}
 EXCLUDE_AREAS = {"运行时"}  # 运行时目录暂不跟踪
 
@@ -199,13 +220,33 @@ def sync_owners(api, cfg, items, progress):
         except SystemExit as e:
             return {"_error": str(e)[:160]}
     rep = {"pushed": [], "adopted": [], "failed": []}
-    for x in items:
-        explicit = (progress.get(x["id"]) or {}).get("owner") or x.get("_c", {}).get("owner") or ""
-        targets = []
+
+    # 先按创建人批量列出（每页 100 个，含负责人），列表里没有的再逐个读
+    known = {}
+    for name in SYNC_REPOS:
+        page = 1
+        while True:
+            rows = safe("GET", f"/repos/Cangjie/{name}/issues?state=all&per_page=100&page={page}&creator={LIST_CREATOR}")
+            if not isinstance(rows, list):
+                break
+            for r in rows:
+                known[(name, str(r.get("number")))] = _login(r.get("assignee"))
+            if len(rows) < 100:
+                break
+            page += 1
+
+    def look(x):
         m = ISSUE_REF.match(x.get("community") or "")
-        if m and m.group(1) in SYNC_REPOS:
-            r = safe("GET", f"/repos/Cangjie/{m.group(1)}/issues/{m.group(2)}")
-            targets.append((f"Cangjie/{m.group(1)}", m.group(2), _login((r or {}).get("assignee"))))
+        if not (m and m.group(1) in SYNC_REPOS):
+            return []
+        if (m.group(1), m.group(2)) in known:
+            return [(f"Cangjie/{m.group(1)}", m.group(2), known[(m.group(1), m.group(2))])]
+        r = safe("GET", f"/repos/Cangjie/{m.group(1)}/issues/{m.group(2)}")
+        return [(f"Cangjie/{m.group(1)}", m.group(2), _login((r or {}).get("assignee")))]
+    with ThreadPoolExecutor(WORKERS) as ex:
+        found = list(ex.map(look, items))
+    for x, targets in zip(items, found):
+        explicit = (progress.get(x["id"]) or {}).get("owner") or x.get("_c", {}).get("owner") or ""
         for repo, num, cur in targets:
             if not explicit and cur:
                 x["_assignee"] = cur

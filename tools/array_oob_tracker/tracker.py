@@ -65,6 +65,25 @@ def save(name, obj):
 
 
 # ---------------------------------------------------------------- GitCode API
+import threading
+_RL_LOCK = threading.Lock()
+_RL_TIMES = []
+RATE_PER_MIN = 45  # GitCode 限制每账号每分钟 50 次
+
+
+def _throttle():
+    while True:
+        with _RL_LOCK:
+            t = time.time()
+            while _RL_TIMES and t - _RL_TIMES[0] > 60:
+                _RL_TIMES.pop(0)
+            if len(_RL_TIMES) < RATE_PER_MIN:
+                _RL_TIMES.append(t)
+                return
+            wait = 60 - (t - _RL_TIMES[0]) + 0.05
+        time.sleep(wait)
+
+
 def api(method, path, body=None, ok404=False):
     token = os.environ.get("GC_TOKEN")
     if not token:
@@ -74,16 +93,16 @@ def api(method, path, body=None, ok404=False):
         req = urllib.request.Request(API + path, data=data, method=method)
         req.add_header("Authorization", "Bearer " + token)
         req.add_header("Content-Type", "application/json")
+        _throttle()
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
                 raw = r.read()
-                time.sleep(0.35)
                 return json.loads(raw) if raw else {}
         except urllib.error.HTTPError as e:
             if e.code == 404 and ok404:
                 return None
             if e.code in (429, 500, 502, 503) and attempt < 4:
-                time.sleep(3 * (attempt + 1))
+                time.sleep(20 * (attempt + 1) if e.code == 429 else 3 * (attempt + 1))
                 continue
             raise SystemExit(f"{method} {path} -> HTTP {e.code}: {e.read()[:300]!r}")
         except (urllib.error.URLError, TimeoutError, ConnectionError):
@@ -133,13 +152,12 @@ def fetch_status(findings):
         for ref in ([f["issue"]] if f.get("issue") else []) + f.get("related", []):
             if ref_key(ref) not in refs:
                 refs.append(ref_key(ref))
-    for key in refs:
+    def one(key):
         ref = parse_ref(key)
         o, r = ref["repo"].split("/")
         it = api("GET", f"/repos/{o}/{r}/issues/{ref['number']}", ok404=True)
         if not it:
-            issues[key] = old.get(key, {"state": "unknown"})
-            continue
+            return key, old.get(key, {"state": "unknown"})
         prs = []
         linked = api("GET", f"/repos/{o}/{r}/issues/{ref['number']}/pull_requests", ok404=True) or []
         for p in linked:
@@ -148,8 +166,11 @@ def fetch_status(findings):
             st = pr_state(repo, p.get("number") or p.get("iid"))
             if st:
                 prs.append(st)
-        issues[key] = {"state": it.get("state"), "title": it.get("title"), "url": issue_url(ref),
-                       "updated_at": it.get("updated_at"), "prs": prs}
+        return key, {"state": it.get("state"), "title": it.get("title"), "url": issue_url(ref),
+                     "updated_at": it.get("updated_at"), "prs": prs}
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(6) as ex:
+        issues = dict(ex.map(one, refs))
     manual = {}
     for f in findings:
         for p in f.get("prs", []):
