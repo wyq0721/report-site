@@ -211,7 +211,30 @@ def make_items(cfg, batch, status, findings=()):
             x["_url"] = f"https://gitcode.com/{cfg['staging_repo']}/issues/{it['staging']}"
         items.append(x)
     have = {i["id"] for i in items}
-    return items + [c for c in community_items(findings) if c["id"] not in have]
+    return merge_dups(items + [c for c in community_items(findings) if c["id"] not in have])
+
+
+def merge_dups(items):
+    """同一个社区 issue 既有早先的发现、又有暂存仓迁移来的条目（各一行）时，是同一个问题记了两次：
+    合并成一行，保留早先发现的编号，暂存仓编号作为别名显示。一个 issue 里本来就合提的多个问题不合并。"""
+    by_ref = {}
+    for x in items:
+        if x.get("community"):
+            by_ref.setdefault(x["community"], []).append(x)
+    drop = set()
+    for ref, xs in by_ref.items():
+        com = [x for x in xs if x["src"] == "community"]
+        stg = [x for x in xs if x["src"] == "staging"]
+        if len(com) != 1 or len(stg) != 1:
+            continue
+        keep, dup = com[0], stg[0]
+        keep["alias"] = dup["id"]
+        keep["alias_url"] = dup.get("_url", "")
+        for k in ("their_p", "nightly_detail", "tags"):
+            if not keep.get(k) and dup.get(k):
+                keep[k] = dup[k]
+        drop.add(id(dup))
+    return [x for x in items if id(x) not in drop]
 
 
 SYNC_REPOS = {"cangjie_compiler", "llvm-project"}  # 编译器领域的公开仓
