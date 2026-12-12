@@ -211,7 +211,18 @@ def make_items(cfg, batch, status, findings=()):
             x["_url"] = f"https://gitcode.com/{cfg['staging_repo']}/issues/{it['staging']}"
         items.append(x)
     have = {i["id"] for i in items}
-    return merge_dups(items + [c for c in community_items(findings) if c["id"] not in have])
+    return regroup(merge_dups(items + [c for c in community_items(findings) if c["id"] not in have]))
+
+
+# 根因在驱动（src/Driver：选项转发给 opt / LTO / 链接器、输出类型）的问题，单独归到“驱动”领域
+DRIVER_IDS = {"AUDIT-124", "AUDIT-354", "AUDIT-450", "AUDIT-657", "AUDIT-799"}
+
+
+def regroup(items):
+    for x in items:
+        if x["id"] in DRIVER_IDS:
+            x["group"] = "driver"
+    return items
 
 
 def merge_dups(items):
