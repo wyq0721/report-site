@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-12 10:37",
+ "refreshed_at": "2026-12-12 10:59",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -649,7 +649,7 @@
    "state": "open",
    "title": "[Bug]: CString.startsWith/endsWith 的 trace-memcmp 插桩传入左侧长度，超过右侧缓冲区大小",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1494",
-   "updated_at": "2026-12-11T16:51:36+08:00",
+   "updated_at": "2026-12-12T10:46:05+08:00",
    "prs": []
   },
   "Cangjie/llvm-project#251": {
