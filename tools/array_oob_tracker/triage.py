@@ -360,7 +360,54 @@ def auto_status(pub, prs):
 
 SEV_CN = {"crit": "严重", "high": "高", "med": "中", "low": "低"}
 SEV_SEC = re.compile(r"#+\s*影响与严重性[^\n]*\n")
-SEV_BOLD = re.compile(r"\*\*(严重|高|中|低)\*\*")
+SEV_BOLD = re.compile(r"\*\*(严重|高|中|低)\*\*(?:（[^）\n]*(?:调整|标注)）)?")
+CLS_CN = {"sec": "安全问题", "suspect": "疑似安全", "func": "功能缺陷"}
+CLS_BOLD = re.compile(r"\*\*安全分类：(安全问题|疑似安全|功能缺陷)\*\*(?:（[^）\n]*(?:调整|标注)）)?")
+CLS_LINE = re.compile(r"^安全分类：(安全问题|疑似安全|功能缺陷)(?:（[^）\n]*(?:调整|标注)）)?", re.M)
+
+
+def rewrite_class(body, want, by, at, author):
+    """把正文里的安全分类改成 want；返回 (新正文, 原分类)，不需要改时新正文为 None，找不到写的地方时原分类为 None。"""
+    new = CLS_CN[want]
+    hits = list(CLS_BOLD.finditer(body)) + list(CLS_LINE.finditer(body))
+    if not hits:
+        if author not in AUTOMATION_LOGINS:
+            return None, None
+        block = f"<!-- security-class -->\n> **安全分类：{new}**（{at} 由 {by} 在修复跟踪中标注）\n<!-- security-class -->\n\n"
+        return block + body, "未标注"
+    old = hits[0].group(1)
+    if all(h.group(1) == new for h in hits):
+        return None, old
+    note = f"（{at} 由 {by} 从“{old}”调整）"
+    out = CLS_BOLD.sub(lambda m: f"**安全分类：{new}**{note}", body)
+    out = CLS_LINE.sub(lambda m: f"安全分类：{new}{note}", out)
+    return out, old
+
+
+def sync_class(api, items, progress):
+    """页面上改过的安全分类写回公开 issue 正文（开头的安全分类块和“影响与严重性”里的安全分类行）。"""
+    safe = _safe(api)
+    rep = {"pushed": [], "failed": []}
+    for x in items:
+        e = (progress or {}).get(x["id"]) or {}
+        want = e.get("cls")
+        m = ISSUE_REF.match(x.get("community") or "")
+        if want not in CLS_CN or not m or m.group(1) not in SYNC_REPOS:
+            continue
+        r = safe("GET", f"/repos/Cangjie/{m.group(1)}/issues/{m.group(2)}") or {}
+        nb, old = rewrite_class(r.get("body") or "", want, e.get("by") or "报表", (e.get("at") or "")[:10],
+                                (r.get("user") or {}).get("login"))
+        if old is None:
+            rep["failed"].append(f"{x['id']} {x['community']}: 正文里没有安全分类，且不是我方提交的 issue，未改动")
+            continue
+        if nb is None:
+            continue
+        u = safe("PATCH", f"/repos/Cangjie/{m.group(1)}/issues/{m.group(2)}", {"body": nb})
+        if u and not u.get("_error"):
+            rep["pushed"].append(f"{x['id']} {x['community']} {old} -> {CLS_CN[want]}")
+        else:
+            rep["failed"].append(f"{x['id']} {x['community']}: {(u or {}).get('_error', '')}")
+    return rep
 
 
 def sync_severity(api, items, progress):
@@ -422,7 +469,7 @@ def snapshot(api, cfg, items, progress, day):
     for x in tracked:
         ph = PHASE.get(status_of(x, progress), "todo")
         c[ph] += 1
-        cls = (x.get("_c") or {}).get("cls") or x.get("security")
+        cls = ((progress or {}).get(x["id"]) or {}).get("cls") or (x.get("_c") or {}).get("cls") or x.get("security")
         if ph != "done" and cls == "sec":
             c["sec_open"] += 1
         if ph != "done" and cls == "suspect":

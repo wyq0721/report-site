@@ -262,10 +262,10 @@ pre{overflow-x:auto;background:var(--soft);border-radius:6px;padding:14px 16px;f
 <ol>
 <li>在 GitCode「个人设置 → 访问令牌」新建一个令牌，勾选仓库读写权限（<code>projects</code>）。你的账号需要是暂存仓成员。</li>
 <li>点上方「填写令牌以编辑」，粘贴令牌。令牌只保存在你这台设备的浏览器里，只发给 api.gitcode.com。</li>
-<li>展开任意一项，修改进度、责任人、PR / Patch 链接和备注后点「保存」。每次保存是暂存仓里以你名义的一次提交，可追溯；两人同时保存同一个文件时会自动重试，不会互相覆盖。</li>
+<li>展开任意一项，修改进度、安全分类、严重性、责任人、PR / Patch 链接和备注后点「保存」。每次保存是暂存仓里以你名义的一次提交，可追溯；两人同时保存同一个文件时会自动重试，不会互相覆盖。</li>
 </ol>
 <p style="margin:0">「刷新进度」立即读取最新进度；没填令牌时，页面显示的是上次每晚刷新时的快照。</p>
-<p style="margin:8px 0 0">严重性（严重 / 高 / 中 / 低）可在展开后的编辑框里修改，保存在报表的进度数据里。GitCode issue 自带的“严重程度”字段目前无法通过接口修改，所以不会同步到 issue，需要的话请在 issue 页面上手动设置。</p>
+<p style="margin:8px 0 0">安全分类（安全问题 / 疑似安全 / 功能缺陷）和严重性（严重 / 高 / 中 / 低）可在展开后的编辑框里修改。已提到 cangjie_compiler、llvm-project 的问题，保存时会直接改写公开 issue 正文，并注明谁在哪天从什么调整成什么：安全分类写在正文开头的安全分类块和“影响与严重性”里的安全分类行，严重性写在“影响与严重性”的等级。没写成功（例如权限不够）的，每晚刷新时再写一次。GitCode issue 自带的“严重程度”字段无法通过接口修改，不会同步。</p>
 <p style="margin:8px 0 0">已提到社区的编译器问题（cangjie_compiler、llvm-project），责任人会同步为公开 issue 的负责人：在页面上改了责任人，保存时会尝试直接改 issue（取决于你在该仓库的权限），每晚刷新时再统一同步一次。没在页面上改过的，按最后处理人分配：在暂存仓 issue 里评论过的开发、关联 PR 的作者，取最近的一个；都没有的，如果 issue 上已有负责人以 issue 为准，否则按分工和 CODEOWNERS。暂存仓的 issue 不指定负责人。</p>
 <p id="invite" style="margin:8px 0 0" hidden></p>
 </div>
@@ -313,7 +313,7 @@ let P=D.progress||{},LOGIN="",LIVE=false;
 const TKEY="gitcode-token";let TOKEN=localStorage.getItem(TKEY)||"";
 const API="https://api.gitcode.com/api/v5";
 const PFILE=`${API}/repos/${M.staging_repo}/contents/data%2Fprogress.json`;
-const cls=r=>r._c.cls||r.security;
+const cls=r=>pr(r).cls||r._c.cls||r.security;
 const pr=r=>P[r.id]||{};
 const ownerOf=r=>pr(r).owner||r._c.owner||(r._handler||{}).login||r._assignee||r.owner||"未分配";
 const sevOf=r=>pr(r).sev||r.sev||"";
@@ -356,7 +356,7 @@ fo.value=[...f.owner][0]||"";
 };
 const groups=[...new Set(I.map(r=>r.group))].sort((a,b)=>Object.keys(GN).indexOf(a)-Object.keys(GN).indexOf(b));
 document.getElementById("fg-group").insertAdjacentHTML("beforeend",groups.map(g=>`<button class="chip" data-v="${esc(g)}">${esc(GN[g]||g)}</button>`).join(""));
-const editor=r=>{const p=pr(r),st=statOf(r);return `<form class="ed" data-id="${esc(r.id)}"><label>进度<select name="status">${Object.entries(PS).map(([k,v])=>`<option value="${k}"${k===st?" selected":""}>${v}</option>`).join("")}</select></label><label>严重性<select name="sev"><option value="">未定级</option>${Object.entries(SV).map(([k,v])=>`<option value="${k}"${k===sevOf(r)?" selected":""}>${v}</option>`).join("")}</select></label><label>责任人（GitCode 账号）<input name="owner" value="${esc(ownerOf(r)==="未分配"?"":ownerOf(r))}" autocomplete="off"></label><label class="wide">PR / Patch 链接（每行一个）<textarea name="prs" rows="2">${esc((p.prs||[]).join("\n"))}</textarea></label><p class="auto wide" style="margin:0">进度会根据关联 PR 和 issue 状态自动更新；手填和自动取较新的一个。严重性改了以后，会写回公开 issue 正文的“影响与严重性”。</p><label class="wide">备注<textarea name="remark" rows="2">${esc(p.remark||"")}</textarea></label><div class="act"><button class="btn pri">保存</button><span class="msg" role="status"></span></div></form>`};
+const editor=r=>{const p=pr(r),st=statOf(r);return `<form class="ed" data-id="${esc(r.id)}"><label>进度<select name="status">${Object.entries(PS).map(([k,v])=>`<option value="${k}"${k===st?" selected":""}>${v}</option>`).join("")}</select></label><label>安全分类<select name="cls">${Object.entries(SC).map(([k,v])=>`<option value="${k}"${k===cls(r)?" selected":""}>${v}</option>`).join("")}</select></label><label>严重性<select name="sev"><option value="">未定级</option>${Object.entries(SV).map(([k,v])=>`<option value="${k}"${k===sevOf(r)?" selected":""}>${v}</option>`).join("")}</select></label><label>责任人（GitCode 账号）<input name="owner" value="${esc(ownerOf(r)==="未分配"?"":ownerOf(r))}" autocomplete="off"></label><label class="wide">PR / Patch 链接（每行一个）<textarea name="prs" rows="2">${esc((p.prs||[]).join("\n"))}</textarea></label><p class="auto wide" style="margin:0">进度会根据关联 PR 和 issue 状态自动更新；手填和自动取较新的一个。严重性和安全分类改了以后，会写回公开 issue 正文：严重性写在“影响与严重性”里，安全分类写在正文开头的安全分类块和“影响与严重性”里的安全分类行。</p><label class="wide">备注<textarea name="remark" rows="2">${esc(p.remark||"")}</textarea></label><div class="act"><button class="btn pri">保存</button><span class="msg" role="status"></span></div></form>`};
 const row=r=>{const c=r._c,p=pr(r),st=statOf(r),ow=ownerOf(r),pre=r.tags||[],nt=NT[r.nightly]||"";
 const meta=[`<span class="who">${esc(r.id)}</span>`,...pre.map(t=>`<span class="pre">${esc(t)}</span>`),esc(GN[r.group]||r.group),r.src==="community"?ghref(r.community):`暂存仓 #${esc(r.staging)}`,nt?esc(nt):""].filter(Boolean).join(" · ");
 const hist=(p.hist||[]).slice(-5).reverse().map(h=>`${esc((h.at||"").slice(0,16).replace("T"," "))} ${esc(h.by)}：${esc(PS[h.status]||h.status)}${h.sev?"，严重性 "+esc(SV[h.sev]||h.sev):""}${h.remark?"，"+esc(h.remark):""}`).join("<br>");
@@ -421,7 +421,7 @@ async function call(method,url,body){const r=await fetch(url,{method,cache:"no-s
 if(!r.ok){const e=new Error(`${r.status} ${(await r.text()).slice(0,200)}`);e.status=r.status;throw e}return r.status===204?null:r.json()}
 async function pull(){const d=await call("GET",PFILE+"?ref=main");return{doc:JSON.parse(b64d(d.content)),sha:d.sha}}
 async function save(id,entry){let last;for(let k=0;k<4;k++){const{doc,sha}=await pull();doc.items=doc.items||{};const old=doc.items[id]||{};
-entry.hist=(old.hist||[]).concat([{by:entry.by,at:entry.at,status:entry.status,sev:entry.sev,owner:entry.owner,remark:entry.remark}]).slice(-20);doc.items[id]=entry;
+entry.hist=(old.hist||[]).concat([{by:entry.by,at:entry.at,status:entry.status,sev:entry.sev,cls:entry.cls,owner:entry.owner,remark:entry.remark}]).slice(-20);doc.items[id]=entry;
 try{await call("PUT",PFILE,{content:b64e(JSON.stringify(doc,null,1)+"\n"),sha,branch:"main",message:`修复跟踪：${id} → ${PS[entry.status]}（${entry.by}）`});P=doc.items;LIVE=true;return}
 catch(e){last=e;if([401,403,404].includes(e.status))throw e;await new Promise(z=>setTimeout(z,600+Math.random()*900))}}throw last}
 async function pushOwner(r,who){const t=[];const m=/^(?:Cangjie\/)?([\w-]+)#(\d+)$/.exec(r.community||"");if(m&&["cangjie_compiler","llvm-project"].includes(m[1]))t.push(["Cangjie/"+m[1],m[2]]);let ok=0;
@@ -430,9 +430,16 @@ return !t.length?"":ok===t.length?"，issue 负责人已同步":"，issue 负责
 const SVB={crit:"严重",high:"高",med:"中",low:"低"};
 async function pushSev(r,sv){const m=/^(?:Cangjie\/)?([\w-]+)#(\d+)$/.exec(r.community||"");if(!m||!["cangjie_compiler","llvm-project"].includes(m[1]))return"";
 try{const x=await call("GET",`${API}/repos/Cangjie/${m[1]}/issues/${m[2]}`);const body=x.body||"";const h=/#+\s*影响与严重性[^\n]*\n/.exec(body);if(!h)return"，严重性将在每晚刷新时写回 issue";
-const from=h.index+h[0].length,re=/\*\*(严重|高|中|低)\*\*/g;re.lastIndex=from;const b=re.exec(body);if(!b||b.index>from+800)return"，严重性将在每晚刷新时写回 issue";if(b[1]===SVB[sv])return"";
+const from=h.index+h[0].length,re=/\*\*(严重|高|中|低)\*\*(?:（[^）\n]*(?:调整|标注)）)?/g;re.lastIndex=from;const b=re.exec(body);if(!b||b.index>from+800)return"，严重性将在每晚刷新时写回 issue";if(b[1]===SVB[sv])return"";
 const nb=body.slice(0,b.index)+`**${SVB[sv]}**（${new Date().toISOString().slice(0,10)} 由 ${LOGIN} 从“${b[1]}”调整）`+body.slice(b.index+b[0].length);
 await call("PATCH",`${API}/repos/Cangjie/${m[1]}/issues/${m[2]}`,{repo:m[1],body:nb});return"，严重性已写回 issue 正文"}catch(e){return"，严重性将在每晚刷新时写回 issue"}}
+async function pushCls(r,c){const m=/^(?:Cangjie\/)?([\w-]+)#(\d+)$/.exec(r.community||"");if(!m||!["cangjie_compiler","llvm-project"].includes(m[1]))return"";
+const later="，安全分类将在每晚刷新时写回 issue";try{const x=await call("GET",`${API}/repos/Cangjie/${m[1]}/issues/${m[2]}`);const body=x.body||"",nw=SC[c],day=new Date().toISOString().slice(0,10);
+const RB=/\*\*安全分类：(安全问题|疑似安全|功能缺陷)\*\*(?:（[^）\n]*(?:调整|标注)）)?/g,RL=/^安全分类：(安全问题|疑似安全|功能缺陷)(?:（[^）\n]*(?:调整|标注)）)?/gm;
+const hits=[...body.matchAll(RB),...body.matchAll(RL)];let nb;
+if(!hits.length){if(((x.user||{}).login||"")!=="wyq1213")return"，该 issue 正文里没有安全分类，未改动";nb=`<!-- security-class -->\n> **安全分类：${nw}**（${day} 由 ${LOGIN} 在修复跟踪中标注）\n<!-- security-class -->\n\n`+body}
+else{if(hits.every(h=>h[1]===nw))return"";const note=`（${day} 由 ${LOGIN} 从“${hits[0][1]}”调整）`;nb=body.replace(RB,`**安全分类：${nw}**${note}`).replace(RL,`安全分类：${nw}${note}`)}
+await call("PATCH",`${API}/repos/Cangjie/${m[1]}/issues/${m[2]}`,{repo:m[1],body:nb});return"，安全分类已写回 issue 正文"}catch(e){return later}}
 const state=document.getElementById("me-state"),btnLogin=document.getElementById("me-login"),tokform=document.getElementById("tokform"),tokmsg=document.getElementById("tokmsg");
 const showState=()=>{state.innerHTML=TOKEN?(LOGIN?`已登录 <b>${esc(LOGIN)}</b>，${LIVE?"显示最新进度":"显示每晚快照"}。展开任意一项即可编辑。 <button class="btn" type="button" id="me-out">退出</button>`:"正在验证令牌…"):`只读：显示 ${esc(D.refreshed_at)} 的进度快照。填写 GitCode 令牌后可直接修改并看到最新进度。`;btnLogin.hidden=!!TOKEN;const o=document.getElementById("me-out");if(o)o.onclick=()=>{localStorage.removeItem(TKEY);TOKEN="";LOGIN="";showState();refresh()}};
 async function login(){if(!TOKEN){showState();return}showState();try{const u=await call("GET",API+"/user");LOGIN=u.login||u.username||"";const{doc}=await pull();P=doc.items||{};LIVE=true;showState();refresh()}catch(e){tokmsg.textContent=e.status===401?"令牌无效或已过期。":e.status===404||e.status===403?"该令牌看不到暂存仓：请确认账号已加入暂存仓、令牌勾选了仓库读写权限。":"连接 GitCode 失败："+e.message;tokmsg.className="msg bad";tokform.hidden=false;btnLogin.hidden=true;localStorage.removeItem(TKEY);TOKEN="";LOGIN="";state.textContent="令牌不可用。";refresh()}}
@@ -442,9 +449,9 @@ tokform.addEventListener("submit",e=>{e.preventDefault();TOKEN=document.getEleme
 document.getElementById("me-refresh").onclick=async e=>{const b=e.currentTarget;if(!TOKEN){btnLogin.click();return}b.disabled=true;try{const{doc}=await pull();P=doc.items||{};LIVE=true;showState();refresh()}catch(x){state.textContent="刷新失败："+x.message}finally{b.disabled=false}};
 list.addEventListener("submit",async e=>{const fm=e.target.closest("form.ed");if(!fm)return;e.preventDefault();const id=fm.dataset.id,msg=fm.querySelector(".msg"),btn=fm.querySelector("button");
 const r0=I.find(x=>x.id===id),ow0=r0._c.owner||(r0._handler||{}).login||r0._assignee||r0.owner||"",ov=fm.owner.value.trim(),owChanged=ov!==ownerOf(r0);
-const sevOf0=sevOf(r0),sv=fm.sev.value,entry={status:fm.status.value,sev:sv===(r0.sev||"")?"":sv,owner:ov===ow0?"":ov,prs:fm.prs.value.split(/\s*\n\s*/).map(x=>x.trim()).filter(Boolean),remark:fm.remark.value.trim(),by:LOGIN||"unknown",at:new Date().toISOString()};
+const sevOf0=sevOf(r0),sv=fm.sev.value,cls0=cls(r0),cv=fm.cls.value,entry={status:fm.status.value,sev:sv===(r0.sev||"")?"":sv,cls:cv===(r0._c.cls||r0.security)?"":cv,owner:ov===ow0?"":ov,prs:fm.prs.value.split(/\s*\n\s*/).map(x=>x.trim()).filter(Boolean),remark:fm.remark.value.trim(),by:LOGIN||"unknown",at:new Date().toISOString()};
 btn.disabled=true;msg.className="msg";msg.textContent="保存中…";
-try{await save(id,entry);let note=owChanged&&ov?await pushOwner(r0,ov):"";if(sv&&sv!==sevOf0)note+=await pushSev(r0,sv);summary();render();const d=list.querySelector(`[data-id="${CSS.escape(id)}"]`);if(d){d.open=true;const m=d.querySelector(".msg");if(m){m.className="msg ok";m.textContent="已保存"+note}}}
+try{await save(id,entry);let note=owChanged&&ov?await pushOwner(r0,ov):"";if(sv&&sv!==sevOf0)note+=await pushSev(r0,sv);if(cv&&cv!==cls0)note+=await pushCls(r0,cv);summary();pm();render();const d=list.querySelector(`[data-id="${CSS.escape(id)}"]`);if(d){d.open=true;const m=d.querySelector(".msg");if(m){m.className="msg ok";m.textContent="已保存"+note}}}
 catch(x){msg.className="msg bad";msg.textContent=(x.status===403||x.status===404?"没有暂存仓写权限。":"保存失败：")+x.message;btn.disabled=false}});
 document.querySelectorAll("#list-sec .fg").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=g.dataset.k,v=b.dataset.v;if(v==="all")f[k].clear();else if(f[k].has(v))f[k].delete(v);else f[k].add(v);render()}));
 document.getElementById("mx").addEventListener("click",e=>{const b=e.target.closest("[data-mx]");if(!b)return;const[g,d,v]=b.dataset.mx.split("|");FK.forEach(x=>f[x].clear());f.prog=new Set(["todo","doing"]);if(g)f.group=new Set([g]);if(d==="c")f.security=new Set([v]);if(d==="s")f.sev=new Set([v||"none"]);render();document.getElementById("list-sec").scrollIntoView()});

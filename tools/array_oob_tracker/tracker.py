@@ -265,6 +265,12 @@ def build_triage(online, refreshed_at):
             for k in ("pushed", "failed"):
                 for line in srep[k]:
                     print(f"  {k}: {line}")
+        if os.environ.get("TRACKER_SYNC_CLASS", "1") != "0":
+            crep = triage.sync_class(api, items, progress)
+            print("安全分类写回公开 issue 正文：推送 %d，失败 %d" % (len(crep["pushed"]), len(crep["failed"])))
+            for k in ("pushed", "failed"):
+                for line in crep[k]:
+                    print(f"  {k}: {line}")
         history = triage.snapshot(api, cfg, items, progress, refreshed_at[:10]) \
             if os.environ.get("TRACKER_SNAPSHOT", "1") != "0" else None
         triage.build(TRIAGE_TEMPLATE, out, cfg, batch, items, password, refreshed_at, progress, history)
