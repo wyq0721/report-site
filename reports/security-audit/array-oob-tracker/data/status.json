@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-12 12:00",
+ "refreshed_at": "2026-12-12 13:21",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -134,14 +134,14 @@
     {
      "repo": "Cangjie/cangjie_compiler",
      "number": 2505,
-     "state": "open",
+     "state": "merged",
      "title": "fix(codegen): initialize a VArray from a parameter item",
      "url": "https://gitcode.com/Cangjie/cangjie_compiler/merge_requests/2505"
     },
     {
      "repo": "Cangjie/cangjie_test",
      "number": 2751,
-     "state": "open",
+     "state": "merged",
      "title": "test(codegen): cover VArray repeat: with parameter initial values",
      "url": "https://gitcode.com/Cangjie/cangjie_test/merge_requests/2751"
     }
