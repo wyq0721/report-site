@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-12 11:11",
+ "refreshed_at": "2026-12-12 12:00",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -49,7 +49,7 @@
    "state": "open",
    "title": "[Bug]: cj-simple-opt 的 isPositiveOrZeroValue 对 add、mul 不检查 nsw，@OverflowWrapping 回绕为负的下标越过 O2 的越界检查",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/247",
-   "updated_at": "2026-12-11T21:52:39+08:00",
+   "updated_at": "2026-12-12T11:47:10+08:00",
    "prs": [
     {
      "repo": "Cangjie/llvm-project",
@@ -120,7 +120,7 @@
      "repo": "Cangjie/cangjie_test",
      "number": 2740,
      "state": "open",
-     "title": "test(codegen): 覆盖零长 VArray 构造（回调不应被调用）",
+     "title": "test(codegen): 覆盖零长 VArray 构造（回调、零长栈写与五个优化级别）",
      "url": "https://gitcode.com/Cangjie/cangjie_test/merge_requests/2740"
     }
    ]
@@ -585,7 +585,7 @@
    "state": "open",
    "title": "place-safepoints：mustBeCJFiniteCountedLoop 用 64 位无检查乘法累计嵌套循环次数，回绕后把超长循环当作短计数循环，不插入回边 safepoint",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/241",
-   "updated_at": "2026-12-11T18:18:56+08:00",
+   "updated_at": "2026-12-12T11:31:12+08:00",
    "prs": []
   },
   "Cangjie/cangjie_compiler#1421": {
