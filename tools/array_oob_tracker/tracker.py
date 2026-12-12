@@ -247,7 +247,7 @@ def build_triage(online, refreshed_at):
         items = triage.make_items(cfg, batch, status, load("findings.json"))
         progress = triage.load_progress(api, cfg)
         pubrep = triage.fetch_public(api, items, progress)
-        print("公开仓：%(issues)d 个 issue，逐个补读 %(missing)d 个，有关联 PR 的 %(linked)d 个" % pubrep)
+        print("公开仓：%(issues)d 个 issue，逐个补读 %(missing)d 个，有关联 PR 的 %(linked)d 个，issue 上手动指定负责人的 %(gc_manual)d 个" % pubrep)
         # 责任人同步到公开 issue（cangjie_compiler、llvm-project）默认开启；TRACKER_SYNC_OWNERS=0 可关闭
         if os.environ.get("TRACKER_SYNC_OWNERS", "1") != "0":
             rep = triage.sync_owners(api, cfg, items, progress)

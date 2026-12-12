@@ -322,8 +322,49 @@ def fetch_public(api, items, progress):
             x["filed_at"] = r.get("created_at", "")
             x["auto"] = auto_status(x["_pub"], prs)
     assign_handlers(items)
+    manual_assignees(api, want, pub)
     return {"issues": len(want), "missing": len(missing), "linked": sum(1 for k in want if links.get(k)),
-            "handled": sum(1 for x in items if x.get("_handler"))}
+            "handled": sum(1 for x in items if x.get("_handler")),
+            "gc_manual": sum(1 for x in items if x.get("_gcown"))}
+
+
+def manual_assignees(api, want, pub):
+    """找出有人直接在 GitCode 上改过负责人的 issue：读 issue 操作日志，最近一次改负责人的不是
+    同步用的账号，就把当前负责人记为“GitCode 上手动指定”（x["_gcown"]）。日志按 issue 的
+    updated_at 缓存，没变化的 issue 不重复读。"""
+    safe = _safe(api)
+    cache_f = CACHE_DIR / "assign_logs.json"
+    try:
+        cache = json.loads(cache_f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        cache = {}
+    keys = [k for k in want if k[0] in SYNC_REPOS and _login((pub.get(k) or {}).get("assignee"))]
+
+    def one(k):
+        ck, upd = f"{k[0]}#{k[1]}", (pub.get(k) or {}).get("updated_at", "")
+        c = cache.get(ck)
+        if c and c.get("u") == upd and upd:
+            return k, c.get("e")
+        rows = safe("GET", f"/repos/Cangjie/{k[0]}/issues/{k[1]}/operate_logs?per_page=100")
+        if not isinstance(rows, list):
+            return k, (c or {}).get("e")
+        ev = [r for r in rows if r.get("action_type") == "assignee"]
+        e = max(ev, key=lambda r: _ts(r.get("created_at"))) if ev else None
+        e = {"by": _login(e.get("user")), "at": e.get("created_at", "")} if e else None
+        cache[ck] = {"u": upd, "e": e}
+        return k, e
+    with ThreadPoolExecutor(WORKERS) as ex:
+        got = dict(ex.map(one, keys))
+    try:
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        cache_f.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+    except OSError:
+        pass
+    for k, e in got.items():
+        if e and e["by"] and e["by"] not in AUTOMATION_LOGINS:
+            cur = _login(pub[k].get("assignee"))
+            for x in want[k]:
+                x["_gcown"] = {"login": cur, "by": e["by"], "at": e["at"]}
 
 
 def assign_handlers(items):
@@ -526,8 +567,8 @@ def sync_owners(api, cfg, items, progress):
     with ThreadPoolExecutor(WORKERS) as ex:
         found = list(ex.map(look, items))
     for x, targets in zip(items, found):
-        explicit = (progress.get(x["id"]) or {}).get("owner") or x.get("_c", {}).get("owner") \
-            or (x.get("_handler") or {}).get("login") or ""
+        explicit = (progress.get(x["id"]) or {}).get("owner") or (x.get("_gcown") or {}).get("login") \
+            or x.get("_c", {}).get("owner") or (x.get("_handler") or {}).get("login") or ""
         for repo, num, cur in targets:
             if not explicit and cur:
                 x["_assignee"] = cur
