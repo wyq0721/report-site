@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-12 10:59",
+ "refreshed_at": "2026-12-12 11:11",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -71,7 +71,7 @@
    "state": "open",
    "title": "[Bug]: cj-simple-opt 的 ICmpOptimization 三处误判（块支配代替边支配、V < (V | C)、len - 1 下溢），O2 下越界检查被删除",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/248",
-   "updated_at": "2026-12-11T21:52:41+08:00",
+   "updated_at": "2026-12-12T11:07:22+08:00",
    "prs": [
     {
      "repo": "Cangjie/llvm-project",
@@ -129,7 +129,7 @@
    "state": "open",
    "title": "CodeGen：`VArray(repeat: x)` 的 x 为函数形参时按 lambda 初始化处理，调用空闭包，运行时段错误（O0 必现，O2 未内联时也会）",
    "url": "https://gitcode.com/Cangjie/cangjie_compiler/issues/1465",
-   "updated_at": "2026-12-11T21:52:50+08:00",
+   "updated_at": "2026-12-12T11:04:30+08:00",
    "prs": [
     {
      "repo": "Cangjie/cangjie_compiler",
