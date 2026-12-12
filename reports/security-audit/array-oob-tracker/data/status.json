@@ -1,5 +1,5 @@
 {
- "refreshed_at": "2026-12-12 09:25",
+ "refreshed_at": "2026-12-12 10:20",
  "issues": {
   "Cangjie/cangjie_runtime#1349": {
    "state": "open",
@@ -83,7 +83,7 @@
     {
      "repo": "Cangjie/llvm-project",
      "number": 731,
-     "state": "open",
+     "state": "closed",
      "title": "fix(cj-simple-opt): tighten the icmp relation used to drop bounds checks",
      "url": "https://gitcode.com/Cangjie/llvm-project/merge_requests/731"
     },
@@ -178,16 +178,23 @@
     {
      "repo": "Cangjie/cangjie_compiler",
      "number": 2494,
-     "state": "open",
+     "state": "closed",
      "title": "fix(codegen): 同根包判定改为比较完整根包名，避免跨模块使用编译期大小",
      "url": "https://gitcode.com/Cangjie/cangjie_compiler/merge_requests/2494"
     },
     {
-     "repo": "Cangjie/cangjie_test",
-     "number": 2735,
+     "repo": "Cangjie/cangjie_compiler",
+     "number": 2511,
      "state": "open",
-     "title": "test(codegen): cover trusted size across module roots",
-     "url": "https://gitcode.com/Cangjie/cangjie_test/merge_requests/2735"
+     "title": "fix(codegen): trust class size only within the same root package",
+     "url": "https://gitcode.com/Cangjie/cangjie_compiler/merge_requests/2511"
+    },
+    {
+     "repo": "Cangjie/cangjie_test",
+     "number": 2769,
+     "state": "open",
+     "title": "test: cover trusted size for cross-module class allocations",
+     "url": "https://gitcode.com/Cangjie/cangjie_test/merge_requests/2769"
     }
    ]
   },
@@ -282,7 +289,7 @@
    "state": "open",
    "title": "cj-barrier-opt: containsRefInStruct/containsRefInArray 区间判定漏判子区间内 GC 引用，误删写屏障",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/230",
-   "updated_at": "2026-12-11T18:18:06+08:00",
+   "updated_at": "2026-12-12T09:29:12+08:00",
    "prs": [
     {
      "repo": "Cangjie/llvm-project",
@@ -520,7 +527,7 @@
    "state": "open",
    "title": "cj-barrier-split 的引用位置扫描在区间不从 0 开始时会计入区间外的引用（与 #230 同族，当前触发不到）",
    "url": "https://gitcode.com/Cangjie/llvm-project/issues/233",
-   "updated_at": "2026-12-11T17:13:43+08:00",
+   "updated_at": "2026-12-12T10:04:17+08:00",
    "prs": [
     {
      "repo": "Cangjie/llvm-project",
