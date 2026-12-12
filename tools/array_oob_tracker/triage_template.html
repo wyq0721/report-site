@@ -173,6 +173,7 @@ pre{overflow-x:auto;background:var(--soft);border-radius:6px;padding:14px 16px;f
 .more{margin:4px 0 0}.more>summary{cursor:pointer;color:var(--link);font-size:14.5px;padding:4px 0}.more>summary span{color:var(--mute);margin-left:.4em}
 .fhint{font-size:13px;color:var(--mute);margin:6px 0 0}.fhint .tool{margin-left:.6em}
 .burn{margin:10px 0 4px}.burn svg{width:100%;height:auto;display:block}.burn figcaption{font-size:13px;color:var(--mute);margin-top:4px}
+.mx th[colspan]{text-align:center;border-bottom:1px solid var(--rule)}.mx td.mx-sec button{color:var(--crit,#b3261e);font-weight:600}.mx td.mx-sum{border-left:1px solid var(--rule);border-right:1px solid var(--rule)}.mx tr.mx-total td{border-top:2px solid var(--rule)}
 .mx td button{all:unset;cursor:pointer;color:var(--link);font-variant-numeric:tabular-nums}.mx td button:hover{text-decoration:underline}
 .stale{list-style:none;padding:0;margin:6px 0;font-size:14.5px}.stale li{padding:5px 0;border-bottom:1px solid var(--rule)}.stale a{color:var(--link)}
 .auto{font-size:13px;color:var(--mute)}
@@ -219,7 +220,7 @@ pre{overflow-x:auto;background:var(--soft);border-radius:6px;padding:14px 16px;f
 <h2>进度总览</h2>
 <p class="small" id="pm-scope"></p>
 <figure class="burn"><div id="burn"></div><figcaption id="burn-cap"></figcaption></figure>
-<h3>未完成问题：领域 × 严重性</h3>
+<h3>未完成问题：领域 × 安全分类 / 严重性</h3>
 <table class="own mx" id="mx"></table>
 <p class="small">点击数字会筛选下方清单。</p>
 <h3>超过 3 天没有进展的安全 / 疑似安全问题</h3>
@@ -348,7 +349,7 @@ document.getElementById("glance").innerHTML=[
 ["prog:done",n(r=>!open(r)),"已完成"]].map(([g,v,l])=>`<a href="#list-sec" data-go="${g}"><b>${v}</b><span>${l}</span></a>`).join("");
 const by={};I.forEach(r=>{const o=ownerOf(r),b=by[o]||(by[o]={t:0,sec:0,sus:0,todo:0,doing:0,done:0});b.t++;if(open(r)){if(cls(r)==="sec")b.sec++;if(cls(r)==="suspect")b.sus++}b[PHASE[statOf(r)]]++});
 const os=Object.keys(by).sort((a,b)=>by[b].sec-by[a].sec||by[b].t-by[a].t);
-document.getElementById("own").innerHTML=`<thead><tr><th>责任人</th><th>总数</th><th>安全未完成</th><th>疑似未完成</th><th>待处理</th><th>进行中</th><th>已完成</th></tr></thead><tbody>${os.map(o=>{const b=by[o];return `<tr><td><button type="button" data-owner="${esc(o)}">${esc(o)}</button>${o===LOGIN?"（我）":""}</td><td>${b.t}</td><td>${b.sec||""}</td><td>${b.sus||""}</td><td>${b.todo||""}</td><td>${b.doing||""}</td><td>${b.done||""}</td></tr>`}).join("")}</tbody>`;
+document.getElementById("own").innerHTML=`<thead><tr><th>责任人</th><th>总数</th><th>安全问题未完成</th><th>疑似安全未完成</th><th>待处理</th><th>进行中</th><th>已完成</th></tr></thead><tbody>${os.map(o=>{const b=by[o];return `<tr><td><button type="button" data-owner="${esc(o)}">${esc(o)}</button>${o===LOGIN?"（我）":""}</td><td>${b.t}</td><td>${b.sec||""}</td><td>${b.sus||""}</td><td>${b.todo||""}</td><td>${b.doing||""}</td><td>${b.done||""}</td></tr>`}).join("")}</tbody>`;
 const fo=document.getElementById("fo");
 fo.innerHTML=`<option value="">全部（${I.length}）</option>`+(LOGIN?`<option value="${esc(LOGIN)}">我的（${(by[LOGIN]||{t:0}).t}）</option>`:"")+os.filter(o=>o!==LOGIN).map(o=>`<option value="${esc(o)}">${esc(o)}（${by[o].t}）</option>`).join("");
 fo.value=[...f.owner][0]||"";
@@ -402,11 +403,12 @@ document.getElementById("burn").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="im
 ${line(op,"var(--ink)",2)}${line(d=>d.sec_open+d.susp_open,"var(--crit)",2)}</svg>`;
 const last=days[days.length-1],left=Math.max(Math.ceil(day(DEADLINE)-day(today)),0),need=left?Math.ceil(op(last)/left):op(last);
 document.getElementById("burn-cap").innerHTML=`黑线：未完成（待处理＋进行中），今天 <b>${op(last)}</b> 项，其中进行中 ${last.doing} 项；红线：安全＋疑似安全未完成 <b>${last.sec_open+last.susp_open}</b> 项；灰色虚线：12 月 25 日清零的理想进度。距 12 月 25 日还有 ${left} 天，平均每天需完成约 ${need} 项。每晚刷新记一个点，今天的点是实时数。`;
-// 领域 × 严重性
-const SVK=["crit","high","med","low",""],O=T.filter(open),gs=[...new Set(O.map(r=>r.group))].sort((a,b)=>Object.keys(GN).indexOf(a)-Object.keys(GN).indexOf(b));
-const cell=(g,k)=>O.filter(r=>(g==null||r.group===g)&&(k==null||sevOf(r)===k)).length;
-const btn=(g,k,n)=>n?`<button type="button" data-mx="${g??""}|${k??"*"}">${n}</button>`:"";
-document.getElementById("mx").innerHTML=`<thead><tr><th>领域</th>${SVK.map(k=>`<th>${k?SV[k]:"未定级"}</th>`).join("")}<th>合计</th><th>其中安全/疑似</th></tr></thead><tbody>${gs.map(g=>`<tr><td>${esc(GN[g]||g)}</td>${SVK.map(k=>`<td>${btn(g,k,cell(g,k))}</td>`).join("")}<td>${btn(g,null,cell(g,null))}</td><td>${O.filter(r=>r.group===g&&cls(r)!=="func").length||""}</td></tr>`).join("")}<tr><td><b>合计</b></td>${SVK.map(k=>`<td>${btn(null,k,cell(null,k))}</td>`).join("")}<td>${btn(null,null,O.length)}</td><td>${O.filter(r=>cls(r)!=="func").length}</td></tr></tbody>`;
+// 领域 × 安全分类 / 严重性
+const SVK=["crit","high","med","low",""],CLK=["sec","suspect","func"],O=T.filter(open),gs=[...new Set(O.map(r=>r.group))].sort((a,b)=>Object.keys(GN).indexOf(a)-Object.keys(GN).indexOf(b));
+const mxn=(g,d,v)=>O.filter(r=>(g==null||r.group===g)&&(d==null||(d==="c"?cls(r)===v:sevOf(r)===v))).length;
+const btn=(g,d,v,n)=>n?`<button type="button" data-mx="${g??""}|${d??""}|${v??""}">${n}</button>`:"";
+const rowc=g=>`${CLK.map(v=>`<td${v==="sec"?' class="mx-sec"':""}>${btn(g,"c",v,mxn(g,"c",v))}</td>`).join("")}<td class="mx-sum">${btn(g,null,null,mxn(g,null,null))}</td>${SVK.map(v=>`<td>${btn(g,"s",v,mxn(g,"s",v))}</td>`).join("")}`;
+document.getElementById("mx").innerHTML=`<thead><tr><th rowspan="2">领域</th><th colspan="3">安全分类</th><th rowspan="2">合计</th><th colspan="5">严重性</th></tr><tr>${CLK.map(v=>`<th>${SC[v]}</th>`).join("")}${SVK.map(k=>`<th>${k?SV[k]:"未定级"}</th>`).join("")}</tr></thead><tbody>${gs.map(g=>`<tr><td>${esc(GN[g]||g)}</td>${rowc(g)}</tr>`).join("")}<tr class="mx-total"><td><b>合计</b></td>${rowc(null)}</tr></tbody>`;
 // 停滞
 const now=Date.now(),st=O.filter(r=>cls(r)!=="func"&&lastAct(r)&&now-lastAct(r)>3*864e5).sort((a,b)=>lastAct(a)-lastAct(b));
 document.getElementById("stale").innerHTML=st.length?`<ul class="stale">${st.map(r=>`<li><span class="sc sc-${cls(r)}">${SC[cls(r)]}</span> <a href="#${esc(r.id)}">${esc(r.title)}</a> · ${esc(ownerOf(r))} · ${Math.floor((now-lastAct(r))/864e5)} 天无进展</li>`).join("")}</ul>`:`<p class="small">暂无。最近一次进展取页面更新、关联 PR 动态和提单时间中最新的一个。</p>`;
@@ -445,7 +447,7 @@ btn.disabled=true;msg.className="msg";msg.textContent="保存中…";
 try{await save(id,entry);let note=owChanged&&ov?await pushOwner(r0,ov):"";if(sv&&sv!==sevOf0)note+=await pushSev(r0,sv);summary();render();const d=list.querySelector(`[data-id="${CSS.escape(id)}"]`);if(d){d.open=true;const m=d.querySelector(".msg");if(m){m.className="msg ok";m.textContent="已保存"+note}}}
 catch(x){msg.className="msg bad";msg.textContent=(x.status===403||x.status===404?"没有暂存仓写权限。":"保存失败：")+x.message;btn.disabled=false}});
 document.querySelectorAll("#list-sec .fg").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=g.dataset.k,v=b.dataset.v;if(v==="all")f[k].clear();else if(f[k].has(v))f[k].delete(v);else f[k].add(v);render()}));
-document.getElementById("mx").addEventListener("click",e=>{const b=e.target.closest("[data-mx]");if(!b)return;const[g,k]=b.dataset.mx.split("|");FK.forEach(x=>f[x].clear());f.prog=new Set(["todo","doing"]);if(g)f.group=new Set([g]);if(k!=="*")f.sev=new Set([k||"none"]);render();document.getElementById("list-sec").scrollIntoView()});
+document.getElementById("mx").addEventListener("click",e=>{const b=e.target.closest("[data-mx]");if(!b)return;const[g,d,v]=b.dataset.mx.split("|");FK.forEach(x=>f[x].clear());f.prog=new Set(["todo","doing"]);if(g)f.group=new Set([g]);if(d==="c")f.security=new Set([v]);if(d==="s")f.sev=new Set([v||"none"]);render();document.getElementById("list-sec").scrollIntoView()});
 const openHash=()=>{if(!/^#[\w#-]+$/.test(location.hash)||location.hash.length<3)return;const id=decodeURIComponent(location.hash.slice(1));if(!I.some(x=>x.id===id))return;let d=list.querySelector(`[data-id="${CSS.escape(id)}"]`);if(!d){FK.forEach(x=>f[x].clear());render();d=list.querySelector(`[data-id="${CSS.escape(id)}"]`)}if(d){d.open=true;d.scrollIntoView()}};
 window.addEventListener("hashchange",openHash);
 document.getElementById("fo").addEventListener("change",e=>{f.owner=new Set(e.target.value?[e.target.value]:[]);render()});
